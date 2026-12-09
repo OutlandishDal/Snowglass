@@ -95,7 +95,14 @@ public class MainActivity extends Activity {
         web.setFocusableInTouchMode(true);
         web.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return false; }
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                // Stay on Snowglass: a link to another site (e.g. the booking page behind the owner's
+                // logo) is not opened on the TV, where a guest could get stuck. Show the address instead.
+                String host = r.getUrl().getHost();
+                if (host != null && host.endsWith("outlandishdal.github.io")) return false;
+                Toast.makeText(MainActivity.this, "Open on your phone: " + r.getUrl(), Toast.LENGTH_LONG).show();
+                return true;
+            }
             @Override
             public void onPageCommitVisible(WebView v, String url) { v.setVisibility(View.VISIBLE); loaded = true; }
             @Override

@@ -53,7 +53,7 @@ The Snowglass TV app (`tv/SnowglassTV.apk`, source in `tv/app`) checks this repo
 |---|---|---|
 | `mode` | `"wake"`, `"boot"`, `"off"` | Show Snowglass every time the TV turns on / only after a power cut or restart / never by itself |
 | `enabled` | `true` / `false` | `false` is the off switch: Snowglass closes and never shows itself until set back to `true` |
-| `url` | a web address | The page the TV shows (for example add `?lite=1`) |
+| `url` | a web address | The page the TV shows. `?c=bwsc` adds the BigWhiteSkiCondo branding; `&lite=1` forces the light version |
 | `reload` | any number | Change the number to make the TV reload the page once |
 
 Keep the quotes and commas as they are. On the TV, holding OK for 3 seconds opens the same choices for `mode`.

@@ -11,7 +11,9 @@ param(
   [switch]$OpenOnly
 )
 
-$ErrorActionPreference = 'Stop'
+# 'Continue', not 'Stop': in Windows PowerShell 5.1, adb's normal messages on stderr
+# (e.g. "daemon not running; starting now") would otherwise end the script.
+$ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -20,9 +22,10 @@ $Tools   = Join-Path $Here 'platform-tools'
 $Adb     = Join-Path $Tools 'adb.exe'
 $IpFile  = Join-Path $Here 'tv-ip.txt'
 $Pkg     = 'com.phlox.tvwebbrowser'   # TV Bro
+try { Start-Transcript (Join-Path $Here 'last-run-log.txt') -Force | Out-Null } catch {}
 
 function Say($msg, $color = 'Gray') { Write-Host $msg -ForegroundColor $color }
-function Fail($msg) { Say ''; Say "PROBLEM: $msg" Red; Say ''; Read-Host 'Press Enter to close'; exit 1 }
+function Fail($msg) { Say ''; Say "PROBLEM: $msg" Red; Say ''; exit 1 }
 function AdbRun { & $Adb @args 2>&1 | Out-String }
 
 # ---------- 1. adb ----------
@@ -30,9 +33,9 @@ if (-not (Test-Path $Adb)) {
   Say 'Downloading Android platform-tools (adb) from Google...' Cyan
   $zip = Join-Path $env:TEMP 'platform-tools-windows.zip'
   try {
-    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing
+    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing -ErrorAction Stop
   } catch { Fail "Couldn't download adb: $($_.Exception.Message)" }
-  Expand-Archive $zip -DestinationPath $Here -Force
+  Expand-Archive $zip -DestinationPath $Here -Force -ErrorAction Stop
   Remove-Item $zip -ErrorAction SilentlyContinue
   if (-not (Test-Path $Adb)) { Fail 'adb.exe was not found after unzipping.' }
 }
@@ -88,7 +91,7 @@ $installed = (& $Adb -s $S shell pm list packages $Pkg 2>&1 | Out-String) -match
 if (-not $installed -and -not $OpenOnly) {
   Say 'Finding the latest TV Bro release on GitHub (github.com/truefedex/tv-bro)...' Cyan
   try {
-    $rel = Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases/latest' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' }
+    $rel = Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases/latest' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' } -ErrorAction Stop
   } catch { Fail "Couldn't reach GitHub releases: $($_.Exception.Message)" }
   $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' })
   if (-not $apks) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
@@ -104,7 +107,7 @@ if (-not $installed -and -not $OpenOnly) {
       $score } } | Select-Object -First 1
   Say "Release $($rel.tag_name), file $($pick.name) (TV CPU: $abi)"
   $apk = Join-Path $env:TEMP $pick.name
-  Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing
+  try { Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing -ErrorAction Stop } catch { Fail "Couldn't download TV Bro: $($_.Exception.Message)" }
   Say 'Installing TV Bro on the TV (can take a minute)...' Cyan
   $res = AdbRun -s $S install -r $apk
   Say $res.Trim()

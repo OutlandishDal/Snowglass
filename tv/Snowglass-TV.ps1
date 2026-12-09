@@ -1,0 +1,132 @@
+# Snowglass on an Android / Google TV, from a Windows PC, over network ADB.
+# - Downloads Google's Android platform-tools (adb) into this folder if missing (no admin rights).
+# - Connects to the TV (plain network debugging on :5555, or Android 11+ wireless-debugging pairing).
+# - Installs the TV Bro browser from its official GitHub releases (skips if already installed).
+# - Opens Snowglass in TV Bro.
+# Usage: run Snowglass-TV.cmd (setup) or Open-Snowglass-on-TV.cmd (just reopen, -OpenOnly).
+
+param(
+  [string]$TvIp = '',
+  [string]$Url = 'https://outlandishdal.github.io/Snowglass/tv.html',
+  [switch]$OpenOnly
+)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$Here    = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Tools   = Join-Path $Here 'platform-tools'
+$Adb     = Join-Path $Tools 'adb.exe'
+$IpFile  = Join-Path $Here 'tv-ip.txt'
+$Pkg     = 'com.phlox.tvwebbrowser'   # TV Bro
+
+function Say($msg, $color = 'Gray') { Write-Host $msg -ForegroundColor $color }
+function Fail($msg) { Say ''; Say "PROBLEM: $msg" Red; Say ''; Read-Host 'Press Enter to close'; exit 1 }
+function AdbRun { & $Adb @args 2>&1 | Out-String }
+
+# ---------- 1. adb ----------
+if (-not (Test-Path $Adb)) {
+  Say 'Downloading Android platform-tools (adb) from Google...' Cyan
+  $zip = Join-Path $env:TEMP 'platform-tools-windows.zip'
+  try {
+    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing
+  } catch { Fail "Couldn't download adb: $($_.Exception.Message)" }
+  Expand-Archive $zip -DestinationPath $Here -Force
+  Remove-Item $zip -ErrorAction SilentlyContinue
+  if (-not (Test-Path $Adb)) { Fail 'adb.exe was not found after unzipping.' }
+}
+& $Adb start-server 2>&1 | Out-Null
+
+# ---------- 2. connect ----------
+if (-not $TvIp -and (Test-Path $IpFile)) { $TvIp = (Get-Content $IpFile -Raw).Trim() }
+if (-not $TvIp -or -not $OpenOnly) {
+  $prompt = 'TV IP address (TV: Settings > Network & Internet > your Wi-Fi/Ethernet > IP address)'
+  if ($TvIp) { $prompt += " [Enter = $TvIp]" }
+  $typed = (Read-Host $prompt).Trim()
+  if ($typed) { $TvIp = $typed }
+}
+if (-not $TvIp) { Fail 'No TV IP address given.' }
+$TvIp = $TvIp -replace ':\d+$', ''
+Set-Content $IpFile $TvIp
+
+function Connected { (AdbRun devices) -match [regex]::Escape($TvIp) + ':\d+\s+device\b' }
+function Serial { $m = [regex]::Match((AdbRun devices), [regex]::Escape($TvIp) + ':\d+(?=\s+device\b)'); $m.Value }
+
+Say "Connecting to $TvIp ..." Cyan
+if (-not (Connected)) {
+  $out = AdbRun connect "${TvIp}:5555"
+  Say $out.Trim()
+  $told = $false
+  for ($i = 0; $i -lt 40 -and -not (Connected); $i++) {
+    if (-not $told -and ((AdbRun devices) -match 'unauthorized')) {
+      Say '>>> Look at the TV: tick "Always allow from this computer", then OK.' Yellow; $told = $true
+    }
+    Start-Sleep 1
+    if ($i % 5 -eq 4) { AdbRun connect "${TvIp}:5555" | Out-Null }
+  }
+}
+if (-not (Connected)) {
+  Say ''
+  Say 'Plain network debugging did not answer. Trying Wireless debugging (pairing code) instead.' Yellow
+  Say 'On the TV: Settings > System > Developer options > Wireless debugging > Pair device with pairing code.'
+  $pairAddr = (Read-Host 'Type the IP:port shown under the pairing code (e.g. 192.168.1.50:37123)').Trim()
+  $code     = (Read-Host 'Type the 6-digit pairing code').Trim()
+  Say (AdbRun pair $pairAddr $code).Trim()
+  $port = (Read-Host 'Now type the port from the main Wireless debugging screen ("IP address & Port", the number after the colon)').Trim()
+  Say (AdbRun connect "${TvIp}:$port").Trim()
+  for ($i = 0; $i -lt 15 -and -not (Connected); $i++) { Start-Sleep 1 }
+}
+if (-not (Connected)) {
+  Fail "Couldn't connect to the TV. Check: PC and TV on the same network, Developer options > USB debugging (and Network/Wireless debugging) ON, and accept the prompt on the TV."
+}
+$S = Serial
+Say "Connected ($S)." Green
+
+# ---------- 3. TV Bro ----------
+$installed = (& $Adb -s $S shell pm list packages $Pkg 2>&1 | Out-String) -match "package:$([regex]::Escape($Pkg))\b"
+if (-not $installed -and -not $OpenOnly) {
+  Say 'Finding the latest TV Bro release on GitHub (github.com/truefedex/tv-bro)...' Cyan
+  try {
+    $rel = Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases/latest' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' }
+  } catch { Fail "Couldn't reach GitHub releases: $($_.Exception.Message)" }
+  $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' })
+  if (-not $apks) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
+  $abi = (& $Adb -s $S shell getprop ro.product.cpu.abi 2>&1 | Out-String).Trim()
+  # Prefer: matches TV CPU type, then the 'generic' (no Google services) build, then universal.
+  $pick = $apks | Sort-Object @{ Expression = {
+      $n = $_.name.ToLower(); $score = 0
+      if ($abi -and $n.Contains(($abi -split '-')[0].ToLower())) { $score -= 4 }
+      elseif ($n -match 'arm64|armeabi|x86') { $score += 4 }
+      if ($n -match 'generic') { $score -= 2 }
+      if ($n -match 'google|play') { $score += 1 }
+      if ($n -match 'debug') { $score += 8 }
+      $score } } | Select-Object -First 1
+  Say "Release $($rel.tag_name), file $($pick.name) (TV CPU: $abi)"
+  $apk = Join-Path $env:TEMP $pick.name
+  Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing
+  Say 'Installing TV Bro on the TV (can take a minute)...' Cyan
+  $res = AdbRun -s $S install -r $apk
+  Say $res.Trim()
+  if ($res -notmatch 'Success') { Fail 'Install did not report Success (see message above).' }
+  Remove-Item $apk -ErrorAction SilentlyContinue
+} elseif ($installed) {
+  Say 'TV Bro is already installed.' Green
+} else {
+  Fail 'TV Bro is not installed yet: run Snowglass-TV.cmd first.'
+}
+
+# ---------- 4. open Snowglass ----------
+Say "Opening $Url in TV Bro..." Cyan
+& $Adb -s $S shell input keyevent KEYCODE_WAKEUP 2>&1 | Out-Null
+$out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -p $Pkg
+if ($out -match 'Error') {
+  Say $out.Trim()
+  $out = AdbRun -s $S shell monkey -p $Pkg -c android.intent.category.LEANBACK_LAUNCHER 1
+}
+Say ''
+Say 'Done. On the TV press OK once on the remote and Snowglass goes full screen.' Green
+Say 'Make it the start page (one time, on the TV): TV Bro menu > Settings > Home page > Custom, and enter:' Yellow
+Say "  $Url" White
+Say ''
+if (-not $OpenOnly) { Read-Host 'Press Enter to close' }

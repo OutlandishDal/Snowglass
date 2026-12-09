@@ -94,7 +94,7 @@ function FindTvBro {
   if (-not $m.Count) { return $null }
   # Prefer the build that uses the box's own Chrome WebView over the bundled Gecko engine.
   $names = @($m | ForEach-Object { $_.Groups[1].Value.Trim() })
-  $plain = $names | Where-Object { $_ -notmatch 'gecko' } | Select-Object -First 1
+  $plain = $names | Where-Object { $_ -notmatch '\.gecko$' } | Select-Object -First 1
   if ($plain) { return $plain } else { return $names[0] }
 }
 $found = FindTvBro
@@ -106,12 +106,20 @@ $wantPlain = $installed -and ($found -match 'gecko') -and -not $OpenOnly
 if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
   Say 'Finding the latest TV Bro release on GitHub (github.com/truefedex/tv-bro)...' Cyan
   try {
-    $rel = Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases/latest' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' } -ErrorAction Stop
+    $rels = @(Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases?per_page=30' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' } -ErrorAction Stop)
   } catch { Fail "Couldn't reach GitHub releases: $($_.Exception.Message)" }
+  $rels = @($rels | Where-Object { -not $_.draft -and -not $_.prerelease })
+  # 'Plain' = uses the box's own Chrome WebView: named geckoExcluded, or no gecko at all.
+  function IsPlain($n) { ($n -match 'geckoExcluded') -or ($n -notmatch 'gecko') }
+  $rel = $rels[0]
   $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' })
-  if ($wantPlain) {
-    $plainApks = @($apks | Where-Object { $_.name -notmatch 'gecko' })
-    if ($plainApks) { $apks = $plainApks } else { $apks = @() ; Say 'No WebView build in this release; keeping the Gecko one.' Yellow }
+  if ($wantPlain -or -not $installed) {
+    # Newest release that has a WebView build (newest TV Bro releases may ship Gecko only).
+    $withPlain = $rels | Where-Object { @($_.assets | Where-Object { $_.name -like '*.apk' -and (IsPlain $_.name) }).Count } | Select-Object -First 1
+    if ($withPlain) {
+      $rel = $withPlain
+      $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' -and (IsPlain $_.name) })
+    } elseif ($wantPlain) { $apks = @(); Say 'No WebView build found in TV Bro releases; keeping the Gecko one.' Yellow }
   }
   if (-not $apks -and -not $wantPlain) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
   if ($apks.Count) {
@@ -124,7 +132,7 @@ if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
       if ($n -match 'generic') { $score -= 2 }
       if ($n -match 'google|play') { $score += 1 }
       if ($n -match 'debug') { $score += 8 }
-      if ($n -match 'gecko') { $score += 3 }
+      if ($n -match 'geckoIncluded') { $score += 3 }
       $score } } | Select-Object -First 1
   Say "Release $($rel.tag_name), file $($pick.name) (TV CPU: $abi)"
   $apk = Join-Path $env:TEMP $pick.name
@@ -133,6 +141,12 @@ if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
   $before = AdbRun -s $S shell pm list packages
   $res = AdbRun -s $S install -r $apk
   Say $res.Trim()
+  if ($res -match 'DOWNGRADE|UPDATE_INCOMPATIBLE' -and $found) {
+    Say "Removing the old $found first, then installing again..." Yellow
+    AdbRun -s $S uninstall $found | Out-Null
+    $res = AdbRun -s $S install $apk
+    Say $res.Trim()
+  }
   if ($res -notmatch 'Success') { Fail 'Install did not report Success (see message above).' }
   Remove-Item $apk -ErrorAction SilentlyContinue
   $found = FindTvBro
@@ -143,6 +157,10 @@ if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
     if ($new) { $found = $new.Substring(8) }
   }
   if ($found) { $Pkg = $found }
+  if ($Pkg -notmatch '\.gecko$') {
+    $geckoPkg = [regex]::Match((AdbRun -s $S shell pm list packages), 'package:(\S+\.gecko)\b').Groups[1].Value
+    if ($geckoPkg) { Say "Removing the Gecko build ($geckoPkg), which can't draw on this box..."; AdbRun -s $S uninstall $geckoPkg | Out-Null }
+  }
   }
 } elseif ($installed) {
   Say 'TV Bro is already installed.' Green

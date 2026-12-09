@@ -1,0 +1,9 @@
+name: peek (temporary)
+on: workflow_dispatch
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status -o sp.html
+          python3 -c "t=open('sp.html',encoding='utf-8').read();i=t.find('Burfield Chairlift');print(t[i-2500:i+2500]);j=t.find('/13');print('=====');print(t[j-1200:j+300])"

@@ -801,7 +801,11 @@ const scene=(()=>{
   function draw(now){
     if(W<2||H<2)return;
     const t=(now-t0)/1000,p=phase(),s=sky(p);
-    const A=artImg(hill?.id,p.day<.5);
+    if(!preloaded&&typeof TOUR!=='undefined'){preloaded=1;for(const id of new Set([...TOUR,hill?.id].filter(Boolean)))for(const n of[true,false])artImg(id,n)}
+    let A=artImg(hill?.id,p.day<.5);
+    // while a painting is still loading, keep the last painting (or a plain night sky) instead of drawing the old generated mountains
+    if(A===WAIT){if(lastArt)A=lastArt;else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
+    if(A)lastArt=A;
     if(A){const k=Math.max(W/A.naturalWidth,H/A.naturalHeight),iw=A.naturalWidth*k,ih=A.naturalHeight*k;g.drawImage(A,(W-iw)/2,(H-ih)*.6,iw,ih);
       if(A.dataset.tod!==(p.day<.5?'night':'day')){g.fillStyle=p.day<.5?`rgba(8,14,34,${.55*(1-p.day*2)})`:'rgba(255,255,255,.08)';g.fillRect(0,0,W,H)}
       if(p.day<.3&&A.dataset.tod!=='night'){aurora(p,t,s)}
@@ -846,9 +850,10 @@ const scene=(()=>{
   }
   // Painted background art: put bg/<hill>-night.jpg and bg/<hill>-day.jpg (or bg/<hill>.jpg) next to this file
   const art={};
+  const WAIT={};let lastArt=null,preloaded=0;
   function artImg(id,night){if(!id||qs.get('art')==='off')return null;const want=night?'night':'day',order=[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
     for(const[tod,u]of order){let a=art[u];if(!a){a=art[u]=new Image();a.dataset.tod=tod;a.dataset.st='load';a.onload=()=>{a.dataset.st='ok';mkey=''};a.onerror=()=>{a.dataset.st='fail'};a.src=u}
-      if(a.dataset.st==='ok')return a;if(a.dataset.st==='load')return null}return null}
+      if(a.dataset.st==='ok')return a;if(a.dataset.st==='load')return WAIT}return null}
   function loop(){raf=requestAnimationFrame(n=>{raf=0;if(!document.hidden)draw(n);loop()})}
   const ro=new ResizeObserver(()=>size());ro.observe(cv);
   return{set};

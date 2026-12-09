@@ -4,7 +4,10 @@ jobs:
   peek:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          for u in https://www.bigwhite.com/webcams https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/webcams; do
-            echo "== $u"; curl -sL -m 30 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "$u" | grep -oiE '[^"'"'"' (]*\.(jpg|jpeg)[^"'"'"' )]*' | sort -u | head -60
-          done
+          t=$(date +%s)
+          while read id u; do
+            h=$(curl -sI -m 20 -A "Mozilla/5.0" "$u?t=$t" | tr -d '\r')
+            echo "$id $u | $(echo "$h" | head -1) | LM=$(echo "$h" | grep -i '^last-modified' | cut -d' ' -f2-) | age=$(echo "$h" | grep -iE '^(age|x-cache|cf-cache-status)' | tr '\n' ' ')"
+          done < scripts/camurls.txt

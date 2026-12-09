@@ -29,7 +29,10 @@ def text(h, anchor='', maxlen=6000):
 RESORTS = {
   'bigwhite':   {'report':   ('https://www.bigwhite.com/daily-snow-report', 'Last Updated', 5000),
                  'forecast': ('https://www.bigwhite.com/weather-forecast', 'Last Updated', 5000),
-                 'lifts':    ('https://www.bigwhite.com/mountain-conditions/lift-status-hours', '', 30000)},
+                 'lifts':    ('https://www.bigwhite.com/mountain-conditions/lift-status-hours', '', 30000),
+                 # per-hill extras: the resort's events calendar and the coloured alert bar on its home page
+                 'events':   ('https://www.bigwhite.com/events-activities/event/events-calendar', 'slice:<div class="views-row clearfix', 90000),
+                 'alert':    ('https://www.bigwhite.com/', 'slice:block-emergencynotice', 4000)},
   'revelstoke': {'report':   ('https://www.revelstokemountainresort.com/conditions/snow-report', '(?i)new snow', 9000),
                  'lifts':    ('https://www.revelstokemountainresort.com/mountain/conditions/lifts-grooming/', '', 30000)},
   # Whistler's own site refuses automated requests; this public, CORS-open feed republishes its lift status
@@ -99,7 +102,11 @@ def main():
     for rid, pages in RESORTS.items():
         o = {'fetched': now}
         for k, (url, anchor, mx) in pages.items():
-            try: o[k] = get(url)[:60000] if anchor == 'raw' else text(get(url), anchor, mx)
+            try:
+                if anchor == 'raw': o[k] = get(url)[:60000]
+                elif anchor.startswith('slice:'):     # raw HTML from a marker on: the page parses it (events list, alert bar)
+                    h = get(url); i = h.find(anchor[6:]); o[k] = h[max(0, i - 200):max(0, i - 200) + mx] if i >= 0 else ''
+                else: o[k] = text(get(url), anchor, mx)
             except Exception as e: o[k + 'Error'] = str(e)[:200]
         data[rid] = o
     werr = None

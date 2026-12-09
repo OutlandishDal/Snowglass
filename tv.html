@@ -96,7 +96,7 @@ button.wv{padding:0 14px;font-size:15px;border:1px solid rgba(255,255,255,.25);b
 .globe{display:none;position:relative;width:clamp(220px,24vw,330px);flex:none;cursor:pointer;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
 .stage.camview .globe{display:block}body:not(.wall) .stage.camview .ring{display:none}
 .gl{position:relative;z-index:2;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#9fb3c4;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 30px rgba(255,255,255,.35)}
-.gl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s}
 .gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mound{position:absolute;left:-10%;right:-10%;bottom:-9%;height:24%;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#fff,#d9e6f0)}
 .shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.85) 0 4%,rgba(255,255,255,.25) 11%,transparent 24%),radial-gradient(circle at 72% 78%,rgba(255,255,255,.18) 0 6%,transparent 14%),radial-gradient(circle,transparent 62%,rgba(255,255,255,.28) 70%,rgba(255,255,255,.05) 71%)}
@@ -566,7 +566,9 @@ function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Scene':'Webcams';
   if(!on)return;const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
-  if($('#cam').dataset.src!==src){$('#cam').src=src;$('#cam').dataset.src=src;$('#cam').alt=c.name+' webcam, '+it[1]}$('#camName').textContent=c.name+' webcam: '+it[1];
+  if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
+    // load the next still off-screen, then fade it in so the globe never flashes empty
+    const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src===src){img.src=src}};pre.src=src}$('#camName').textContent=c.name+' webcam: '+it[1];
   $('#gTop').textContent=c.name.toUpperCase()+' · '+it[1].toUpperCase();$('#gName').textContent=it[1].toUpperCase();
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
   const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');gn.textContent=[gn.dataset.base,...(window.sgCondLab||(fog?['Fog']:[]))].filter(Boolean).join(' · ');fitPlaque();
@@ -582,6 +584,8 @@ function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=R
   const p0=f.periods[0];$('#fcLine').textContent=`${p0.name}: ${p0.sky}${p0.snow?' · '+p0.snow:''}`}
 
 // ---------- snow globe (webcam inside, live conditions animated) ----------
+// slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
+const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
 const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,shake=0,k={snow:0,rain:0,ice:false,fog:false,wind:0,frost:0};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){const r=c.getBoundingClientRect();W=r.width;c.width=W*1.5;c.height=W*1.5;g.setTransform(1.5,0,0,1.5,0,0)}
@@ -685,7 +689,7 @@ const scene=(()=>{
   const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
   function rand(seed){let s=seed;return()=>((s=Math.imul(s^s>>>15,2246822507)+0x6d2b79f5|0)>>>0)/4294967296}
   function hash(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h}
-  function size(){const r=cv.getBoundingClientRect();dpr=Math.min(1.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);build()}
+  function size(){const r=cv.getBoundingClientRect();dpr=LITE?1:Math.min(1.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);build()}
   function build(){
     const R=rand(hash(hill?.id||'x'));look=LOOKS[hill?.id]||{style:hash(hill?.id||'')%2?'jag':'round'};
     const jag=look.style==='jag',ph=[R()*6,R()*6,R()*6,R()*6];
@@ -724,7 +728,7 @@ const scene=(()=>{
     const rate=x?Math.max(x.snowNow,[71,73,75,77,85,86].includes(x.code)?.3:0):0;
     const isRain=x&&x.rain>0&&x.temp>0.5;
     const n=isRain?Math.min(400,Math.round(x.rain*300)+60):reduce?Math.min(60,rate*120):Math.min(700,Math.round(rate*260));
-    flakes=Array.from({length:Math.round(n)},()=>mk(true,isRain));
+    flakes=Array.from({length:Math.round(LITE?Math.min(n,160):n)},()=>mk(true,isRain));
     const cc=x?x.cloud:40;clouds=Array.from({length:Math.round(cc/7)},()=>({x:Math.random()*W,y:Math.random()*H*.35,r:60+Math.random()*120,a:.15+cc/400}));
     $('#stage').title=look.cap?('Scene: '+look.cap):'';
     if(!raf)loop();
@@ -805,8 +809,11 @@ const scene=(()=>{
     let A=artImg(hill?.id,p.day<.5);
     // while a painting is still loading, keep the last painting (or a plain night sky) instead of drawing the old generated mountains
     if(A===WAIT){if(lastArt)A=lastArt;else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
+    // a new painting fades in over the previous one
+    if(A&&lastArt&&A!==lastArt){fadeFrom=lastArt;fadeT0=now}
     if(A)lastArt=A;
-    if(A){const k=Math.max(W/A.naturalWidth,H/A.naturalHeight),iw=A.naturalWidth*k,ih=A.naturalHeight*k;g.drawImage(A,(W-iw)/2,(H-ih)*.6,iw,ih);
+    if(A){const paint=(I,al)=>{const k=Math.max(W/I.naturalWidth,H/I.naturalHeight),iw=I.naturalWidth*k,ih=I.naturalHeight*k;g.globalAlpha=al;g.drawImage(I,(W-iw)/2,(H-ih)*.6,iw,ih);g.globalAlpha=1};
+      const f=fadeFrom?Math.min(1,(now-fadeT0)/900):1;if(f<1)paint(fadeFrom,1);else fadeFrom=null;paint(A,f);
       if(A.dataset.tod!==(p.day<.5?'night':'day')){g.fillStyle=p.day<.5?`rgba(8,14,34,${.55*(1-p.day*2)})`:'rgba(255,255,255,.08)';g.fillRect(0,0,W,H)}
       if(p.day<.3&&A.dataset.tod!=='night'){aurora(p,t,s)}
       if(s.fog){g.fillStyle=`rgba(${rgb(s.bot).slice(4,-1)},.35)`;g.fillRect(0,0,W,H)}
@@ -850,11 +857,11 @@ const scene=(()=>{
   }
   // Painted background art: put bg/<hill>-night.jpg and bg/<hill>-day.jpg (or bg/<hill>.jpg) next to this file
   const art={};
-  const WAIT={};let lastArt=null,preloaded=0;
+  const WAIT={};let lastArt=null,preloaded=0,fadeFrom=null,fadeT0=0;
   function artImg(id,night){if(!id||qs.get('art')==='off')return null;const want=night?'night':'day',order=[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
     for(const[tod,u]of order){let a=art[u];if(!a){a=art[u]=new Image();a.dataset.tod=tod;a.dataset.st='load';a.onload=()=>{a.dataset.st='ok';mkey=''};a.onerror=()=>{a.dataset.st='fail'};a.src=u}
       if(a.dataset.st==='ok')return a;if(a.dataset.st==='load')return WAIT}return null}
-  function loop(){raf=requestAnimationFrame(n=>{raf=0;if(!document.hidden)draw(n);loop()})}
+  let lastFrame=0;function loop(){raf=requestAnimationFrame(n=>{raf=0;if(!document.hidden&&(!LITE||n-lastFrame>=31)){lastFrame=n;draw(n)}loop()})}
   const ro=new ResizeObserver(()=>size());ro.observe(cv);
   return{set};
 })();
@@ -898,7 +905,8 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))retu
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&START_MODE==='app')document.body.classList.remove('glance')});
 // Wallpaper: tour a few hills (default Big White and Whistler), a new hill every 30 s, webcams every 5 s
 const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=>HILLS.some(h=>h.id===id));
-const tour={on:START_MODE==='wallpaper'&&qs.get('tour')!=='0'&&TOUR.length>1,t:0,
+// the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
+const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
   start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚':'▶';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);

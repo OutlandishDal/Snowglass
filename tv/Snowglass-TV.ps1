@@ -146,6 +146,7 @@ foreach ($cat in 'android.intent.category.LEANBACK_LAUNCHER', 'android.intent.ca
   $r = (AdbRun -s $S shell cmd package resolve-activity --brief -c $cat $Pkg).Trim() -split "`r?`n" | Select-Object -Last 1
   if ($r -match '^\S+/\S+$') { $comp = $r.Trim(); break }
 }
+if (-not $comp) { $comp = "$Pkg/com.phlox.tvwebbrowser.activity.main.MainActivity" }
 $ok = $false
 if ($comp) {
   $out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -n $comp

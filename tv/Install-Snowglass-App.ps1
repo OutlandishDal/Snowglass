@@ -12,18 +12,17 @@ function Fail($m) { Say ''; Say "PROBLEM: $m" Red; Say ''; exit 1 }
 try { Start-Transcript (Join-Path $Here 'last-app-install-log.txt') -Force | Out-Null } catch {}
 
 if (-not (Test-Path $Adb)) { Fail 'adb not found. Run Snowglass-TV.cmd once first.' }
-if (-not (Test-Path $Apk)) {
-  # Not in this folder yet: fetch the built app from the Snowglass GitHub repo.
-  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  $ProgressPreference = 'SilentlyContinue'
-  foreach ($br in 'main', 'claude/project-thread-gug2at') {
-    try {
-      Invoke-WebRequest "https://raw.githubusercontent.com/OutlandishDal/Snowglass/$br/tv/SnowglassTV.apk" -OutFile $Apk -UseBasicParsing -ErrorAction Stop
-      Say "Downloaded SnowglassTV.apk ($br)."; break
-    } catch { Remove-Item $Apk -ErrorAction SilentlyContinue }
-  }
-  if (-not (Test-Path $Apk)) { Fail 'SnowglassTV.apk is missing and could not be downloaded.' }
+# Get the newest built app from the Snowglass GitHub repo (falls back to the copy in this folder).
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$ProgressPreference = 'SilentlyContinue'
+$tmp = "$Apk.new"
+foreach ($br in 'claude/project-thread-gug2at', 'main') {
+  try {
+    Invoke-WebRequest "https://raw.githubusercontent.com/OutlandishDal/Snowglass/$br/tv/SnowglassTV.apk" -OutFile $tmp -UseBasicParsing -ErrorAction Stop
+    Move-Item $tmp $Apk -Force; Say "Downloaded the latest SnowglassTV.apk."; break
+  } catch { Remove-Item $tmp -ErrorAction SilentlyContinue }
 }
+if (-not (Test-Path $Apk)) { Fail 'SnowglassTV.apk is missing and could not be downloaded.' }
 $IpFile = Join-Path $Here 'tv-ip.txt'
 $Ip = if (Test-Path $IpFile) { (Get-Content $IpFile -Raw).Trim() } else { '' }
 $t = (Read-Host "TV IP address [Enter = $Ip]").Trim(); if ($t) { $Ip = $t -replace ':\d+$', ''; Set-Content $IpFile $Ip }

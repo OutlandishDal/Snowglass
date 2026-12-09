@@ -273,6 +273,8 @@ body.wall:not(.portrait) .stats{top:22vh}
 body.wall:not(.portrait) .ring{top:calc(37vh - 6.3vw)}
 body.wall:not(.portrait) .chart{bottom:calc(var(--tb) + 46px + 17.5vh)}
 body.wall:not(.portrait) .bars{height:7.5vh}
+.camtime{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:3;padding:.15em .6em;border-radius:999px;background:rgba(6,12,20,.45);color:#e8eef4;font:500 clamp(9px,1.5cqw,13px)/1.3 Barlow,sans-serif;letter-spacing:.3px;white-space:nowrap;opacity:.85;pointer-events:none}
+.camtime:empty{display:none}
 /* phones and other portrait screens: one scrolling column over a fixed painted backdrop */
 body.wall.portrait{--tb:0px!important;overflow-y:auto}
 body.wall.portrait main{height:auto;min-height:100%}
@@ -330,7 +332,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
         <div><h1 class="hill" id="hName">Loading snow report…</h1><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
       </div>
       <div class="mid">
-        <div class="globe" id="globe" title="Click to shake"><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
+        <div class="globe" id="globe" title="Click to shake"><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
         <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(8,16,24,.35)" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#8fd8ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
           <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
         <div class="stats" id="stats"></div>
@@ -882,6 +884,13 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
 render();load();loadResort();
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
 setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);
+// when the cam still was taken: the server's Last-Modified where the cam host allows reading it, otherwise when it loaded here
+const camTimes={};
+function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=HILLS.find(x=>x.id===state.sel);if(!src||!h)return;
+  const show=(t,exact)=>{if(img.dataset.src!==src)return;const f=new Intl.DateTimeFormat('en-CA',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(t).replace(/\./g,'');el.textContent=(exact?'':'loaded ')+f;el.title=exact?'Time the webcam image was taken (from the cam server)':'The cam server does not say when this image was taken; this is when it loaded'};
+  if(camTimes[src])return show(camTimes[src].t,camTimes[src].x);const loaded=new Date(Date.now());show(loaded,false);
+  fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');if(lm&&!isNaN(Date.parse(lm))){camTimes[src]={t:new Date(lm),x:true};show(camTimes[src].t,true)}else camTimes[src]={t:loaded,x:false}}).catch(()=>{camTimes[src]={t:loaded,x:false}})}
+$('#cam').addEventListener('load',camStamp);if($('#cam').complete&&$('#cam').naturalWidth)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||5):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 }

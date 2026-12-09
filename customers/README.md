@@ -10,7 +10,7 @@ customers/<id>/logo.png    light logo on a transparent background (about 900 x 1
 The owner's TV opens `https://outlandishdal.github.io/Snowglass/tv.html?c=<id>`.
 
 Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel`, `hill` (start hill),
-`hills` (hills the arrows step through), `tour` (change hill on its own).
+`hills` (hills the arrows step through), `tour` (change hill on its own), `qr` (optional QR code image of the link, shown on TVs; make one with any QR generator) and `qrLabel`.
 
 This repository is public: put no email addresses, phone numbers or other personal details here.
 Keep the list of which owner has which id somewhere private.

@@ -4,6 +4,8 @@ window.SG_CUSTOMER = {
   logo: 'logo.png',                                          // in this folder; light artwork on a transparent background
   link: 'https://bigwhiteskicondo.com/availability-calendar/', // the logo opens this (booking page)
   linkLabel: 'Book your winter holiday',
+  qr: 'qr.png',                                              // optional QR code of the link, shown on TVs so guests can book on their phone
+  qrLabel: 'Book your stay',
   hill: 'bigwhite',                                          // hill shown at start
   hills: ['bigwhite', 'whistler', 'sunpeaks'],               // hills the arrows step through
   tour: false                                                // true = change hill every 30 s on its own

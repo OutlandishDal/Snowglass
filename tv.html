@@ -285,9 +285,17 @@ body.wall:not(.portrait) .bars{height:7.5vh}
 .bigcam i{display:block;height:3px;margin-top:8px;border-radius:2px;background:#e2bb63;transform-origin:left;transform:scaleX(0)}
 .bigcam.on i{transform:scaleX(1);transition:transform 5s linear}
 /* owner branding (customers/<id>/config.js): logo beside the control bar, links to the owner's booking page */
-.brand{display:flex;align-items:center;margin-right:10px;padding:4px 10px;border-radius:999px;opacity:.9;transition:opacity .2s,background .2s}
+.brand{display:flex;align-items:center;text-decoration:none;margin-right:10px;padding:4px 10px;border-radius:999px;opacity:.9;transition:opacity .2s,background .2s}
 .brand[hidden]{display:none}.brand:hover,.brand:focus-visible{opacity:1;background:rgba(10,18,28,.45);outline:none}
-.brand img{display:block;height:clamp(18px,4.2vh,40px);width:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.brand .bl{display:flex;flex-direction:column;align-items:flex-start;gap:.4vh}
+.brand #brandLogo{display:block;height:clamp(18px,4.2vh,40px);width:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.brand em{font:600 clamp(10px,1.9vh,17px)/1 Barlow,sans-serif;font-style:normal;color:#dbe8f6;letter-spacing:.3px;text-shadow:0 1px 3px #000}
+.brand em[hidden],.brand .bqr[hidden]{display:none}
+.brand .bqr{display:block;height:clamp(56px,11vh,110px);width:auto;margin-right:10px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+body.wall.has-qr:not(.portrait) .fcm{bottom:calc(var(--tb) + 13vh)}
+body.wall.has-qr:not(.portrait) .chart{bottom:calc(var(--tb) + 13vh + 17.5vh)}
+body.wall.has-qr:not(.portrait) .wbar{align-items:flex-end}
+body.wall.portrait .brand .bqr{display:none}
 body.wall.portrait .wbar{flex-direction:column;align-items:center;gap:6px}body.wall.portrait .brand{margin:0;background:rgba(10,18,28,.6);backdrop-filter:blur(8px)}body.wall.portrait .brand img{height:22px}
 /* phones and other portrait screens: one scrolling column over a fixed painted backdrop */
 body.wall.portrait{--tb:0px!important;overflow-y:auto}
@@ -356,7 +364,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
     </div>
   </section>
-  <a class="brand" id="brand" hidden target="_blank" rel="noopener"><img alt=""></a>
+  <a class="brand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -916,7 +924,8 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 if(CUST){const sc=document.createElement('script');sc.src='customers/'+CUST+'/config.js?'+Math.floor(Date.now()/36e5);
   sc.onload=()=>{const C=window.SG_CUSTOMER||{};const b=$('#brand');
-    if(C.logo){b.querySelector('img').src='customers/'+CUST+'/'+C.logo;b.querySelector('img').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
+    if(C.qr){$('#brandQr').src='customers/'+CUST+'/'+C.qr;$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
+    if(C.logo){$('#brandLogo').src='customers/'+CUST+'/'+C.logo;$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
       const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh)}};

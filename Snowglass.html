@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowglass snow report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trail-map board at the top of the lift: quick, factual, outdoorsy
+   IDEA: a window onto the hill: the scene behind the numbers is the weather there now
+   PICTURE: live canvas sky, ridgelines, trees and falling snow driven by the forecast
+   COLOUR and TYPE: sky does the colour; ice blue accent; Barlow Condensed like lift signage
+   LAYOUT: big scene with the numbers on it, hill list on the right, stacks on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#edf3f6,#0c1217);--panel:light-dark(#ffffff,#141c23);--ink:light-dark(#0f1a21,#e8f0f4);--mute:light-dark(#5a6a75,#93a3ae);--line:light-dark(#d7e1e7,#24303a);--ice:light-dark(#0a7fd1,#5cc4ff);--warm:#ff8a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(2vw,14px)}
+.brand{font:700 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px;margin-right:auto;display:flex;gap:8px;align-items:center}
+.brand svg{width:26px;height:26px}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn[aria-pressed=true]{background:var(--ice);color:#fff;border-color:var(--ice)}
+.btn:focus-visible,select:focus-visible,.row:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+select.btn{padding-right:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 12px;border:0;background:var(--panel);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:0 max(2vw,14px) 14px;height:calc(100% - 70px);min-height:560px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#1b2a38;min-height:520px;color:#fff}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(16px,2.4vw,30px);gap:12px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.hill{font:700 clamp(32px,4.6vw,56px)/1.02 "Barlow Condensed",sans-serif;margin:0;cursor:default}
+.sub{opacity:.9;font-size:16px}
+.mid{display:flex;align-items:center;gap:clamp(16px,3vw,44px);flex-wrap:wrap}
+.ring{position:relative;width:clamp(150px,17vw,220px);aspect-ratio:1;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big{font:700 clamp(54px,6.4vw,88px)/.9 "Barlow Condensed",sans-serif}
+.big small{font-size:.32em;display:block;opacity:.85;letter-spacing:.5px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;max-width:560px}
+.stat{background:rgba(8,16,24,.38);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:600 clamp(24px,2.4vw,32px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.stat span{font-size:13px;opacity:.85}
+.chart{background:rgba(8,16,24,.38);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px 6px}
+.bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:92px}
+.bar{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bar i{display:block;width:100%;border-radius:4px 4px 1px 1px;background:#8fd8ff;min-height:2px}
+.bar.f i{background:repeating-linear-gradient(135deg,rgba(220,240,255,.9) 0 4px,rgba(220,240,255,.45) 4px 8px)}
+.bar.t i{background:#fff}
+.bar em{font:600 12px/1 "Barlow Condensed",sans-serif;font-style:normal;margin-bottom:3px;white-space:nowrap}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;font-size:12px;opacity:.85;text-align:center;margin-top:4px}
+.legend{display:flex;gap:14px;font-size:13px;opacity:.9;margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:#8fd8ff;margin-right:5px}
+.legend i.f{background:repeating-linear-gradient(135deg,#dcf0ff 0 3px,#7d93a3 3px 6px)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.ah{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.ah h2{font:600 20px/1 "Barlow Condensed",sans-serif;margin:0 auto 0 4px}
+.list{overflow:auto;flex:1}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 12px 6px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:52px}
+.row:hover{background:color-mix(in srgb,var(--ice) 8%,transparent)}
+.row[aria-current=true]{background:color-mix(in srgb,var(--ice) 16%,transparent)}
+.row .nm{font-weight:600;line-height:1.2}
+.row .nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.row .cm{font:700 24px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap;color:var(--ice)}
+.row .tp{font:500 18px/1 "Barlow Condensed",sans-serif;width:48px;text-align:right;color:var(--mute)}
+.star{width:40px;height:44px;border:0;background:none;cursor:pointer;font-size:20px;color:var(--mute)}
+.star[aria-pressed=true]{color:#f2b705}
+.foot{padding:10px 12px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+.foot a{color:var(--ice)}
+.note{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:8px 14px;border-radius:10px;font-size:14px;display:none;z-index:3}
+/* glance + wallpaper */
+body.glance header,body.glance aside{display:none}
+body.glance main{grid-template-columns:1fr;height:100%;padding:0}
+body.glance .stage{border-radius:0;min-height:100vh}
+.exit{position:absolute;right:14px;top:14px;z-index:4;display:none;background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.25)}
+body.glance:not(.wall) .exit{display:inline-flex}
+body.wall .hud{grid-template-rows:auto 1fr;justify-items:end;padding:40px 48px}
+body.wall .mid,body.wall .top{justify-content:flex-end;text-align:right}
+body.wall .stats{max-width:420px}
+body.wall .chart{width:min(560px,100%)}
+body.wall .fcl{margin-left:auto}
+.wallmenu{display:none;position:absolute;left:24px;bottom:24px;z-index:4}
+.wallmenu{gap:8px;align-items:center}body.wall .wallmenu{display:flex}
+.wm{display:inline-flex;align-items:center;gap:4px;background:rgba(10,18,26,.75);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:4px;color:#fff;font-size:16px;min-height:48px}
+.wm span{min-width:150px;text-align:center;padding:0 6px;font-weight:600}
+.wm button,.wv{min-height:40px;min-width:40px;border:0;border-radius:8px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;font:inherit;font-size:18px}
+button.wv{padding:0 14px;font-size:15px;border:1px solid rgba(255,255,255,.25);background:rgba(10,18,26,.75);min-height:48px}
+.wm button:hover,.wv:hover{background:rgba(92,196,255,.35)}
+/* webcams + resort report */
+.globe{display:none;position:relative;width:clamp(220px,24vw,330px);flex:none;cursor:pointer;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.stage.camview .globe{display:block}body:not(.wall) .stage.camview .ring{display:none}
+.gl{position:relative;z-index:2;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#9fb3c4;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 30px rgba(255,255,255,.35)}
+.gl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mound{position:absolute;left:-10%;right:-10%;bottom:-9%;height:24%;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#fff,#d9e6f0)}
+.shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.85) 0 4%,rgba(255,255,255,.25) 11%,transparent 24%),radial-gradient(circle at 72% 78%,rgba(255,255,255,.18) 0 6%,transparent 14%),radial-gradient(circle,transparent 62%,rgba(255,255,255,.28) 70%,rgba(255,255,255,.05) 71%)}
+.gbase{position:relative;z-index:1;margin:-10% auto 0;width:86%;padding:14% 9% 9%;text-align:center;color:#ffe7ae;text-shadow:0 1px 0 rgba(0,0,0,.4);clip-path:polygon(7% 0,93% 0,100% 88%,97% 100%,3% 100%,0 88%);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 3px,rgba(0,0,0,.05) 3px 7px),linear-gradient(180deg,#8a5632,#6a3e22 45%,#4a2a16 85%,#2f1a0e);line-height:1.2}
+.gbase::before{content:'';position:absolute;left:14%;right:14%;top:30%;bottom:22%;border-radius:8px;background:linear-gradient(180deg,#b3302a,#7d1c18);box-shadow:inset 0 0 0 2px #d8b25a,inset 0 0 0 4px #7d1c18,inset 0 0 0 5px rgba(216,178,90,.6),0 3px 6px rgba(0,0,0,.4)}
+.gbase>*{position:relative}
+.gbase b{display:block;font:700 clamp(15px,1.6vw,22px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
+.gbase span{display:block;font-size:12px;opacity:.95}
+body.wall .stage.camview .globe{position:absolute;left:6vw;top:50%;transform:translateY(-55%);width:min(56vh,500px)}
+@media(max-width:600px){.globe{width:min(78vw,320px);align-self:center}}
+.camcap{position:absolute;right:14px;top:14px;z-index:4;display:none;gap:6px;align-items:center;font-size:14px;color:#fff;background:rgba(0,0,0,.5);border-radius:10px;padding:4px 4px 4px 12px}
+.stage.camview .camcap{display:flex}
+.camcap button{min-height:40px;min-width:40px;border:0;border-radius:8px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:20px}
+body.wall .camcap{left:24px;bottom:84px;right:auto;top:auto}
+.src{font-size:12px;opacity:.9;margin-top:4px;letter-spacing:.3px}
+.fcl{margin-top:6px;font-size:16px;max-width:680px;opacity:.95}
+#fc{padding:0 max(2vw,14px) 24px}
+.fch{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:6px 0 10px}.fch h2{font:600 24px/1.1 "Barlow Condensed",sans-serif;margin:0}.fch span{color:var(--mute);font-size:14px}
+.fcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.fcc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fcc b{font:600 18px/1.2 "Barlow Condensed",sans-serif}.fcc .fs{font:700 28px/1.1 "Barlow Condensed",sans-serif;color:var(--ice);margin:4px 0}
+.fcc p{margin:0 0 6px;font-size:15px;line-height:1.35}.fcc small{color:var(--mute);font-size:13px;display:block;line-height:1.45}
+.fcd{max-width:900px;margin:12px 0 4px}.fcs{color:var(--mute);font-size:13px;margin:4px 0}.fcs a{color:var(--ice)}
+body.glance #fc{display:none}
+.fcm{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+body.glance .fcm:not(:empty){display:grid}
+.fcm>div{background:rgba(8,16,24,.45);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.3}
+.fcm b{display:block;font:600 15px/1.2 "Barlow Condensed",sans-serif}.fcm i{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;font-style:normal;color:#9fdcff;white-space:nowrap}
+.fcm .h{font-size:12px;opacity:.85;margin-top:3px}
+body.glance .hud{grid-template-rows:auto 1fr auto auto}body.wall .hud{grid-template-rows:auto 1fr auto auto}body.wall .fcm{width:min(760px,100%)}
+@media(max-width:700px){.fcm{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}aside{max-height:none}.list{max-height:none}}
+@media(max-width:600px){.hud{position:relative;min-height:640px}.mid{flex-direction:column;align-items:stretch}.ring{align-self:center}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.days span:nth-child(odd){visibility:hidden}.bar em{font-size:10px}.stage{min-height:640px}}
+
+/* ===== wallpaper layout, after the user's mockup: globe left, ring + glass tiles centre-right, chart and forecast cards bottom-right ===== */
+.stat svg{display:none}
+.plq{display:inline-block}
+.plq small{display:block;font-size:.62em;letter-spacing:.6px;opacity:.9}
+.gbase::before{display:none}
+.dots{display:none}
+body.wall{--sb:clamp(52px,6vh,72px)}
+body.wall .hud{display:block;padding:0}
+body.wall .mid{display:contents}
+body.wall .top{position:absolute;right:2.6vw;top:3.2vh;max-width:56vw;text-align:right;display:block}
+body.wall .hill{font-size:clamp(28px,5.4vh,64px)}
+body.wall .sub{font-size:clamp(11px,1.45vh,16px);opacity:.92}
+body.wall .fcl{font-size:clamp(11px,1.45vh,16px);margin:2px 0 0 auto}
+body.wall .ring{position:absolute;left:calc(66.5vw - 6.3vw);top:calc(42vh - 6.3vw);width:12.6vw;max-width:26vh;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+body.wall .ring svg circle:first-child{fill:rgba(16,30,48,.45);stroke:rgba(235,245,255,.75);stroke-width:5}
+body.wall .ring #arc{stroke:#6cc8ff;stroke-width:5;filter:drop-shadow(0 0 3px rgba(108,200,255,.8))}
+body.wall .big{font-size:6.2vw;line-height:.85}
+body.wall .big small{font-size:1.05vw;letter-spacing:1px;margin-top:.3vw}
+body.wall .ring .src{position:absolute;left:50%;top:calc(100% + 1vh);transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1.25vh,14px);letter-spacing:.8px;font-weight:600}
+body.wall .stats{position:absolute;left:74vw;right:2.6vw;top:29vh;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9vh .6vw}
+body.wall .stat{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1vh .4vw 1.1vh;border-radius:12px;background:linear-gradient(160deg,rgba(120,160,200,.28),rgba(20,36,58,.42));border:1px solid rgba(230,242,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.25);backdrop-filter:blur(10px) saturate(1.2)}
+body.wall .stat svg{display:block;width:2.6vh;height:2.6vh;margin-bottom:.4vh;opacity:.95}
+body.wall .stat b{font-size:clamp(16px,2.6vh,30px);line-height:1.05}
+body.wall .stat span{font-size:clamp(9px,1.15vh,13px);line-height:1.25;opacity:.88}
+body.wall .chart{position:absolute;left:66vw;right:2.6vw;bottom:calc(var(--sb) + 14.5vh);width:auto;padding:1vh 1vw .6vh;border-radius:12px;background:linear-gradient(160deg,rgba(120,160,200,.22),rgba(20,36,58,.45));border:1px solid rgba(230,242,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+body.wall .legend{font-size:clamp(9px,1.2vh,13px);margin-bottom:.4vh}
+body.wall .bars{height:9vh;gap:.35vw}
+body.wall .bar i{background:linear-gradient(#bfe8ff,#6cc0f5);box-shadow:0 0 6px rgba(108,200,255,.35)}
+body.wall .bar.t i{background:linear-gradient(#fff,#bfe8ff)}
+body.wall .bar em{font-size:clamp(9px,1.2vh,13px)}
+body.wall .days{font-size:clamp(8px,1.1vh,12px);gap:.35vw}
+body.wall .fcm{display:grid;position:absolute;left:55vw;right:2.6vw;bottom:var(--sb);width:auto;gap:.5vw}
+body.wall .fcm:empty{display:none}
+body.wall .fcm>div{padding:.8vh .6vw;border-radius:10px;font-size:clamp(9px,1.2vh,13px);background:linear-gradient(160deg,rgba(120,160,200,.22),rgba(20,36,58,.5));border:1px solid rgba(230,242,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+body.wall .fcm>div:first-child{border:1.5px solid #6cc8ff;background:linear-gradient(160deg,rgba(108,200,255,.35),rgba(20,50,80,.55));box-shadow:0 0 14px rgba(108,200,255,.35),inset 0 1px 0 rgba(255,255,255,.4)}
+body.wall .fcm b{font-size:clamp(10px,1.35vh,15px)}body.wall .fcm i{font-size:clamp(14px,2.3vh,26px);color:#fff}
+body.wall .fcm .rw{display:none}body.wall .fcm .sk{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.9}
+body.wall .fcm .h{font-size:clamp(8px,1.05vh,12px)}
+/* snow globe: clear glass on a turned wooden base with a brass-edged red plaque */
+body.wall .stage.camview .globe{left:9vw;top:auto;bottom:calc(var(--sb) + 4vh);transform:none;width:min(29vw,56vh)}
+.gl{background:radial-gradient(circle at 50% 45%,rgba(200,225,245,.06),rgba(170,205,235,.22) 70%,rgba(230,245,255,.4));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 0 24px rgba(220,240,255,.45),0 0 0 1px rgba(255,255,255,.25)}
+.gl img{inset:3.5%;width:93%;height:93%;border-radius:50%;filter:saturate(1.1) contrast(1.05)}
+.shine{background:
+  radial-gradient(ellipse 36% 22% at 30% 20%,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,transparent 70%),
+  radial-gradient(circle at 76% 76%,rgba(255,255,255,.22) 0 5%,transparent 13%),
+  radial-gradient(circle at 50% 50%,transparent 58%,rgba(210,235,255,.18) 68%,rgba(255,255,255,.55) 70.5%,rgba(255,255,255,.08) 71%),
+  linear-gradient(115deg,transparent 60%,rgba(255,255,255,.12) 66%,transparent 72%)}
+.gbase{width:78%;margin:-11% auto 0;padding:15% 6% 8%;clip-path:polygon(9% 0,91% 0,100% 84%,97% 100%,3% 100%,0 84%);
+  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,210,170,.16) 22%,rgba(255,255,255,.05) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.5)),
+    linear-gradient(180deg,#3a1a0c 0,#6e3a1e 8%,#5a2c15 40%,#3c1c0d 80%,#24110a);border-radius:0 0 14% 14%/0 0 30% 30%}
+.gbase::after{content:'';position:absolute;left:0;right:0;top:0;height:9%;background:linear-gradient(#c79a55,#7a4a22);opacity:.8}
+.plq{position:relative;padding:.55em 1.2em .6em;border-radius:10px/22px;background:linear-gradient(180deg,#c23a2e,#8e1f19 60%,#6e1612);color:#f7d78a;
+  box-shadow:inset 0 0 0 2px #e2bb63,inset 0 0 0 4px #7d1c18,inset 0 0 0 5px rgba(226,187,99,.65),0 4px 8px rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(0,0,0,.45);max-width:100%}
+.plq b{font:800 clamp(15px,2.3vw,30px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:.8px;color:#ffe3a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plq span{display:block;font-size:clamp(9px,.8vw,13px);opacity:.95}
+.plq small{font-size:clamp(8px,.7vw,12px)}
+/* small controls bottom-left, clear of the taskbar */
+body.wall .camcap{left:1.6vw;bottom:var(--sb);font-size:12px;padding:3px 3px 3px 10px;background:rgba(14,26,40,.6);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px)}
+body.wall .camcap button{min-height:28px;min-width:28px;font-size:16px}
+body.wall .dots{display:flex;gap:4px;padding:0 6px}.dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4)}.dots i.on{background:#fff}
+body.wall .wallmenu{left:1.6vw;bottom:calc(var(--sb) + 44px);gap:6px}
+body.wall .stage:not(.camview) .wallmenu{bottom:var(--sb)}
+body.wall .wm{min-height:34px;font-size:13px;padding:3px;background:rgba(14,26,40,.6);backdrop-filter:blur(8px)}
+body.wall .wm span{min-width:110px}
+body.wall .wm button,body.wall .wv{min-height:28px;min-width:28px;font-size:15px}
+body.wall button.wv{min-height:34px;font-size:12px;padding:0 10px}
+body.wall .note{top:auto;bottom:calc(var(--sb) + 4px);left:50%;font-size:12px;padding:4px 10px;background:rgba(0,0,0,.4)}
+
+/* painted snow globe (img/globe.png: clear glass + wooden base, sphere centre 49.95% 42.45%, r 32%) */
+.globe:not(.nogl){container-type:inline-size;aspect-ratio:1;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.globe:not(.nogl) .gl{position:absolute;left:18.9%;top:11.4%;width:62.1%;aspect-ratio:1;background:#0d1622;box-shadow:none;z-index:1}
+.globe:not(.nogl) .shine{display:none}
+.globe:not(.nogl) .mound{bottom:-6%;height:20%;background:radial-gradient(ellipse at 50% 0,#fff,#dfe9f2 60%,#b9c9d8)}
+.globe:not(.nogl) .gimg{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.globe:not(.nogl) .gbase{position:absolute;z-index:3;left:37.6%;top:76.9%;width:24.8%;height:6.4%;overflow:hidden;margin:0;padding:0;background:none;clip-path:none;border-radius:0;display:grid;place-items:center}
+.globe:not(.nogl) .gbase::after{display:none}
+.globe:not(.nogl) .plq{background:none;box-shadow:none;padding:0;border-radius:0;color:#f3d48a;text-align:center;line-height:1.05;width:100%}
+.globe:not(.nogl) .plq small{display:none;font-size:1.45cqw;letter-spacing:.3px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.globe:not(.nogl) .plq b{font-size:2.7cqw;display:block;white-space:nowrap;letter-spacing:.5px;color:#ffe2a2}
+.globe:not(.nogl) .plq span{display:block;margin-top:.25cqw;font-size:1.35cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.wall .stage.camview .globe:not(.nogl){width:min(44vw,calc(100vh - var(--sb) - 150px));left:3vw;bottom:calc(var(--sb) + 84px);transform:translateY(9%)}
+
+/* lift light board */
+.liftboard{display:none}
+body.wall .liftboard:not([hidden]){display:block;position:absolute;left:29vw;top:3vh;width:min(26vw,500px);padding:1vh 1vw 1.2vh;border-radius:10px;color:#e9eef3;
+  background:linear-gradient(#141a22,#0b0f15);border:2px solid #6b4a2a;box-shadow:inset 0 0 0 1px rgba(255,220,160,.25),0 8px 22px rgba(0,0,0,.5);font-family:"Barlow Condensed",sans-serif}
+.lbh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:.5vh;margin-bottom:.7vh;letter-spacing:1.5px}
+.lbh b{font-size:clamp(13px,1.7vh,20px);color:#ffd27a}.lbh span{font-size:clamp(11px,1.35vh,16px);opacity:.85;letter-spacing:.5px}
+.lbg{display:grid;grid-template-columns:1fr 1fr;gap:.45vh 1.2vw}
+.lb{display:flex;align-items:center;gap:.5vw;font-size:clamp(11px,1.4vh,16px);white-space:nowrap;overflow:hidden;letter-spacing:.3px}
+.lb span{overflow:hidden;text-overflow:ellipsis}
+.lb i{flex:none;width:1.1vh;height:1.1vh;min-width:9px;min-height:9px;border-radius:50%;background:#3a1414;box-shadow:inset 0 0 2px #000}
+.lb.open i{background:radial-gradient(circle at 35% 35%,#d8ffd8,#36e06a 45%,#119a3a);box-shadow:0 0 6px #36e06a,0 0 12px rgba(54,224,106,.6)}
+.lb.hold i{background:radial-gradient(circle at 35% 35%,#fff3c4,#ffb020 45%,#b86b00);box-shadow:0 0 6px #ffb020}
+.lb.closed i{background:radial-gradient(circle at 35% 35%,#7a3030,#4a1515 60%,#2a0a0a)}
+.lb.closed span{opacity:.6}
+.lb.idle i{background:radial-gradient(circle at 35% 35%,#3f6a4c,#1d3a26 60%,#0d1f13)}
+.lb em{font-style:normal;margin-left:auto;padding-left:.4vw;font-size:.85em;color:#9fd8a8;opacity:.8}
+
+/* cam arrows and dots on the globe base; slim control bar above the system tray */
+.gnav,.gdots{display:none}
+.globe:not(.nogl) .gnav{display:grid;place-items:center;position:absolute;z-index:4;top:78.2%;width:3.4%;height:4.6%;padding:0;border:0;background:none;color:#e2bb63;font-size:2cqw;line-height:1;cursor:pointer;text-shadow:0 1px 1px rgba(0,0,0,.6);opacity:.9}
+.globe:not(.nogl) .gnav:hover{color:#ffe2a2;opacity:1}
+#gPrev{left:32.2%}#gNext{right:32.2%}
+.globe:not(.nogl) .gdots{display:flex;position:absolute;z-index:4;left:50%;top:84.6%;transform:translateX(-50%);gap:.7cqw}
+.gdots i{width:.9cqw;height:.9cqw;border-radius:50%;background:rgba(243,212,138,.35)}.gdots i.on{background:#ffe2a2;box-shadow:0 0 4px #ffe2a2}
+body.wall .camcap{display:none!important}
+body.wall{--tb:48px}
+.wbar{position:absolute;right:1.2vw;bottom:calc(var(--tb) + 6px);z-index:5;display:flex}
+body.wall .wbar .wallmenu{position:static;display:flex;gap:2px;align-items:center;padding:3px;border-radius:999px;background:rgba(10,18,28,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}
+body.wall .wbar .wm{background:none;border:0;min-height:26px;padding:0;backdrop-filter:none;font-size:12px}
+body.wall .wbar .wm span{min-width:84px;font-weight:600;letter-spacing:.3px}
+body.wall .wbar .wm button,body.wall .wbar button.wv{min-height:26px;min-width:26px;padding:0 9px;border:0;border-radius:999px;background:transparent;font-size:12px;color:#e8f0f6}
+body.wall .wbar .wm button:hover,body.wall .wbar button.wv:hover{background:rgba(255,255,255,.14)}
+body.wall .fcm{bottom:calc(var(--tb) + 46px)}
+body.wall .chart{bottom:calc(var(--tb) + 46px + 14.5vh)}
+body.wall .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 14px)}
+body.wall .note{bottom:calc(var(--tb) + 10px);left:40%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18l6-7 4 4 3-3 5 6z" fill="currentColor"/></svg>Snowglass</div>
+  <div class="seg" role="group" aria-label="Province">
+    <button data-reg="all" aria-pressed="true">All</button><button data-reg="BC" aria-pressed="false">BC</button><button data-reg="AB" aria-pressed="false">AB</button>
+  </div>
+  <button class="btn" id="cycle" aria-pressed="false" title="Rotate through hills (C)">Cycle hills</button>
+  <select class="btn" id="every" aria-label="Cycle speed"><option value="10">every 10 s</option><option value="20" selected>every 20 s</option><option value="60">every 60 s</option></select>
+  <button class="btn" id="camBtn" aria-pressed="false" hidden title="Show the resort's live webcams (W)">Webcams</button>
+  <button class="btn" id="glance" title="Full-screen scene (G)">Glance mode</button>
+  <button class="btn" id="refresh" title="Refresh data">Refresh</button>
+</header>
+<main>
+  <section class="stage" id="stage" aria-live="polite">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
+    <div class="note" id="note"></div>
+    <button class="btn exit" id="exit">Exit glance</button>
+    <div class="wallmenu"><div class="wm"><button id="wPrev" aria-label="Previous hill">‹</button><span id="wName"></span><button id="wNext" aria-label="Next hill">›</button></div><button class="wm wv" id="wView"></button><button class="wm wv" id="wTour" aria-label="Pause or resume the hill tour"></button></div>
+    <div class="hud">
+      <div class="top">
+        <div><h1 class="hill" id="hName">Loading snow report…</h1><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
+      </div>
+      <div class="mid">
+        <div class="globe" id="globe" title="Click to shake"><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(8,16,24,.35)" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#8fd8ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
+          <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+      <div class="liftboard" id="lifts" hidden></div>
+      <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="ah"><h2>Hills</h2>
+      <div class="seg" role="group" aria-label="Sort"><button data-sort="new" aria-pressed="true">Most new</button><button data-sort="az" aria-pressed="false">A–Z</button></div>
+    </div>
+    <div class="list" id="list" role="listbox" aria-label="Ski hills"></div>
+    <div class="foot" id="foot">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Numbers are weather-model values at each hill's mid-mountain, not resort-reported. Snowpack is a model estimate and can differ a lot from the resort's base depth.</div>
+  </aside>
+</main>
+<section id="fc" hidden></section>
+<script>
+{
+const START_MODE = 'app';
+const HILLS = [
+ ['whistler','Whistler Blackcomb','BC','Coast Mountains',50.068,-122.948,1850],
+ ['cypress','Cypress Mountain','BC','North Shore',49.396,-123.204,1200],
+ ['grouse','Grouse Mountain','BC','North Shore',49.380,-123.082,1150],
+ ['seymour','Mt Seymour','BC','North Shore',49.367,-122.948,1150],
+ ['mtwash','Mt Washington','BC','Vancouver Island',49.743,-125.297,1400],
+ ['sunpeaks','Sun Peaks','BC','Thompson Okanagan',50.884,-119.890,1800],
+ ['bigwhite','Big White','BC','Okanagan',49.722,-118.929,1900],
+ ['silverstar','SilverStar','BC','Okanagan',50.360,-119.062,1750],
+ ['apex','Apex Mountain','BC','Okanagan',49.390,-119.904,1900],
+ ['revelstoke','Revelstoke','BC','Columbia Mountains',50.958,-118.160,1700],
+ ['kickinghorse','Kicking Horse','BC','Columbia Mountains',51.297,-117.048,1950],
+ ['red','RED Mountain','BC','Kootenays',49.105,-117.846,1650],
+ ['whitewater','Whitewater','BC','Kootenays',49.443,-117.144,1850],
+ ['fernie','Fernie Alpine','BC','Kootenay Rockies',49.463,-115.087,1600],
+ ['kimberley','Kimberley','BC','Kootenay Rockies',49.682,-116.012,1650],
+ ['panorama','Panorama','BC','Kootenay Rockies',50.460,-116.238,1750],
+ ['powderking','Powder King','BC','Northern BC',55.358,-122.613,1100],
+ ['shames','Shames Mountain','BC','Northern BC',54.485,-128.958,1000],
+ ['lakelouise','Lake Louise','AB','Banff National Park',51.442,-116.162,2100],
+ ['sunshine','Sunshine Village','AB','Banff National Park',51.079,-115.782,2250],
+ ['norquay','Mt Norquay','AB','Banff National Park',51.203,-115.600,1900],
+ ['marmot','Marmot Basin','AB','Jasper National Park',52.800,-118.083,2000],
+ ['nakiska','Nakiska','AB','Kananaskis',50.942,-115.151,1900],
+ ['castle','Castle Mountain','AB','Southwest Alberta',49.317,-114.412,1750]
+].map(([id,name,reg,area,lat,lon,elev])=>({id,name,reg,area,lat,lon,elev}));
+const WMO={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('sg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sg.'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search);
+let state={data:store.get('data',null),sel:qs.get('hill')||store.get('sel','whistler'),reg:store.get('reg','all'),sort:store.get('sort','new'),favs:store.get('favs',[]),cycling:false,timer:null,view:qs.get('view')||store.get('view','scene'),camI:0};
+if(!HILLS.some(h=>h.id===state.sel))state.sel='whistler';
+
+// ---------- data ----------
+function url(){
+  const p=new URLSearchParams({latitude:HILLS.map(h=>h.lat).join(','),longitude:HILLS.map(h=>h.lon).join(','),elevation:HILLS.map(h=>h.elev).join(','),
+    current:'temperature_2m,apparent_temperature,is_day,weather_code,cloud_cover,snowfall,rain,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+    hourly:'snowfall,snow_depth,freezing_level_height',daily:'snowfall_sum,sunrise,sunset',past_days:'7',forecast_days:'7',timezone:'auto'});
+  return 'https://api.open-meteo.com/v1/forecast?'+p;
+}
+function summarize(r){
+  const c=r.current,H=r.hourly,D=r.daily;
+  let i=H.time.findLastIndex(t=>t<=c.time); if(i<0)i=0;
+  const sum=(a,b)=>{let s=0;for(let k=Math.max(0,a);k<=Math.min(H.snowfall.length-1,b);k++)s+=H.snowfall[k]||0;return s};
+  const today=c.time.slice(0,10),ti=D.time.indexOf(today);
+  return {time:c.time,temp:c.temperature_2m,feels:c.apparent_temperature,isDay:c.is_day,code:c.weather_code,cloud:c.cloud_cover,snowNow:c.snowfall||0,rain:c.rain||0,
+    wind:c.wind_speed_10m,gust:c.wind_gusts_10m,dir:c.wind_direction_10m,
+    new24:sum(i-23,i),past7:sum(i-167,i),next7:sum(i+1,i+168),depth:H.snow_depth[i],fl:H.freezing_level_height[i],
+    days:D.time.map((t,k)=>({t,cm:D.snowfall_sum[k]||0,past:t<today,today:t===today})),
+    sunrise:D.sunrise[ti],sunset:D.sunset[ti]};
+}
+function useWeather(j,at){if(!Array.isArray(j))j=[j];const out={};HILLS.forEach((h,k)=>{try{out[h.id]=summarize(j[k])}catch(e){}});
+  if(!Object.keys(out).length)throw new Error('empty');state.data={at,hills:out};store.set('data',state.data)}
+// Weather saved by Snowglass-updater.ps1 next to this file (works when this browser can't reach the internet, e.g. some wallpaper apps)
+function localWeather(){return new Promise(ok=>{document.getElementById('wd')?.remove();const s=document.createElement('script');s.id='wd';s.src='weather-data.js?'+Date.now();
+  s.onload=()=>{const W=window.SG_WEATHER;ok(W&&W.data?W:null)};s.onerror=()=>ok(null);document.head.append(s)})}
+async function load(force){
+  let ok=false;
+  if(state.data&&Date.now()-state.data.at<25*60e3&&!force){render();return}
+  note('Updating…');
+  try{const res=await fetch(url());if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now());ok=true}catch(e){}
+  if(!ok){const W=await localWeather();if(W&&(!state.data||new Date(W.fetched).getTime()>state.data.at)){try{useWeather(W.data,new Date(W.fetched).getTime());ok=Date.now()-state.data.at<3*3600e3}catch(e){}}}
+  if(ok)note('');
+  else note(state.data?'Weather service unreachable: showing data from '+new Date(state.data.at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):(resort[state.sel]?'':(location.protocol==='file:'?'Could not reach the weather service. Install-updater.cmd saves it locally every 15 minutes.':'Could not reach the weather service. Retrying in 30 minutes.')),true);
+  render();
+}
+function note(t,stay){const n=$('#note');n.textContent=t;n.style.display=t?'block':'none';if(t&&!stay)setTimeout(()=>{if(n.textContent===t)n.style.display='none'},4000)}
+
+// ---------- resort reports + webcams ----------
+const CAMS={bigwhite:{name:'Big White',base:'https://www.bigwhite.com/sites/default/files/',list:[['village_828','Village'],['snowghost_826','Snow Ghost'],['cliff_825','The Cliff'],['bullet_833','Bullet Express'],['powpow_820','Powpow'],['blackforest_827','Black Forest'],['gemlake_827','Gem Lake'],['westridge_827','Westridge'],['happyvalley_826','Happy Valley'],['tubepark_833','Tube Park'],['teluspark_827','TELUS Park'],['hwy33_827','Highway 33']]},
+  sunpeaks:{name:'Sun Peaks',base:'https://www.sunpeaksresort.com/sites/default/files/spr_website_data/webcams/',list:[['view of mt todd','Mt. Tod from Morrisey'],['sundance','Sundance'],['ele_view_of_morrisey','Elevation'],['ele_view_of_OSV','Base of OSV'],['Village Day Lodge Slopeside','Village Day Lodge'],['Village Clock Tower','Village Clock Tower'],['Valley','Valley']]},
+  revelstoke:{name:'Revelstoke',base:'https://www.revelstokemountainresort.com/uploads/gnorm/',list:[['gnorm','Gnorm powder cam']]},
+  whistler:{name:'Whistler',base:'',by:'Tourism Whistler',list:[['https://live7.brownrice.com/cam-images/whistlerpeak.jpg','Whistler Peak'],['https://live9.brownrice.com/cam-images/whistlerroundhouse.jpg','Roundhouse'],['https://streamer8.brownrice.com/cam-images/whistlerblackcomb.jpg','Rendezvous'],['https://streamer5.brownrice.com/cam-images/whistlersnowstack.jpg','Snow Ruler'],['https://live5.brownrice.com/cam-images/whistlervillagefitz.jpg',"Skier's Plaza"],['https://player.brownrice.com/snapshot/whistlervillage.jpg','Blackcomb Base'],['https://live9.brownrice.com/cam-images/whistlercreekside.jpg','Creekside'],['https://cdn.whistler.com/downloads/olympic_plaza.jpg','Olympic Plaza']]},
+  silverstar:{name:'SilverStar',base:'',list:[['https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/SnowCam.jpg','Pow Cam'],['https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/webcam.jpg','Village Cam']]}};
+const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},
+  revelstoke:{report:'https://www.revelstokemountainresort.com/conditions/snow-report',forecast:'https://www.revelstokemountainresort.com/conditions/snow-report',by:'RWDI'},
+  sunpeaks:{report:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',forecast:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',by:'Sun Peaks Resort'}};
+const DAYS='Today|Tonight|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday';
+const windAbbr=w=>w&&w.replace(/\b(north|south|east|west|northeast|northwest|southeast|southwest)\b/gi,m=>({north:'N',south:'S',east:'E',west:'W',northeast:'NE',northwest:'NW',southeast:'SE',southwest:'SW'}[m.toLowerCase()])).replace(/\s*:\s*/,' ').replace(/ gusting to /,' gusting to ');
+const pick=(t,re)=>{const m=t&&t.match(re);return m?m[1].trim():null};
+// Revelstoke: snow numbers, then RWDI alpine forecast by day, on one page
+function parseRevelstoke(t){if(!t)return{};t=normT(t);
+  const report={updated:null,temp:null,wind:null,skies:null,cond:null,vis:null,n12:null,n24:numOr(pick(t,/24 hours (\d+) cm/i)),n48:numOr(pick(t,/48 hours (\d+) cm/i)),n7:numOr(pick(t,/7 days (\d+) cm/i)),
+    base:numOr(pick(t,/Base Depth (\d+) cm/i)),baseLabel:'Base depth',cum:numOr(pick(t,/Season Total (\d+) cm/i)),lifts:null,runs:null,groomed:null};
+  let a=t.indexOf('alpine Forecast');let f=a<0?'':t.slice(a).replace(/^alpine Forecast\s*(valley Forecast)?\s*/i,'');f=f.split(/Alpine forecast provided by/i)[0];
+  const parts=f.split(new RegExp('\\b('+DAYS+') (?=[A-Z])')).slice(1),periods=[],seen={};
+  for(let i=0;i<parts.length;i+=2){const name=parts[i],txt=parts[i+1]||'';const nm=seen[name]?'Next '+name.slice(0,3):name;seen[name]=1;
+    const w=pick(txt,/Ridge wind ([^.]*)\./i),light=/light ridge wind/i.test(txt);
+    periods.push({name:nm,sky:(txt.split('.')[0]||'').trim(),snow:(pick(txt,/Snow: ([\d\-– ]+ ?cm)/i)||'').replace(/\s+cm/,' cm')||null,wind:w?windAbbr(w):light?'light':null,
+      fl:pick(txt,/Freezing level:? ([^.]*)\./i),hi:numOr(pick(txt,/High (-?\d+)/)),lo:numOr(pick(txt,/Low (-?\d+)/))})}
+  return{report,fc:periods.length?{updated:null,periods,detail:null}:null}}
+// Sun Peaks: snow numbers, alpine winds, then a 5-day list ("tuesday ... Low -3 ° C High -1 ° C")
+function parseSunPeaks(t){if(!t)return{};t=normT(t);
+  const wm=t.match(/Top of the World Elevation: [\d,]+ m Direction (\w+) Average (\d+) kph/i);
+  const report={updated:pick(t,/Updated (.*?) \*/),temp:numOr(pick(t,/Top of the World[^°]{0,40}?(-?\d+)\s*°\s*C/)),wind:wm?wm[1]+' '+wm[2]+' km/h':null,skies:pick(t,/°F\/in ([^.]+)\./),cond:null,vis:null,n12:null,
+    n24:numOr(pick(t,/24 Hr (\d+) cm/i)),n48:numOr(pick(t,/48 Hr (\d+) cm/i)),n7:numOr(pick(t,/7 Days (\d+) cm/i)),base:numOr(pick(t,/Alpine (\d+) cm/)),baseLabel:'Alpine base',
+    cum:null,lifts:numOr(pick(t,/lifts Open (\d+)/i)),runs:numOr(pick(t,/Trails Open (\d+)/i)),groomed:null};
+  const periods=[],re=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)( night)? (.+?) Low (-?\d+) ° C High (-?\d+) ° C/g;let m;
+  while((m=re.exec(t))){const txt=m[3],am=txt.match(/Amounts (\d+)(?: to (\d+))?\s*cm/i);
+    periods.push({name:m[1][0].toUpperCase()+m[1].slice(1)+(m[2]||''),sky:(txt.split('.')[0]||'').trim(),snow:am?(am[2]?am[1]+'-'+am[2]:am[1])+' cm':null,wind:/windy/i.test(txt)?'windy':null,fl:null,
+      hi:m[2]?null:+m[5],lo:+m[4]})}
+  {const today=new Date().toLocaleDateString('en-CA',{weekday:'long',timeZone:'America/Vancouver'}).toLowerCase(),k=periods.findIndex(q=>q.name.toLowerCase().startsWith(today));
+   if(k>0)periods.splice(0,k);if(k>=0){periods.forEach(q=>{const n=q.name.toLowerCase();if(n===today)q.name='Today';else if(n===today+' night')q.name='Tonight'})}}
+  return{report,fc:periods.length?{updated:report.updated,periods,detail:pick(t,/Synopsis (.*?)(?: Extended Outlook|$)/)}:null}}
+// Lift status pages: known lift names per resort (display name, text on the page), status = first status word after the name
+const LIFTS={bigwhite:[["Lara's Gondola"],['Bullet Express'],['Ridge Rocket Express'],['Plaza Quad'],['Beginner Area Lifts','Beginner Area'],['Black Forest Express'],['Snow Ghost Express'],['Gem Lake Express'],['Powder Quad'],['Alpine T-Bar'],['Cliff Chair'],['Falcon Double','Falcon'],['TELUS Park Chair','TELUS Park'],['Tube Park Lift','Tube Park']],
+  revelstoke:[['Revelation Gondola (lower)','Revelation Lodge to Village Base'],['Revelation Gondola (upper)','Stoke Base to Revelation Lodge'],['Stoke Chair'],['Ripper Chair'],['Stellar Chair']]};
+const ST=/\b(Open|Opened|Closed|Standby|Stand-by|On Hold|Hold|Delayed|Scheduled|Expected)\b/i;
+function parseLifts(t,id){if(!t||!LIFTS[id])return null;t=normT(t).replace(/’/g,"'");
+  // each lift's text runs from its name to the next lift's name: status = first status word in it, hours = first time range
+  const hits=[],st0=Math.max(0,t.search(/Last Updated|Printable Grooming Map/i));LIFTS[id].forEach(([n,k])=>{const i=t.indexOf(k||n,st0);if(i>=0)hits.push({n,i,k:k||n})});hits.sort((a,b)=>a.i-b.i);
+  const out=hits.map((h,j)=>{const seg=t.slice(h.i+h.k.length,j+1<hits.length?hits[j+1].i:h.i+400),st=(seg.match(ST)||[])[1]||'',b=st.toLowerCase();
+    const hr=seg.match(/(\d{1,2}(?::\d\d)?\s?[ap]m)\s*(?:-|to)\s*(\d{1,2}(?::\d\d)?\s?[ap]m)/i);
+    return{name:h.n,st:/^open/.test(b)?'open':/stand|hold|delay/.test(b)?'hold':'closed',from:hr?hr[1]:null,to:hr?hr[2]:null}});
+  const ord=LIFTS[id].map(x=>x[0]);out.sort((a,b)=>ord.indexOf(a.name)-ord.indexOf(b.name));return out.length?out:null}
+const hm2min=s=>{const m=s&&s.match(/(\d{1,2})(?::(\d\d))?\s?([ap]m)/i);if(!m)return null;let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;return h*60+(+m[2]||0)};
+const hillNow=h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return +p[0]*60+ +p[1]};
+// open today + inside its hours = running now
+function liftState(l,h){if(l.st!=='open')return l.st;const a=hm2min(l.from),b=hm2min(l.to);if(a==null||b==null)return'open';const n=hillNow(h);return n>=a&&n<b?'open':'idle'}
+const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>parseSunPeaks(v.report)};
+function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
+  const S=L.map(l=>({...l,now:liftState(l,h)})),run=S.filter(l=>l.now==='open').length,today=S.filter(l=>l.st==='open').length;
+  const head=run?`${run} running now`:today?'Closed for the night':'No lifts open';
+  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head} · ${today} of ${L.length} open today</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}${l.from?': '+esc(l.from)+' – '+esc(l.to):''}"><i></i><span>${esc(l.name)}</span>${l.now==='idle'&&l.from?`<em>${esc(l.from.replace(/\s/g,''))}</em>`:''}</div>`).join('')}</div>`}
+let resort={};
+const numOr=v=>v==null||v===''||isNaN(+v)?null:+v;
+const normT=t=>t&&t.replace(/&#8451;?/g,'℃').replace(/&#8457;?/g,'℉').replace(/&amp;/g,'&').replace(/&#176;?/g,'°');
+function parseReport(t){if(!t)return null;t=normT(t);const f=re=>{const m=t.match(re);return m?m[1].trim():null};
+  return{updated:f(/Last Updated:\s*(.*?)\s+Current Temperature/),temp:numOr(f(/Current Temperature(?: \(Live\))?\s*(-?\d+(?:\.\d+)?)\s*℃/)),wind:f(/Wind\s+(.*?)\s+Skies/),skies:f(/Skies\s+(.*?)\s+Conditions/),
+    cond:f(/Conditions\s+(.*?)\s+Visibility/),vis:f(/Visibility\s+(.*?)\s+New Snow/),n12:numOr(f(/New Snow \(12 ?hrs?\)\s*(\d+)\s*cm/i)),n24:numOr(f(/New Snow \(24 ?hrs?\)\s*(\d+)\s*cm/i)),
+    n7:numOr(f(/New Snow \(7 Days?\)\s*(\d+)\s*cm/i)),base:numOr(f(/Alpine snow Base\s*(\d+)\s*cm/i)),cum:numOr(f(/Cumulative snowfall\s*(\d+)\s*cm/i)),
+    lifts:numOr(f(/Lifts? Open\s*(\d+)/i)),runs:numOr(f(/Runs Open\s*(\d+)/i)),groomed:numOr(f(/Runs Groomed\s*(\d+)/i))}}
+function parseForecast(t){if(!t)return null;t=normT(t);
+  const updated=(t.match(/Last Updated:\s*(.*?(?:AM|PM)(?: [A-Z]{3})?)/)||[])[1]||null;
+  const body=t.split('Detailed Forecast')[0].replace(/^Last Updated:.*?(?:AM|PM)(?: [A-Z]{3})?\s*/,'');
+  const re=/(Today|Tonight|Tomorrow(?: \([A-Za-z]+\))?|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(.+?)\s+((?:(?:High|Low)\s+-?\d+\s*℃\s*\/\s*-?\d+\s*℉\s*)+)/g;
+  const periods=[];let m;
+  while((m=re.exec(body))){const txt=m[2],hi=(m[3].match(/High\s+(-?\d+)/)||[])[1],lo=(m[3].match(/Low\s+(-?\d+)/)||[])[1];
+    const snow=(txt.match(/((?:Trace to |up to )?\d+(?:\s*-\s*\d+)?\s*cm)/i)||[])[1];
+    periods.push({name:m[1].replace(/ \(.*\)/,''),sky:(txt.split('.')[0]||'').trim(),snow:snow?snow.replace(/^up to /i,''):null,
+      wind:((txt.match(/Ridge winds?\s+([^.,]+)/i)||txt.match(/(\w+ \w+) ridge winds/i)||[])[1]||'').replace(/^Mostly/,'mostly')||null,fl:(txt.match(/Freezing level\s+([^.]+)/i)||[])[1]||null,
+      hi:hi!=null?+hi:null,lo:lo!=null?+lo:null})}
+  return{updated,periods,detail:(t.match(/Detailed Forecast\s+(.*?)\s+Synopsis/)||[])[1]||null}}
+function loadResort(){const old=document.getElementById('rd');if(old)old.remove();const s=document.createElement('script');s.id='rd';s.src='resort-data.js?'+Date.now();
+  s.onload=()=>{const all=window.SG_RESORT||{};resort={};for(const[id,v]of Object.entries(all)){try{if(PARSE[id])resort[id]={fetched:v.fetched,...PARSE[id](v)}}catch(e){console.warn('resort parse',id,e)}}render()};
+  s.onerror=()=>{};document.head.append(s)}
+const fresh=R=>R&&R.fetched&&Date.now()-new Date(R.fetched).getTime()<12*3600e3;
+const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
+// shrink plaque text until it fits inside the red plate
+function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
+  while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
+function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Scene':'Webcams';
+  if(!on)return;const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
+  if($('#cam').dataset.src!==src){$('#cam').src=src;$('#cam').dataset.src=src;$('#cam').alt=c.name+' webcam, '+it[1]}$('#camName').textContent=c.name+' webcam: '+it[1];
+  $('#gTop').textContent=c.name.toUpperCase()+' · '+it[1].toUpperCase();$('#gName').textContent=it[1].toUpperCase();
+  const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
+  const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');gn.textContent=[gn.dataset.base,...(window.sgCondLab||(fog?['Fog']:[]))].filter(Boolean).join(' · ');fitPlaque();
+  $('#gDots').innerHTML=$('#gDots2').innerHTML=c.list.length>1&&c.list.length<=14?c.list.map((_,k)=>`<i${k===((state.camI%c.list.length)+c.list.length)%c.list.length?' class="on"':''}></i>`).join(''):'';globe.start()}
+function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=RESORT_SRC[h.id];
+  if(!src){el.hidden=true;$('#fcLine').textContent='';$('#fcMini').innerHTML='';return}
+  el.hidden=false;
+  if(!f||!f.periods.length){$('#fcLine').textContent='';$('#fcMini').innerHTML='';el.innerHTML=`<div class="fcc"><b>Add ${esc(h.name)}'s own snow report and alpine forecast</b><p>Double-click <b>Install-updater.cmd</b> in the Snowglass folder once. It saves the resort's report beside this file every 15 minutes, and this panel fills in.</p></div>`;return}
+  el.innerHTML=`<div class="fch"><h2>${esc(h.name)} alpine forecast</h2><span>By ${esc(src.by)} for ${esc(h.name)}${f.updated?' · issued '+esc(f.updated):''}</span></div>
+  <div class="fcg">${f.periods.map(p=>`<div class="fcc"><b>${esc(p.name)}</b><div class="fs">${esc(p.snow||'No snow')}</div><p>${esc(p.sky)}</p><small>${[p.hi!=null?'High '+p.hi+'°C':'',p.lo!=null?'Low '+p.lo+'°C':''].filter(Boolean).join(' · ')}${p.wind?'<br>Ridge wind '+esc(p.wind):''}${p.fl?'<br>Freezing level '+esc(p.fl):''}</small></div>`).join('')}</div>
+  ${f.detail?`<p class="fcd">${esc(f.detail)}</p>`:''}<p class="fcs">From <a href="${src.forecast}" target="_blank" rel="noopener">the resort's weather forecast</a> and <a href="${src.report}" target="_blank" rel="noopener">daily snow report</a>, fetched ${esc(hhmm(R.fetched))}.</p>`;
+  $('#fcMini').innerHTML=f.periods.slice(0,6).map(p=>`<div><b>${esc(p.name)}</b><i>${esc(p.snow?p.snow.replace(/Trace to /i,'0-'):'0 cm')}</i><span class="sk">${esc(p.sky)}</span><div class="h">${[p.hi!=null?'H '+p.hi+'°':'',p.lo!=null?'L '+p.lo+'°':''].filter(Boolean).join(' · ')}${p.wind&&/\d/.test(p.wind)?'<span class="rw"><br>Ridge '+esc(p.wind.replace(/ gusting to /,', gusts ').replace(/,? ?(in the morning|then).*$/,''))+'</span>':''}</div></div>`).join('');
+  const p0=f.periods[0];$('#fcLine').textContent=`${p0.name}: ${p0.sky}${p0.snow?' · '+p0.snow:''}`}
+
+// ---------- snow globe (webcam inside, live conditions animated) ----------
+const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,shake=0,k={snow:0,rain:0,ice:false,fog:false,wind:0,frost:0};
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){const r=c.getBoundingClientRect();W=r.width;c.width=W*1.5;c.height=W*1.5;g.setTransform(1.5,0,0,1.5,0,0)}
+  function mk(top,kind){return{kind,x:Math.random()*W,y:top?-8:Math.random()*W,r:kind==='rain'?1:.8+Math.random()*2.2,vx:0,vy:kind==='rain'?4+Math.random()*3:.25+Math.random()*.5,ph:Math.random()*6}}
+  function set(x){if(!W)size();
+    const rate=x?Math.max(x.snowNow||0,[71,73,75,77,85,86].includes(x.code)?.3:0):0,wet=x&&(x.rain>0||[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(x.code));
+    k={snow:rate,rain:wet?Math.max(.3,x.rain||0):0,ice:!!x&&wet&&(x.temp<=0.5||[56,57,66,67].includes(x.code)),fog:!!x&&([45,48].includes(x.code)||!!x.fog),
+       wind:x?-Math.sin(x.dir*Math.PI/180)*x.wind:0,frost:x?Math.max(0,Math.min(1,(-x.temp-5)/15)):0};
+    const nSnow=Math.round(rate>0?60+Math.min(260,rate*180):18),nRain=k.rain?Math.round(40+Math.min(140,k.rain*80)):0;
+    P=[...Array.from({length:nSnow},()=>mk(false,'snow')),...Array.from({length:nRain},()=>mk(false,'rain'))];
+    const lab=[rate>0?'Snowing':'',k.ice?'Freezing rain':k.rain?'Rain':'',k.fog?'Fog':'',Math.abs(k.wind)>30?'Windy':'',k.frost>.3?'Bitter cold':''].filter(Boolean);
+    window.sgCondLab=lab;const gn=$('#gNew');gn.textContent=[gn.dataset.base,...lab].filter(Boolean).join(' · ');fitPlaque();
+  }
+  function tick(t){if(!$('#stage').classList.contains('camview')||document.hidden){raf=0;return}
+    if(!W)size();g.clearRect(0,0,W,W);const drift=k.wind*.012,gust=1+Math.sin(t/1400)*.35;
+    if(false&&k.fog){for(let i=0;i<3;i++){const y=W*(.35+i*.2)+Math.sin(t/3000+i)*8,xo=((t/(60+i*25))%(W*2))-W;const fg=g.createRadialGradient(W/2+xo*.3,y,0,W/2+xo*.3,y,W*.7);fg.addColorStop(0,'rgba(235,240,245,.38)');fg.addColorStop(1,'rgba(235,240,245,0)');g.fillStyle=fg;g.fillRect(0,0,W,W)}}
+    for(const p of P){
+      if(shake>0&&p.kind==='snow'){p.vx+=(Math.random()-.5)*.9;p.vy-=Math.random()*.5}
+      if(p.kind==='rain'){p.x+=drift*6;p.y+=p.vy;g.strokeStyle=k.ice?'rgba(200,235,255,.85)':'rgba(220,235,250,.6)';g.lineWidth=k.ice?1.4:1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-drift*6,p.y-(k.ice?6:10));g.stroke();
+        if(k.ice&&p.y>W*.8){g.fillStyle='rgba(235,250,255,.9)';g.fillRect(p.x-1,p.y-1,2,2)}}
+      else{p.vx=p.vx*.96+drift*gust*.04;p.vy=p.vy*.97+.018;p.x+=p.vx+(reduce?0:Math.sin(t/900+p.ph)*.25);p.y+=p.vy;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+      if(p.y>W*.86)Object.assign(p,mk(true,p.kind));if(p.x<-4)p.x+=W+8;if(p.x>W+4)p.x-=W+8;if(p.y<-12)p.y=-12}
+    if(k.ice||k.frost>0){const a=k.ice?.55:k.frost*.5;const fr=g.createRadialGradient(W/2,W/2,W*.32,W/2,W/2,W*.5);fr.addColorStop(0,'rgba(220,240,255,0)');fr.addColorStop(1,`rgba(225,242,255,${a})`);g.fillStyle=fr;g.fillRect(0,0,W,W);
+      g.strokeStyle=`rgba(255,255,255,${a*.8})`;g.lineWidth=.8;const R=rand(3);for(let i=0;i<26;i++){const ang=R()*Math.PI*2,r0=W*.5,len=W*(.04+R()*.07),cx=W/2+Math.cos(ang)*r0,cy=W/2+Math.sin(ang)*r0;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx-Math.cos(ang)*len,cy-Math.sin(ang)*len);g.stroke()}}
+    shake=Math.max(0,shake-1);raf=reduce?0:requestAnimationFrame(tick)}
+  function rand(seed){let s=seed;return()=>((s=Math.imul(s^s>>>15,2246822507)+0x6d2b79f5|0)>>>0)/4294967296}
+  const ro=new ResizeObserver(()=>{W=0});ro.observe(c);
+  return{set,start(){if(!raf)raf=requestAnimationFrame(tick)},shake(){shake=45;for(const p of P)if(p.kind==='snow'&&p.y>W*.6)p.y=W*(.5+Math.random()*.3)}};
+})();
+
+// ---------- render ----------
+const new24Of=id=>{const R=resort[id];return fresh(R)&&R.report?.n24!=null?R.report.n24:state.data?.hills?.[id]?.new24};
+const f0=v=>v==null||isNaN(v)?'–':Math.round(v);
+const cm=v=>v==null?'–':(v>0&&v<1?'<1':Math.round(v));
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(((d%360)+360)%360/45)%8];
+function hillsShown(){
+  let a=HILLS.filter(h=>state.reg==='all'||h.reg===state.reg);
+  const d=state.data?.hills||{};
+  a.sort(state.sort==='az'?(x,y)=>x.name.localeCompare(y.name):(x,y)=>(new24Of(y.id)??-1)-(new24Of(x.id)??-1)||(d[y.id]?.past7??-1)-(d[x.id]?.past7??-1));
+  return a;
+}
+// Stand-in conditions from the resort's own report when the weather model can't be reached
+function fromReport(r){const t=((r.skies||'')+' '+(r.cond||'')).toLowerCase(),snowy=/snow|flurr/.test(t),fog=/fog|obscur/.test(t)||/limited|poor/.test((r.vis||'').toLowerCase());
+  return{noModel:true,temp:r.temp,feels:r.temp,wind:null,dir:270,gust:null,code:snowy?73:fog?45:/clear|sun/.test(t)?1:3,cloud:/clear|sun/.test(t)?20:90,snowNow:snowy?.4:0,rain:0,fog,
+    new24:r.n24,past7:r.n7,next7:null,depth:null,fl:null,days:[]}}
+const ICON={temp:'<path d="M12 3a2 2 0 0 0-2 2v8.3a4 4 0 1 0 4 0V5a2 2 0 0 0-2-2z"/><path d="M12 9v6"/>',wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+  flake:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',cal:'<path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.3 2A3 3 0 0 1 18 18z"/><path d="M9 21l1-2M13 21l1-2"/>',
+  mtn:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5L9 8l1.6 2.4"/>',lift:'<path d="M2 5l20 4M12 7v5"/><path d="M8 12h8v4H8zM8 16v3M16 16v3"/>',fl:'<path d="M2 12h20M5 9l2-3 2 3M15 9l2-3 2 3"/><path d="M12 15v5"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
+function render(){
+  const d=state.data?.hills||{};
+  document.querySelectorAll('[data-reg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reg===state.reg));
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===state.sort));
+  $('#list').innerHTML=hillsShown().map(h=>{const x=d[h.id];const fav=state.favs.includes(h.id);
+    return `<div class="row" role="option" tabindex="0" data-id="${h.id}" aria-current="${h.id===state.sel}" aria-selected="${h.id===state.sel}">
+      <button class="star" data-fav="${h.id}" aria-pressed="${fav}" aria-label="Favourite ${esc(h.name)}">${fav?'★':'☆'}</button>
+      <div class="nm">${esc(h.name)}<small>${esc(h.area)}, ${h.reg}</small></div>
+      <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
+  const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
+  $('#hName').textContent=h.name;$('#wName').textContent=h.name;
+  camRender();fcRender(h);liftRender(h);
+  if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
+  const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
+  const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+  $('#hSub').textContent=rp?`${[rp.skies&&'Skies '+rp.skies.toLowerCase(),rp.vis&&'visibility '+rp.vis.toLowerCase(),rp.cond].filter(Boolean).join(' · ')||WMO[x.code]||''} · resort report${rp.updated?' '+rp.updated:''}`
+    :`${WMO[x.code]||'—'} · ${h.area}, ${h.reg==='BC'?'BC':'Alberta'} · at ${h.elev.toLocaleString()} m · updated ${upd}`;
+  const n24=rp?rp.n24:x.new24;
+  $('#hNew').innerHTML=`${cm(n24)}<small>CM / 24 H</small>`;$('#ringSrc').textContent='NEW SNOW · '+(rp?'RESORT REPORT':'WEATHER MODEL');
+  const frac=Math.min(1,(n24||0)/40);$('#arc').setAttribute('stroke-dasharray',`${(frac*276.5).toFixed(1)} 999`);
+  const sky0=rp?[rp.skies,rp.cond&&/snow|flurr/i.test(rp.cond)?'Snow':null].filter(Boolean).join(' / ')||WMO[x.code]:WMO[x.code];
+  const stats=rp?[['temp',f0(rp.temp??x.temp)+'°C','Temperature',sky0||''],['wind',x.wind==null?(rp.wind||'–'):f0(x.wind)+' km/h',x.wind==null?'Wind (resort)':'Wind '+compass(x.dir),x.wind==null?'':rp.wind?'Resort: '+rp.wind.toLowerCase():'gusts '+f0(x.gust)],['flake',cm(rp.n7??x.past7)+' cm','Last 7 days',rp.n7!=null?'(Resort)':'(Model)'],
+    ['cal',x.next7==null?'–':cm(x.next7)+' cm','7-day forecast','(Model)'],['mtn',rp.base!=null?rp.base+' cm':'–',rp.baseLabel||'Alpine base','(Resort)'],['lift',rp.runs!=null?rp.runs+' runs':'–',(RR.lifts?RR.lifts.filter(l=>liftState(l,h)==='open').length+' of '+RR.lifts.length+' lifts running':rp.lifts!=null?rp.lifts+' lifts':'Runs open'),(rp.groomed!=null?rp.groomed+' groomed':'')]]
+   :[['temp',f0(x.temp)+'°C','Temperature',WMO[x.code]||''],['wind',f0(x.wind)+' km/h','Wind '+compass(x.dir),'gusts '+f0(x.gust)],['flake',cm(x.past7)+' cm','Last 7 days','(Model)'],
+    ['cal',cm(x.next7)+' cm','7-day forecast','(Model)'],['mtn',x.depth==null?'–':Math.round(x.depth*100)+' cm','Snowpack','(Model est.)'],['fl',x.fl==null?'–':(Math.round(x.fl/50)*50).toLocaleString()+' m','Freezing level','(Model)']];
+  $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('');
+  const days=x.days,max=Math.max(5,...days.map(q=>q.cm));
+  $('#bars').innerHTML=days.map(q=>`<div class="bar ${q.today?'t':q.past?'':'f'}" title="${q.t}: ${q.cm.toFixed(1)} cm"><em>${q.cm>=0.5?Math.round(q.cm):''}</em><i style="height:${(q.cm/max*78).toFixed(1)}%"></i></div>`).join('');
+  $('#days').innerHTML=days.map(q=>`<span>${q.today?'Today':new Date(q.t+'T12:00').toLocaleDateString([], {weekday:'short'}).slice(0,2)}</span>`).join('');
+  document.querySelector('.chart').hidden=!!x.noModel;$('#hNext').textContent=x.noModel?'Daily snowfall chart returns when the weather model is reachable':'';
+  {const sx=rp&&(/obscur|fog|cloud/i.test(rp.skies||'')&&/limited|poor|low/i.test(rp.vis||''))?{...x,fog:true}:x;scene.set(sx,h);if(CAMS[h.id])globe.set(sx);}
+}
+function select(id){if(typeof camIdx!=='undefined'){camIdx[state.sel]=state.camI;state.camI=camIdx[id]||0}else state.camI=0;state.sel=id;store.set('sel',id);render()}
+function setView(v){state.view=v;store.set('view',v);render()}
+
+// ---------- scene ----------
+// Signature scenery per hill: original drawings of each hill's well-known features.
+const LOOKS={
+  whistler:{style:'jag',peaks:[[.3,.17,.11],[.7,.19,.1]],far:[[.9,.3,.025,'tusk']],extra:['gondola','inukshuk'],az:{a:178,b:112},nolift:true,cap:'Whistler and Blackcomb from the village (real skyline), the Peak 2 Peak gondola and the summit inukshuk'},
+  bigwhite:{style:'round',peaks:[[.62,.3,.25]],fore:'ghosts',extra:['vcm'],lift:'Bullet Express',cap:'Snow ghosts and the Village Centre Mall'},
+  silverstar:{style:'round',peaks:[[.55,.27,.22]],extra:['village','radar'],cap:'The colourful village on the slope'},
+  revelstoke:{style:'jag',peaks:[[.5,.08,.16]],far:[[.86,.24,.07,'begbie']],extra:['river'],az:{begbie:191,a:133},cap:'Mt Mackenzie’s big vertical over the Columbia River, with Mt Begbie behind'},
+  sunpeaks:{style:'round',peaks:[[.32,.3,.12],[.6,.2,.16],[.84,.32,.1]],extra:['chalets'],cap:'Tod Mountain, Mt Morrisey and Sundance above the village'}
+};
+const SKYDATA=/*SKYDATA*/{}/*END*/;
+// Skylines traced from reference photos (values = fraction of the mountain band, top to base)
+const TRACED=/*TRACED*/{"whistler":{"far":[0.384,0.384,0.375,0.362,0.334,0.322,0.319,0.312,0.309,0.309,0.309,0.309,0.319,0.319,0.319,0.331,0.325,0.322,0.322,0.322,0.309,0.306,0.291,0.269,0.269,0.269,0.287,0.287,0.291,0.294,0.303,0.303,0.316,0.316,0.309,0.297,0.275,0.272,0.259,0.253,0.25,0.25,0.253,0.303,0.303,0.303,0.303,0.3,0.297,0.297,0.297,0.3,0.306,0.316,0.319,0.331,0.341,0.356,0.375,0.4,0.422,0.441,0.463,0.484,0.518,0.552,0.586,0.62,0.654,0.688,0.722,0.756,0.79,0.794,0.781,0.809,0.809,0.809,0.8,0.809,0.8,0.787,0.778,0.775,0.775,0.766,0.719,0.703,0.688,0.669,0.65,0.631,0.609,0.588,0.588,0.566],"mid":[0.76,0.759,0.758,0.757,0.755,0.752,0.75,0.747,0.744,0.74,0.737,0.733,0.729,0.725,0.72,0.716,0.711,0.706,0.701,0.695,0.69,0.684,0.678,0.672,0.666,0.66,0.653,0.647,0.64,0.633,0.626,0.619,0.611,0.604,0.596,0.588,0.581,0.572,0.564,0.556,0.548,0.539,0.53,0.521,0.513,0.503,0.494,0.485,0.476,0.466,0.456,0.447,0.437,0.427,0.417,0.406,0.396,0.386,0.375,0.4,0.422,0.441,0.463,0.484,0.518,0.552,0.586,0.62,0.654,0.688,0.722,0.756,0.79,0.794,0.781,0.809,0.809,0.809,0.8,0.809,0.8,0.787,0.778,0.775,0.775,0.766,0.719,0.703,0.688,0.669,0.65,0.631,0.609,0.588,0.588,0.566],"near":[0.9,0.903,0.906,0.908,0.911,0.913,0.914,0.915,0.915,0.915,0.914,0.912,0.91,0.908,0.905,0.902,0.899,0.896,0.893,0.891,0.889,0.887,0.886,0.885,0.885,0.886,0.887,0.888,0.891,0.893,0.896,0.899,0.902,0.905,0.907,0.91,0.912,0.913,0.915,0.915,0.915,0.914,0.913,0.911,0.909,0.906,0.903,0.9,0.897,0.895,0.892,0.89,0.888,0.886,0.885,0.885,0.885,0.886,0.888,0.89,0.892,0.895,0.898,0.901,0.903,0.906,0.909,0.911,0.913,0.914,0.915,0.915,0.914,0.913,0.912,0.91,0.907,0.905,0.902,0.899,0.896,0.893,0.89,0.888,0.887,0.886,0.719,0.703,0.688,0.669,0.65,0.631,0.609,0.588,0.588,0.566],"pk":{"a":0.41,"b":0.12},"src":"traced from a village photo looking up Whistler Mountain"},"bigwhite":{"far":[0.74,0.753,0.764,0.772,0.776,0.776,0.773,0.767,0.761,0.755,0.751,0.75,0.752,0.757,0.763,0.77,0.775,0.778,0.776,0.771,0.762,0.75,0.737,0.725,0.715,0.708,0.705,0.706,0.71,0.716,0.722,0.727,0.73,0.73,0.726,0.721,0.714,0.707,0.703,0.701,0.704,0.711,0.721,0.733,0.746,0.757,0.767,0.773,0.774,0.772,0.768,0.762,0.756,0.751,0.75,0.751,0.756,0.762,0.769,0.775,0.779,0.779,0.775,0.768,0.757,0.744,0.732,0.721,0.712,0.708,0.707,0.71,0.715,0.721,0.726,0.73,0.73,0.728,0.722,0.715,0.708,0.703,0.7,0.7,0.705,0.714,0.726,0.738,0.751,0.761,0.768,0.772,0.771,0.768,0.762,0.756],"mid":[0.815,0.811,0.807,0.803,0.799,0.795,0.791,0.788,0.784,0.78,0.776,0.773,0.77,0.767,0.764,0.761,0.758,0.754,0.751,0.748,0.743,0.739,0.734,0.729,0.725,0.72,0.715,0.711,0.706,0.696,0.68,0.665,0.649,0.634,0.616,0.597,0.578,0.559,0.541,0.513,0.485,0.457,0.428,0.399,0.365,0.331,0.305,0.289,0.274,0.258,0.242,0.224,0.207,0.189,0.167,0.145,0.123,0.139,0.197,0.245,0.284,0.288,0.277,0.258,0.261,0.308,0.354,0.401,0.446,0.468,0.491,0.513,0.534,0.554,0.574,0.595,0.615,0.626,0.637,0.648,0.658,0.67,0.682,0.695,0.707,0.72,0.723,0.717,0.711,0.705,0.697,0.688,0.679,0.67,0.661,0.652],"near":[0.951,0.953,0.954,0.955,0.955,0.954,0.953,0.951,0.948,0.945,0.941,0.938,0.934,0.929,0.925,0.921,0.917,0.914,0.911,0.909,0.907,0.906,0.905,0.905,0.906,0.908,0.91,0.912,0.916,0.919,0.923,0.927,0.931,0.935,0.939,0.943,0.946,0.949,0.952,0.953,0.955,0.955,0.955,0.954,0.952,0.95,0.947,0.944,0.94,0.936,0.932,0.928,0.924,0.92,0.916,0.913,0.91,0.908,0.906,0.905,0.905,0.905,0.906,0.908,0.91,0.913,0.917,0.92,0.924,0.928,0.933,0.937,0.941,0.944,0.947,0.95,0.952,0.954,0.955,0.955,0.955,0.953,0.952,0.949,0.946,0.943,0.939,0.935,0.931,0.927,0.923,0.919,0.915,0.912,0.91,0.907],"pk":{"a":0.595},"src":"traced from an aerial photo of Big White","top":0.3,"span":0.44},"sunpeaks":{"far":[0.5,0.516,0.529,0.539,0.544,0.543,0.539,0.533,0.526,0.522,0.52,0.521,0.526,0.531,0.536,0.539,0.538,0.532,0.521,0.506,0.49,0.475,0.463,0.455,0.452,0.454,0.459,0.467,0.474,0.479,0.481,0.48,0.477,0.472,0.468,0.466,0.469,0.476,0.488,0.503,0.519,0.533,0.545,0.551,0.552,0.548,0.541,0.532,0.524,0.519,0.516,0.517,0.52,0.524,0.527,0.528,0.524,0.515,0.503,0.488,0.472,0.459,0.449,0.445,0.446,0.452,0.46,0.47,0.479,0.485,0.487,0.487,0.484,0.48,0.478,0.479,0.484,0.493,0.506,0.521,0.535,0.547,0.555,0.558,0.555,0.547,0.537,0.526,0.517,0.511,0.508,0.509,0.511,0.514,0.516,0.514],"mid":[0.404,0.404,0.389,0.377,0.362,0.36,0.351,0.336,0.323,0.311,0.304,0.294,0.281,0.27,0.262,0.26,0.251,0.232,0.215,0.209,0.202,0.194,0.189,0.187,0.185,0.185,0.166,0.162,0.162,0.149,0.149,0.149,0.149,0.151,0.151,0.151,0.143,0.128,0.109,0.091,0.072,0.064,0.06,0.051,0.043,0.038,0.036,0.036,0.036,0.036,0.036,0.036,0.036,0.036,0.036,0.036,0.036,0.045,0.06,0.079,0.096,0.102,0.106,0.113,0.123,0.126,0.14,0.145,0.162,0.17,0.189,0.202,0.209,0.215,0.215,0.223,0.228,0.24,0.243,0.249,0.249,0.249,0.247,0.247,0.245,0.236,0.23,0.226,0.226,0.221,0.219,0.217,0.213,0.206,0.206,0.196],"near":[0.957,0.954,0.95,0.945,0.94,0.934,0.928,0.922,0.917,0.912,0.907,0.904,0.901,0.9,0.9,0.901,0.903,0.907,0.911,0.916,0.922,0.928,0.933,0.939,0.945,0.95,0.954,0.957,0.959,0.96,0.96,0.958,0.956,0.952,0.948,0.942,0.937,0.931,0.925,0.919,0.914,0.909,0.905,0.902,0.901,0.9,0.901,0.902,0.905,0.909,0.914,0.919,0.925,0.931,0.937,0.943,0.948,0.952,0.956,0.958,0.96,0.96,0.959,0.957,0.954,0.95,0.945,0.939,0.933,0.927,0.921,0.916,0.911,0.907,0.903,0.901,0.9,0.9,0.902,0.904,0.907,0.912,0.917,0.923,0.929,0.934,0.94,0.946,0.95,0.954,0.957,0.959,0.96,0.96,0.958,0.955],"pk":{"a":0.5},"src":"traced from a village photo of Tod Mountain"},"silverstar":{"far":[0.492,0.502,0.511,0.517,0.52,0.519,0.515,0.508,0.499,0.489,0.478,0.469,0.461,0.455,0.451,0.45,0.45,0.451,0.452,0.452,0.45,0.447,0.441,0.432,0.422,0.412,0.401,0.392,0.385,0.381,0.38,0.383,0.389,0.397,0.408,0.418,0.429,0.438,0.445,0.449,0.452,0.452,0.451,0.45,0.45,0.45,0.453,0.458,0.465,0.474,0.485,0.495,0.505,0.513,0.518,0.52,0.518,0.514,0.506,0.496,0.485,0.475,0.465,0.457,0.451,0.447,0.446,0.446,0.447,0.448,0.448,0.447,0.443,0.437,0.429,0.419,0.409,0.399,0.39,0.384,0.38,0.381,0.384,0.391,0.4,0.411,0.422,0.433,0.442,0.449,0.453,0.456,0.456,0.455,0.454,0.453],"mid":[0.168,0.168,0.168,0.16,0.144,0.144,0.144,0.148,0.152,0.152,0.164,0.172,0.176,0.2,0.208,0.208,0.212,0.212,0.224,0.224,0.224,0.212,0.2,0.2,0.196,0.18,0.164,0.164,0.14,0.136,0.128,0.116,0.1,0.096,0.088,0.08,0.076,0.068,0.068,0.068,0.068,0.068,0.068,0.056,0.048,0.048,0.048,0.056,0.076,0.084,0.088,0.112,0.116,0.124,0.144,0.168,0.168,0.168,0.168,0.16,0.16,0.148,0.148,0.148,0.152,0.164,0.164,0.168,0.168,0.18,0.188,0.2,0.208,0.216,0.232,0.232,0.232,0.26,0.264,0.272,0.288,0.288,0.288,0.288,0.292,0.292,0.296,0.296,0.296,0.296,0.304,0.324,0.328,0.336,0.336,0.336],"near":[0.92,0.926,0.932,0.937,0.942,0.945,0.948,0.95,0.95,0.949,0.947,0.944,0.94,0.935,0.93,0.924,0.918,0.912,0.907,0.902,0.897,0.894,0.891,0.89,0.89,0.891,0.893,0.897,0.901,0.906,0.912,0.918,0.923,0.929,0.935,0.94,0.944,0.947,0.949,0.95,0.95,0.948,0.946,0.942,0.938,0.932,0.927,0.921,0.915,0.909,0.904,0.899,0.895,0.892,0.891,0.89,0.891,0.892,0.895,0.899,0.904,0.909,0.915,0.921,0.927,0.933,0.938,0.942,0.946,0.948,0.95,0.95,0.949,0.947,0.944,0.94,0.935,0.929,0.923,0.917,0.911,0.906,0.901,0.897,0.893,0.891,0.89,0.89,0.892,0.894,0.897,0.902,0.907,0.913,0.919,0.924],"pk":{"a":0.47},"src":"traced from photos of SilverStar Mountain","top":0.22,"span":0.6},"revelstoke":{"far":[0.208,0.203,0.198,0.193,0.189,0.192,0.195,0.198,0.205,0.218,0.232,0.245,0.258,0.27,0.177,0.068,0.035,0.03,0.04,0.05,0.076,0.103,0.132,0.175,0.219,0.263,0.29,0.309,0.328,0.347,0.363,0.373,0.382,0.391,0.401,0.411,0.421,0.431,0.441,0.451,0.461,0.471,0.48,0.488,0.497,0.499,0.498,0.496,0.495,0.482,0.468,0.454,0.441,0.428,0.416,0.412,0.407,0.403,0.386,0.37,0.356,0.345,0.334,0.325,0.316,0.308,0.3,0.293,0.295,0.298,0.301,0.302,0.304,0.306,0.308,0.309,0.311,0.307,0.302,0.298,0.294,0.289,0.285,0.28,0.271,0.255,0.238,0.22,0.201,0.186,0.177,0.175,0.181,0.192,0.207,0.222],"mid":[0.675,0.682,0.686,0.687,0.683,0.675,0.662,0.647,0.63,0.614,0.6,0.59,0.585,0.583,0.585,0.589,0.594,0.597,0.598,0.595,0.589,0.58,0.569,0.557,0.546,0.539,0.536,0.538,0.545,0.556,0.57,0.584,0.597,0.608,0.616,0.62,0.619,0.617,0.613,0.61,0.609,0.612,0.618,0.628,0.642,0.657,0.672,0.685,0.695,0.7,0.7,0.696,0.688,0.678,0.667,0.658,0.652,0.649,0.649,0.653,0.658,0.663,0.667,0.667,0.663,0.655,0.643,0.628,0.611,0.594,0.58,0.569,0.563,0.561,0.563,0.569,0.575,0.581,0.585,0.586,0.584,0.578,0.57,0.561,0.553,0.547,0.545,0.548,0.556,0.568,0.583,0.599,0.615,0.628,0.638,0.643],"near":[0.92,0.925,0.93,0.934,0.939,0.942,0.945,0.948,0.949,0.95,0.95,0.949,0.947,0.945,0.942,0.938,0.934,0.929,0.924,0.919,0.914,0.909,0.905,0.901,0.897,0.894,0.892,0.891,0.89,0.89,0.891,0.893,0.896,0.899,0.903,0.907,0.912,0.917,0.922,0.926,0.931,0.936,0.94,0.943,0.946,0.948,0.949,0.95,0.95,0.949,0.947,0.944,0.941,0.937,0.932,0.928,0.923,0.918,0.913,0.908,0.904,0.9,0.896,0.894,0.892,0.89,0.89,0.89,0.892,0.894,0.897,0.9,0.904,0.908,0.913,0.918,0.923,0.928,0.933,0.937,0.941,0.944,0.947,0.949,0.95,0.95,0.949,0.948,0.946,0.943,0.94,0.935,0.931,0.926,0.921,0.916],"pk":{"a":0.17},"top":0.16,"span":0.58,"alp":0.22,"src":"traced from an alpine photo of Revelstoke"}}/*ENDTRACED*/;
+const scene=(()=>{
+  const cv=$('#sky');let g=cv.getContext('2d');const mc=document.createElement('canvas'),mg=mc.getContext('2d');let mkey='';let W=0,H=0,dpr=1,w=null,hill=null,look={},flakes=[],stars=[],clouds=[],ridges=[],fore=[],t0=performance.now(),raf=0;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+  const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
+  function rand(seed){let s=seed;return()=>((s=Math.imul(s^s>>>15,2246822507)+0x6d2b79f5|0)>>>0)/4294967296}
+  function hash(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h}
+  function size(){const r=cv.getBoundingClientRect();dpr=Math.min(1.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);build()}
+  function build(){
+    const R=rand(hash(hill?.id||'x'));look=LOOKS[hill?.id]||{style:hash(hill?.id||'')%2?'jag':'round'};
+    const jag=look.style==='jag',ph=[R()*6,R()*6,R()*6,R()*6];
+    const sd=SKYDATA[hill?.id],tr=TRACED[hill?.id];look.sd=tr?null:sd;look.tr=tr;
+    if(tr){ridges=[tr.far,tr.mid,tr.near].map((arr,L)=>{const pts=[],n=arr.length;for(let i=0;i<n-1;i++)for(let k=0;k<4;k++){const u=(i+k/4)/(n-1),v=arr[i]+(arr[i+1]-arr[i])*k/4;pts.push([u*W,H*((tr.top??.18)+v*(tr.span??.56))+(k?(R()-.5)*H*.004*(3-L):0)])}pts.push([W,H*((tr.top??.18)+arr[n-1]*(tr.span??.56))]);return pts})}
+    else if(sd){const hz=H*.72,all=[...sd.far,...sd.mid,...sd.near].filter(a=>a>-30),mx=Math.max(1,...all),sc=(hz-H*.15)/mx;
+      ridges=[sd.far,sd.mid,sd.near].map((arr,L)=>{const pts=[],n=arr.length;for(let i=0;i<n-1;i++)for(let k=0;k<4;k++){const u=(i+k/4)/(n-1),a=arr[i]+(arr[i+1]-arr[i])*k/4;pts.push([u*W,Math.min(H+5,hz-a*sc)+(k?(R()-.5)*H*.006*(3-L):0)])}
+        pts.push([W,Math.min(H+5,hz-arr[n-1]*sc)]);return pts});}
+    else ridges=[0,1,2].map(L=>{const pts=[],n=80,base=H*(.42+L*.15),amp=H*(.17-L*.04);
+      for(let i=0;i<=n;i++){const u=i/n,x=u*W;
+        let y=Math.sin(u*5+ph[L])*.45+Math.sin(u*11+ph[L+1])*.25+(jag?Math.abs(Math.sin(u*23+ph[2]))*.35+(R()-.5)*.12:Math.sin(u*17)*.06);
+        y=base-amp*(.55+y*.5);
+        const pk=L===0?(look.far||[]):L===1?(look.peaks||[]):[];
+        for(const [px,top,wd] of pk){const k=Math.exp(-(((u-px)/wd)**2)*(jag?1.6:1));y=Math.min(y,y-(y-H*top)*k)}
+        pts.push([x,y])}
+      return pts});
+    stars=Array.from({length:120},()=>[R()*W,R()*H*.5,R()*1.3+.3,R()*6]);
+    fore=Array.from({length:look.fore==='ghosts'?22:34},()=>({x:R()*W,h:30+R()*80,s:R()})).sort((a,b)=>a.h-b.h);
+    // main peak = highest point on screen; runs + lift go there
+    let best=[W/2,H];ridges.forEach((p,L)=>p.forEach(q=>{if(q[1]<best[1]&&q[0]>W*.08&&q[0]<W*.92)best=[q[0],q[1],L]}));look.main=best;
+    look.runs=Array.from({length:9},(_,i)=>({sx:best[0]+(i/8-.5)*W*.42+(R()-.5)*W*.03,slope:(R()-.5)*.35,bend:(R()-.5)*W*.03,w:W*(.006+R()*.012)}));look.seed=R()*1e9|0;mkey='';
+  }
+  const uAz=az=>look.sd?(az-(look.sd.az0-look.sd.fov/2))/look.sd.fov:null;
+  const uKey=k=>look.tr?look.tr.pk?.[k]:uAz(look.az?.[k]);
+  const topAt=x=>Math.min(...[0,1,2].map(L=>ry(L,x)));
+  const peakAt=u=>{let bx=u*W,by=H;for(let k=-20;k<=20;k++){const x=(u+k*.002)*W;if(x<0||x>W)continue;const y=topAt(x);if(y<by){by=y;bx=x}}return[bx,by]};
+  const ry=(L,x)=>{const p=ridges[L];const i=Math.max(0,Math.min(p.length-2,Math.floor(x/W*(p.length-1))));const a=p[i],b=p[i+1],k=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k};
+  function phase(){
+    // Use the real clock (model data may be hours old); Alberta hills are an hour ahead of BC.
+    const hm=new Intl.DateTimeFormat('en-GB',{timeZone:hill?.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':'),now=+hm[0]*60+ +hm[1];
+    const m=s=>s?+s.slice(11,13)*60+ +s.slice(14,16):null;let sr=m(w?.sunrise),ss=m(w?.sunset);if(sr==null){sr=465;ss=975}
+    const ramp=60;const day=Math.max(0,Math.min(1,Math.min((now-sr+ramp/2)/ramp,(ss-now+ramp/2)/ramp)));
+    return{day,warm:Math.max(0,1-Math.min(Math.abs(now-sr),Math.abs(now-ss))/70)};
+  }
+  function set(x,h){const changed=hill?.id!==h.id;w=x;hill=h;if(changed||!ridges.length)size();
+    const rate=x?Math.max(x.snowNow,[71,73,75,77,85,86].includes(x.code)?.3:0):0;
+    const isRain=x&&x.rain>0&&x.temp>0.5;
+    const n=isRain?Math.min(400,Math.round(x.rain*300)+60):reduce?Math.min(60,rate*120):Math.min(700,Math.round(rate*260));
+    flakes=Array.from({length:Math.round(n)},()=>mk(true,isRain));
+    const cc=x?x.cloud:40;clouds=Array.from({length:Math.round(cc/7)},()=>({x:Math.random()*W,y:Math.random()*H*.35,r:60+Math.random()*120,a:.15+cc/400}));
+    $('#stage').title=look.cap?('Scene: '+look.cap):'';
+    if(!raf)loop();
+  }
+  function mk(any,rain){const z=Math.random();return{x:Math.random()*W*1.4-W*.2,y:any?Math.random()*H:-10,z,r:rain?1:.8+z*2.6,ph:Math.random()*6,rain}}
+  function sky(p){
+    const cc=(w?.cloud??40)/100,fog=[45,48].includes(w?.code)||!!w?.fog;
+    let top=mix(mix([8,16,40],[52,132,214],p.day),mix([16,26,46],[120,134,148],p.day),cc),bot=mix(mix([30,46,82],[176,220,250],p.day),mix([40,54,78],[196,206,214],p.day),cc);
+    bot=mix(bot,[246,170,120],p.warm*(1-cc)*.8);if(fog){top=mix(top,[200,208,214],.5*p.day+.1);bot=mix(bot,[220,226,230],.5*p.day+.1)}
+    return{top,bot,cc,fog};
+  }
+  // ----- signature pieces -----
+  const lit=p=>p.day<.5;
+  function win(x,y,ww,hh,p){g.fillStyle=lit(p)?'#ffd27a':'rgba(40,60,80,.55)';g.fillRect(x,y,ww,hh)}
+  function house(x,base,wd,ht,col,p,roof='peak'){
+    const c=rgb(mix(col,[20,26,34],(1-p.day)*.6));g.fillStyle=c;g.fillRect(x,base-ht,wd,ht);
+    g.fillStyle='#eef4f8';g.beginPath();if(roof==='peak'){g.moveTo(x-wd*.12,base-ht);g.lineTo(x+wd/2,base-ht-wd*.55);g.lineTo(x+wd*1.12,base-ht)}else{g.moveTo(x-wd*.1,base-ht);g.lineTo(x+wd*.2,base-ht-wd*.3);g.lineTo(x+wd*.8,base-ht-wd*.3);g.lineTo(x+wd*1.1,base-ht)}g.fill();
+    const rows=Math.max(1,Math.floor(ht/14)),cols=Math.max(1,Math.floor(wd/12));
+    for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)win(x+4+k*(wd-8)/cols,base-ht+5+r*(ht-8)/rows,Math.max(3,(wd-8)/cols-4),Math.max(3,(ht-8)/rows-5),p);
+  }
+  const extras={
+    gondola(p,t){let x1,x2,y1,y2;if(look.sd||look.tr){const A=peakAt(uKey('b')),B=peakAt(uKey('a'));[x1,y1]=[A[0]+W*.02,topAt(A[0]+W*.02)+6];[x2,y2]=[B[0]-W*.02,topAt(B[0]-W*.02)+6]}else{const[a,b]=look.peaks;x1=W*a[0]+W*.03;x2=W*b[0]-W*.03;y1=ry(1,x1)+8;y2=ry(1,x2)+8}const sag=H*.1;
+      const pt=u=>[x1+(x2-x1)*u,(1-u)**2*y1+2*u*(1-u)*((y1+y2)/2+sag)+u*u*y2];
+      g.strokeStyle='rgba(20,24,30,.75)';g.lineWidth=1.2;for(const o of[0,4]){g.beginPath();g.moveTo(x1,y1+o);g.quadraticCurveTo((x1+x2)/2,(y1+y2)/2+sag+o,x2,y2+o);g.stroke()}
+      g.fillStyle='#2a2f36';for(const x of[x1,x2]){const y=x===x1?y1:y2;g.fillRect(x-3,y-4,6,16)}
+      for(let k=0;k<4;k++){const u=((reduce?0:t*.012)+k/4)%1;const[x,y]=pt(u);g.strokeStyle='#222';g.beginPath();g.moveTo(x,y);g.lineTo(x,y+6);g.stroke();
+        g.fillStyle=k===2?'#cfd6dc':'#d2232a';g.fillRect(x-7,y+6,14,10);g.fillStyle=lit(p)?'#ffd27a':'rgba(220,235,245,.8)';g.fillRect(x-5,y+8,10,4)}},
+    radar(p){if(!look.tr)return;const[x,y]=peakAt(look.tr.pk.a),s=Math.max(.6,H/1100);g.fillStyle=rgb(mix([235,240,245],[120,128,140],1-p.day));g.beginPath();g.arc(x-14*s,y-6*s,7*s,Math.PI,0);g.fill();g.fillRect(x-21*s,y-6*s,14*s,6*s);g.fillStyle=rgb(mix([80,86,94],[20,24,30],1-p.day));g.fillRect(x+10*s,y-26*s,2*s,26*s);g.fillRect(x+6*s,y-22*s,10*s,2*s);if(p.day<.5){g.fillStyle='#ff4a3d';g.beginPath();g.arc(x+11*s,y-27*s,2*s,0,7);g.fill()}},
+    inukshuk(p){const[x,y]=(look.sd||look.tr)?peakAt(uKey('a')):[W*look.peaks[0][0],ry(1,W*look.peaks[0][0])+2];const s=Math.max(.5,H/1300);g.fillStyle=rgb(mix([70,76,84],[18,22,28],1-p.day));
+      const r=(a,b,c,d)=>g.fillRect(x+a*s,y-b*s,c*s,d*s);r(-9,8,6,8);r(3,8,6,8);r(-10,13,20,5);r(-5,22,10,9);r(-16,26,32,4);r(-4,33,8,7)},
+    tusk(p){if(look.sd||look.tr)return;const x=W*look.far[0][0],y=ry(0,x);g.fillStyle=rgb(mix([60,52,50],[16,18,24],1-p.day));g.beginPath();g.moveTo(x-W*.012,y+H*.04);g.lineTo(x-W*.006,y-H*.05);g.lineTo(x+W*.004,y-H*.065);g.lineTo(x+W*.012,y+H*.04);g.fill()},
+    river(p){const y0=H*.79;g.beginPath();g.moveTo(-10,y0);for(let x=0;x<=W+10;x+=20)g.lineTo(x,y0+Math.sin(x/W*6)*H*.012);for(let x=W+10;x>=-10;x-=20)g.lineTo(x,y0+H*.022+Math.sin(x/W*6+.6)*H*.012);g.closePath();
+      const s=sky(p);const rg=g.createLinearGradient(0,y0,0,y0+H*.03);rg.addColorStop(0,rgb(mix(s.bot,[255,255,255],.2)));rg.addColorStop(1,rgb(mix(s.top,[20,30,40],.3)));g.fillStyle=rg;g.fill();
+      if(lit(p)){g.fillStyle='#ffd27a';const R=rand(7);for(let i=0;i<40;i++){const x=W*(.05+R()*.3),y=y0-4-R()*H*.03;g.fillRect(x,y,2,2)}}},
+    begbie(p){if(look.tr)return;if(look.sd){const[px]=peakAt(uAz(look.az.begbie));const pts=ridges[0].filter(q=>Math.abs(q[0]-px)<W*.04);if(pts.length<2)return;g.fillStyle='rgba(255,255,255,.9)';g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));for(let i=pts.length-1;i>=0;i--){const[x,y]=pts[i];g.lineTo(x,y+H*.025*(1-Math.abs(x-px)/(W*.04)))}g.fill();return}const x=W*look.far[0][0],y=ry(0,x);g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(x-W*.03,y+H*.05);g.lineTo(x-W*.012,y+H*.006);g.lineTo(x,y+H*.02);g.lineTo(x+W*.014,y+H*.004);g.lineTo(x+W*.035,y+H*.06);g.fill()},
+    vcm(p){const x=W*.24,base=ry(2,x+W*.06)+H*.035,wd=Math.max(120,W*.14);
+      house(x,base,wd,H*.09,[150,92,60],p,'flat');house(x+wd*.3,base-H*.09,wd*.4,H*.035,[150,92,60],p,'peak');
+      g.fillStyle=lit(p)?'rgba(255,210,122,.25)':'rgba(0,0,0,0)';g.fillRect(x-10,base,wd+20,6)},
+    village(p){const x0=W*.2,cols=[[196,48,58],[240,190,40],[40,150,150],[120,70,150],[40,110,190],[230,120,50],[60,150,80]];
+      for(let i=0;i<7;i++){const x=x0+i*W*.04,base=ry(2,x+W*.02)+H*.04;house(x,base,W*.034,H*(.05+(i%3)*.015),cols[i],p,'peak')}},
+    chalets(p){for(let i=0;i<6;i++){const x=W*(.52+i*.05),base=ry(2,x+W*.02)+H*.045;house(x,base,W*.042,H*(.045+(i%2)*.02),[i%2?120:150,i%2?80:96,60],p,'peak')}}
+  };
+
+  function aurora(p,t,s){if(p.day>.3||s.fog)return;const a=Math.max(.5,1-s.cc)*Math.min(1,(.3-p.day)/.3);g.save();g.globalCompositeOperation='lighter';
+    for(let k=0;k<3;k++){const base=H*(.1+k*.06),amp=H*.05,hgt=H*(.16+k*.03);for(let x=0;x<W;x+=3){const edge=Math.min(1,x/(W*.15),(W-x)/(W*.15));const y=base+Math.sin(x/W*3.2+t*.07+k*1.7)*amp+Math.sin(x/W*9+t*.13+k)*amp*.3;
+      const fl=edge*(.6+.4*Math.sin(x/W*5+t*.3+k*2));const gr=g.createLinearGradient(0,y,0,y+hgt);gr.addColorStop(0,`rgba(150,90,220,${.0})`);gr.addColorStop(.15,`rgba(120,120,230,${.18*a*fl})`);gr.addColorStop(.35,`rgba(70,255,170,${.32*a*fl})`);gr.addColorStop(1,'rgba(40,200,140,0)');g.fillStyle=gr;g.fillRect(x,y,4,hgt)}}g.restore()}
+  function runs(p,t,s2){const[mx,my,L]=look.main;if(L==null)return;const pts=ridges[L];g.save();g.beginPath();g.moveTo(-10,H);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(W+10,H);g.closePath();g.clip();
+    const night=p.day<.5,R=rand(look.seed||1),alp=my+H*(look.tr?.alp??.07),bot=H*.9;
+    const rx=(r,y)=>{const y0=topAt(r.sx);return y<y0?null:r.sx+r.slope*(y-y0)+r.bend*Math.sin((y-y0)/H*6)};
+    const inRun=(x,y)=>look.runs.some(r=>{const c=rx(r,y);return c!=null&&Math.abs(x-c)<r.w*(.6+.6*(y-my)/H)});
+    const tcol=rgb(mix([46,66,60],[8,12,18],(1-p.day)*.9)),scol=rgb(mix([236,242,248],[120,132,150],(1-p.day)*.85));
+    // forest texture on the main slope, alpine snow above the treeline, runs left clear
+    for(let y=my+H*.01;y<bot;y+=5){const sz=3+((y-my)/H)*9;for(let x=-4;x<W+4;x+=4+R()*3){const yy=y+R()*4;if(yy<ry(L,x)+2||inRun(x,yy))continue;if(yy<alp&&R()<.97)continue;if(R()<.12)continue;
+      g.fillStyle=tcol;g.beginPath();g.moveTo(x,yy-sz*1.6);g.lineTo(x-sz*.5,yy);g.lineTo(x+sz*.5,yy);g.fill();if(p.day>.3&&R()<.5){g.fillStyle=scol;g.fillRect(x-sz*.25,yy-sz*1.1,sz*.5,sz*.25)}}}
+    if(night)for(const r of look.runs.filter((_,i)=>i%3===0)){g.fillStyle='rgba(255,214,140,.95)';for(let y=topAt(r.sx)+H*.03;y<bot;y+=H*.045){const c=rx(r,y);if(c==null)continue;g.beginPath();g.arc(c+r.w*.5,y,1.8,0,7);g.fill();const hl=g.createRadialGradient(c,y,0,c,y,r.w*1.4);hl.addColorStop(0,'rgba(255,230,180,.35)');hl.addColorStop(1,'rgba(255,230,180,0)');g.fillStyle=hl;g.fillRect(c-r.w*1.4,y-r.w*1.4,r.w*2.8,r.w*2.8)}}
+    g.restore()}
+  function lift(p,t){if(look.nolift)return;const[mx,my]=look.main;const x1=Math.min(W*.97,mx+W*.16),y1=H*.9,x2=mx+W*.03,y2=topAt(mx+W*.03)+H*.05;const n=7,col=p.day<.5?'rgba(20,24,30,.9)':'rgba(40,44,52,.9)';
+    g.strokeStyle=col;g.lineWidth=1.2;g.beginPath();g.moveTo(x1,y1-H*.05);g.lineTo(x2,y2-H*.02);g.stroke();
+    for(let i=0;i<=n;i++){const u=i/n,x=x1+(x2-x1)*u,yb=y1+(y2-y1)*u,ht=H*(.05-.03*u);g.fillStyle=col;g.fillRect(x-1.5,yb-ht,3,ht);g.fillRect(x-7*(1-u*.6),yb-ht,14*(1-u*.6),2)}
+    for(let k=0;k<10;k++){const u=((reduce?0:t*.008)+k/10)%1,x=x1+(x2-x1)*u,y=(y1-H*.05)+((y2-H*.02)-(y1-H*.05))*u,s=1-u*.6;g.strokeStyle=col;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+12*s);g.stroke();g.fillStyle=col;g.fillRect(x-6*s,y+12*s,12*s,3*s);g.fillRect(x+4*s,y+6*s,2*s,7*s)}}
+  function chalet(p,t){const x=W*.38,base=H*.9,wd=Math.max(90,W*.085),ht=wd*.45;const wood=p.day<.5?'#3b2418':'#6b4226';
+    if(p.day<.5){const gl=g.createRadialGradient(x+wd/2,base-ht/2,0,x+wd/2,base-ht/2,wd*1.6);gl.addColorStop(0,'rgba(255,190,100,.35)');gl.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=gl;g.fillRect(x-wd,base-ht*3,wd*3,ht*4)}
+    g.fillStyle=wood;g.fillRect(x,base-ht,wd,ht);g.fillStyle='#f4f8fb';g.beginPath();g.moveTo(x-wd*.15,base-ht+2);g.lineTo(x+wd/2,base-ht-wd*.42);g.lineTo(x+wd*1.15,base-ht+2);g.closePath();g.fill();
+    g.fillStyle=wood;g.fillRect(x+wd*.72,base-ht-wd*.36,wd*.09,wd*.2);
+    for(let r=0;r<2;r++)for(let c=0;c<4;c++)win(x+wd*(.08+c*.23),base-ht+ht*(.15+r*.45),wd*.14,ht*.28,p);
+    const wx=w?(-Math.sin(w.dir*Math.PI/180))*w.wind:5;for(let k=0;k<7;k++){const u=((t*.08+k/7)%1),sx=x+wd*.765+u*wx*1.6,sy=base-ht-wd*.38-u*H*.12;g.fillStyle=`rgba(${p.day<.5?'190,195,205':'235,238,242'},${.35*(1-u)})`;g.beginPath();g.arc(sx,sy,4+u*14,0,7);g.fill()}}
+  function tree(x,y,h,col,snow,sway){const tiers=4;for(let i=0;i<tiers;i++){const ty=y-h*(i/tiers)*.9,wd=h*(.34-i*.06),th=h*.38,sw=sway*(i/tiers);
+      g.fillStyle=col;g.beginPath();g.moveTo(x+sw,ty-th);g.lineTo(x-wd,ty);g.lineTo(x+wd,ty);g.closePath();g.fill();
+      g.fillStyle=snow;g.beginPath();g.moveTo(x+sw,ty-th);g.lineTo(x-wd*.75,ty-th*.12);g.quadraticCurveTo(x,ty-th*.3,x+wd*.75,ty-th*.12);g.closePath();g.fill()}}
+  function ghost(x,y,h,s,t){const sway=reduce?0:Math.sin(t*.8+s*6)*1.5;
+    g.fillStyle='rgba(150,175,200,.55)';g.beginPath();g.ellipse(x+h*.1,y-2,h*.3,5,0,0,7);g.fill();
+    const blobs=[[0,.18,.26],[.02,.42,.22],[-.02,.62,.17],[.01,.8,.11],[0,.94,.06]];
+    for(const[dx,yy,r]of blobs){const gg=g.createRadialGradient(x+dx*h-r*h*.3+sway*yy,y-yy*h-r*h*.3,0,x+dx*h+sway*yy,y-yy*h,r*h*1.1);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#c9d8e6');g.fillStyle=gg;g.beginPath();g.ellipse(x+dx*h+sway*yy,y-yy*h,r*h*(.8+s*.3),r*h,0,0,7);g.fill()}}
+  function draw(now){
+    if(W<2||H<2)return;
+    const t=(now-t0)/1000,p=phase(),s=sky(p);
+    const A=artImg(hill?.id,p.day<.5);
+    if(A){const k=Math.max(W/A.naturalWidth,H/A.naturalHeight),iw=A.naturalWidth*k,ih=A.naturalHeight*k;g.drawImage(A,(W-iw)/2,(H-ih)*.6,iw,ih);
+      if(A.dataset.tod!==(p.day<.5?'night':'day')){g.fillStyle=p.day<.5?`rgba(8,14,34,${.55*(1-p.day*2)})`:'rgba(255,255,255,.08)';g.fillRect(0,0,W,H)}
+      if(p.day<.3&&A.dataset.tod!=='night'){aurora(p,t,s)}
+      if(s.fog){g.fillStyle=`rgba(${rgb(s.bot).slice(4,-1)},.35)`;g.fillRect(0,0,W,H)}
+      precip(t,w?(-Math.sin(w.dir*Math.PI/180))*(w.wind||0):5);return}
+    let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgb(s.top));gr.addColorStop(1,rgb(s.bot));g.fillStyle=gr;g.fillRect(0,0,W,H);
+    if(p.day<.5&&s.cc<.7){g.fillStyle='#fff';for(const[x,y,r,ph]of stars){g.globalAlpha=(1-p.day*2)*(1-s.cc)*(.5+.5*Math.sin(t*1.3+ph));g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1}
+    aurora(p,t,s);
+    if(s.cc<.8){const lum=p.day>.3,cx=W*.82,cy=H*(.16-.06*p.day),R=lum?34:22;const halo=g.createRadialGradient(cx,cy,0,cx,cy,R*4);halo.addColorStop(0,lum?'rgba(255,240,200,.55)':'rgba(230,235,255,.3)');halo.addColorStop(1,'rgba(255,255,255,0)');
+      g.globalAlpha=1-s.cc;g.fillStyle=halo;g.fillRect(cx-R*4,cy-R*4,R*8,R*8);g.fillStyle=lum?'#fff6dc':'#eef1ff';g.beginPath();g.arc(cx,cy,R*.55,0,7);g.fill();g.globalAlpha=1}
+    const wx=w?(-Math.sin(w.dir*Math.PI/180))*w.wind:5;
+    const cl=mix([255,255,255],[70,78,90],(1-p.day)*.85);
+    for(const c of clouds){c.x+=wx*.004*(reduce?0:1);if(c.x>W+c.r*2)c.x=-c.r*2;if(c.x<-c.r*2)c.x=W+c.r*2;
+      const rg=g.createRadialGradient(c.x,c.y,0,c.x,c.y,c.r);rg.addColorStop(0,`rgba(${cl},${c.a})`);rg.addColorStop(1,`rgba(${cl},0)`);g.fillStyle=rg;g.beginPath();g.ellipse(c.x,c.y,c.r*1.8,c.r*.7,0,0,7);g.fill()}
+    const key=[W,H,hill?.id,Math.round(p.day*20),Math.round(p.warm*8),s.fog,Math.round(s.cc*5)].join();
+    if(key!==mkey){mkey=key;mc.width=W*dpr;mc.height=H*dpr;mg.setTransform(dpr,0,0,dpr,0,0);mg.clearRect(0,0,W,H);const real=g;g=mg;
+    ridges.forEach((pts,L)=>{const dark=mix(s.bot,[18,28,38],.35+L*.22),snow=mix(mix([236,242,248],s.bot,.25+L*.1),[40,48,62],(1-p.day)*.55);
+      g.beginPath();g.moveTo(-10,H);pts.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(W+10,H);g.closePath();
+      const lg=g.createLinearGradient(0,Math.min(...pts.map(q=>q[1])),0,H);lg.addColorStop(0,rgb(mix(snow,[255,255,255],p.day*.3)));lg.addColorStop(.35+L*.1,rgb(mix(snow,dark,.4)));lg.addColorStop(1,rgb(dark));g.fillStyle=lg;g.fill();
+      if(s.fog||s.cc>.6){g.fillStyle=`rgba(${rgb(s.bot).slice(4,-1)},${s.fog?.45:.18})`;g.fill()}
+      if(L===look.main?.[2])runs(p,t,s);
+      if(L===0)(look.far||[]).forEach(f=>extras[f[3]]?.(p,t));
+      if(L===2)(look.extra||[]).filter(e=>e!=='gondola'&&e!=='inukshuk'&&e!=='radar').forEach(e=>extras[e](p,t))});
+    g=real}
+    g.drawImage(mc,0,0,W,H);(look.extra||[]).filter(e=>e==='gondola'||e==='inukshuk'||e==='radar').forEach(e=>extras[e](p,t));
+    const gy=H*.86;g.fillStyle=rgb(mix([236,242,248],[60,70,84],(1-p.day)*.8));g.beginPath();g.moveTo(0,H);g.lineTo(0,gy);g.quadraticCurveTo(W*.5,gy-H*.06,W,gy+6);g.lineTo(W,H);g.fill();
+    lift(p,t);chalet(p,t);
+    const tc=rgb(mix([28,52,44],[10,16,20],1-p.day)),sn=rgb(mix([244,248,251],[150,160,175],(1-p.day)*.8));
+    fore.forEach((f,i)=>{const y=gy-(Math.sin(f.x/W*Math.PI)*H*.05)+4,h=f.h*(look.fore==='ghosts'?1.2:1);
+      if(look.fore==='ghosts'){ghost(f.x,y,h,f.s,t);return}
+      const sway=reduce?0:Math.sin(t*1.5+i)*Math.min(4,(w?.wind||0)/12);
+      if(f.x>W*.35&&f.x<W*.48)return;tree(f.x,y,h,tc,sn,sway)});
+    if(look.fore==='ghosts'&&p.day<.5){g.fillStyle=`rgba(10,16,30,${(.5-p.day)*.9})`;g.fillRect(0,gy-H*.2,W,H)}
+    precip(t,wx);
+  }
+  function precip(t,wx){const gust=1+Math.sin(t*.7)*.25;
+    for(const f of flakes){
+      if(f.rain){f.y+=14+f.z*10;f.x+=wx*.12;g.strokeStyle=`rgba(210,225,240,${.3+f.z*.4})`;g.lineWidth=1;g.beginPath();g.moveTo(f.x,f.y);g.lineTo(f.x-wx*.12,f.y-14);g.stroke()}
+      else{f.y+=(.5+f.z*1.6);f.x+=wx*.035*(.4+f.z)*gust+Math.sin(t*1.7+f.ph)*.4;g.fillStyle=`rgba(255,255,255,${.45+f.z*.5})`;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}
+      if(f.y>H+10||f.x>W+40||f.x<-40)Object.assign(f,mk(false,f.rain),{x:Math.random()*W*1.4-W*.2-(wx>0?W*.2:-W*.2)})
+    }
+  }
+  // Painted background art: put bg/<hill>-night.jpg and bg/<hill>-day.jpg (or bg/<hill>.jpg) next to this file
+  const art={};
+  function artImg(id,night){if(!id||qs.get('art')==='off')return null;const want=night?'night':'day',order=[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
+    for(const[tod,u]of order){let a=art[u];if(!a){a=art[u]=new Image();a.dataset.tod=tod;a.dataset.st='load';a.onload=()=>{a.dataset.st='ok';mkey=''};a.onerror=()=>{a.dataset.st='fail'};a.src=u}
+      if(a.dataset.st==='ok')return a;if(a.dataset.st==='load')return null}return null}
+  function loop(){raf=requestAnimationFrame(n=>{raf=0;if(!document.hidden)draw(n);loop()})}
+  const ro=new ResizeObserver(()=>size());ro.observe(cv);
+  return{set};
+})();
+
+// ---------- controls ----------
+function cyc(on){state.cycling=on;$('#cycle').setAttribute('aria-pressed',on);clearInterval(state.timer);
+  if(on)state.timer=setInterval(()=>{const pool=state.favs.length?hillsShown().filter(h=>state.favs.includes(h.id)):hillsShown();if(!pool.length)return;const i=pool.findIndex(h=>h.id===state.sel);select(pool[(i+1)%pool.length].id)},+$('#every').value*1000)}
+function step(dir){if(START_MODE==='wallpaper'&&TOUR.length>1){const i=TOUR.indexOf(state.sel);select(TOUR[(i+dir+TOUR.length)%TOUR.length]);tour.start();return}const a=hillsShown(),i=a.findIndex(h=>h.id===state.sel);select(a[(i+dir+a.length)%a.length].id)}
+let wake=null;async function glance(on){document.body.classList.toggle('glance',on);
+  try{if(on&&!document.fullscreenElement&&START_MODE==='app')await document.documentElement.requestFullscreen();if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+  try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');else if(wake){wake.release();wake=null}}catch(e){}
+  setTimeout(()=>dispatchEvent(new Event('resize')),50)}
+document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.closest('button')){globe.shake();return}const t=e.target.closest('button,.row');if(!t)return;
+  if(t.dataset.fav){e.stopPropagation();const id=t.dataset.fav;state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):[...state.favs,id];store.set('favs',state.favs);render();return}
+  if(t.dataset.reg){state.reg=t.dataset.reg;store.set('reg',state.reg);render();return}
+  if(t.dataset.sort){state.sort=t.dataset.sort;store.set('sort',state.sort);render();return}
+  if(t.classList.contains('row')){select(t.dataset.id);return}
+  if(t.id==='camBtn')setView(state.view==='cam'?'scene':'cam');if(t.id==='camNext'||t.id==='camPrev'||t.id==='gNext'||t.id==='gPrev'){state.camI+=/Next/.test(t.id)?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart()}
+  if(t.id==='wPrev'||t.id==='wNext'){const P=TOUR.length>1?TOUR:HILLS.map(h=>h.id),i=P.indexOf(state.sel),n=P[(i+(t.id==='wNext'?1:-1)+P.length)%P.length];select(n);store.set('wallsel',n);tour.start()}
+  if(t.id==='wTour'){tour.on=!tour.on;tour.start()}
+  if(t.id==='wView')setView(state.view==='cam'?'scene':'cam');
+  if(t.id==='cycle')cyc(!state.cycling);if(t.id==='glance')glance(true);if(t.id==='exit')glance(false);if(t.id==='refresh')load(true)});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)select(e.target.dataset.id)});
+$('#cam').addEventListener('error',()=>{if(state.view==='cam'){note('That webcam is not loading. Trying the next one.');setTimeout(()=>{state.camI++;camRender()},3000)}});
+$('#every').addEventListener('change',()=>{if(state.cycling)cyc(true)});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
+  if(START_MODE==='wallpaper'){if(e.key==='ArrowUp'||e.key==='ArrowDown'){state.camI+=e.key==='ArrowDown'?1:-1;camRender();camTimer.restart();e.preventDefault();return}
+    if(e.key==='Enter'||e.key===' '){if(e.target.closest&&e.target.closest('button'))return;tour.on=!tour.on;tour.start();e.preventDefault();return}}
+  if(e.key==='g'||e.key==='G')glance(!document.body.classList.contains('glance'));else if(e.key==='Escape'&&START_MODE==='app')glance(false);
+  else if(e.key==='c'||e.key==='C')cyc(!state.cycling);else if((e.key==='w'||e.key==='W')&&CAMS[state.sel])setView(state.view==='cam'?'scene':'cam');else if(e.key==='ArrowRight'||e.key==='ArrowDown'&&e.target===document.body)step(1);else if(e.key==='ArrowLeft'||e.key==='ArrowUp'&&e.target===document.body)step(-1)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&START_MODE==='app')document.body.classList.remove('glance')});
+// Wallpaper: tour a few hills (default Big White and Whistler), a new hill every 30 s, webcams every 5 s
+const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=>HILLS.some(h=>h.id===id));
+const tour={on:START_MODE==='wallpaper'&&qs.get('tour')!=='0'&&TOUR.length>1,t:0,
+  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚':'▶';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
+const camIdx={};
+if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
+  // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
+  if(location.protocol!=='file:'){document.body.style.setProperty('--tb',(qs.get('tb')||'0')+'px');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
+  else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('.wallmenu'));$('#stage').append(bar);tour.start()}
+render();load();loadResort();
+setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);
+const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||5):30)*1000)}};camTimer.restart();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
+}
+</script>
+</body>
+</html>

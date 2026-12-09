@@ -47,9 +47,9 @@ $ops = A -s $S shell appops get $Pkg SYSTEM_ALERT_WINDOW
 Say ("  " + $ops.Trim())
 
 Say 'Opening Snowglass...' Cyan
-Say (A -s $S shell am start -n "$Pkg/.MainActivity" --es mode wake).Trim()
+Say (A -s $S shell am start -n "$Pkg/.MainActivity").Trim()
 Say ''
 Say 'Done. Snowglass now opens when the box starts up or wakes from standby.' Green
-Say 'To watch TV, press Home. To stop it opening by itself, run Remove-Snowglass-App.cmd.' Yellow
+Say 'To watch TV, press Home. Owner settings on the TV: hold OK on the remote for 3 seconds while Snowglass is showing.' Yellow
 Say ''
 Read-Host 'Press Enter to close'

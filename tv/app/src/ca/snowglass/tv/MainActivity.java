@@ -1,6 +1,9 @@
 package ca.snowglass.tv;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.widget.Toast;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -102,6 +105,36 @@ public class MainActivity extends Activity {
         web.loadUrl(URL);
     }
 
+    private boolean settingsOpen;
+
+    /** Owner settings (hold OK 3 s): when Snowglass shows itself. */
+    private void showSettings() {
+        settingsOpen = true;
+        final String[] modes = {"wake", "boot", "off"};
+        String[] labels = {
+            "Show Snowglass every time the TV turns on",
+            "Only after a power cut or restart",
+            "Never by itself (open it from the Snowglass tile in Apps)"};
+        String cur = KeepService.mode(this);
+        int sel = 0;
+        for (int k = 0; k < modes.length; k++) if (modes[k].equals(cur)) sel = k;
+        AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("Snowglass settings")
+                .setSingleChoiceItems(labels, sel, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dlg, int which) {
+                        KeepService.setMode(MainActivity.this, modes[which]);
+                        Toast.makeText(MainActivity.this, "Saved", Toast.LENGTH_SHORT).show();
+                        dlg.dismiss();
+                    }
+                })
+                .setNegativeButton("Close", null)
+                .create();
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface dlg) { settingsOpen = false; if (web != null) web.requestFocus(); }
+        });
+        d.show();
+    }
+
     private void showHint() {
         if (hint == null) return;
         handler.removeCallbacks(hideHint);
@@ -135,6 +168,11 @@ public class MainActivity extends Activity {
         final String key = jsKey(e.getKeyCode());
         final boolean back = e.getKeyCode() == KeyEvent.KEYCODE_BACK;
         if (key == null) return super.dispatchKeyEvent(e);
+        // Owner settings: hold OK for 3 seconds.
+        if ("Enter".equals(key) && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() > 0) {
+            if (!settingsOpen && e.getEventTime() - e.getDownTime() >= 3000) showSettings();
+            return true;
+        }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         showHint();
         if (web == null || !loaded) { if (back) moveTaskToBack(true); return true; }

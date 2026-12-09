@@ -34,9 +34,20 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextView hint;
     private boolean loaded;
+    private String loadedUrl;
+    static volatile boolean onScreen;
+    private static MainActivity current;
+
+    /** Settings changed from home (tv-config.json): kill switch, new address, or a reload request. */
+    static void remoteChanged(boolean reload) {
+        MainActivity a = current;
+        if (a == null) return;
+        if (!Remote.enabled(a)) { a.moveTaskToBack(true); return; }
+        if (a.web != null && (reload || !Remote.url(a).equals(a.loadedUrl))) { a.loadedUrl = Remote.url(a); a.web.loadUrl(a.loadedUrl); }
+    }
     private final Handler handler = new Handler();
     private final Runnable retry = new Runnable() {
-        public void run() { if (web != null) web.loadUrl(URL); }
+        public void run() { if (web != null) web.loadUrl(loadedUrl); }
     };
     private final Runnable hideHint = new Runnable() {
         public void run() { if (hint != null) hint.animate().alpha(0f).setDuration(1200).start(); }
@@ -45,6 +56,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setBackgroundColor(Color.BLACK);
         root = new FrameLayout(this);
@@ -102,7 +114,8 @@ public class MainActivity extends Activity {
         root.addView(web, 0, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.requestFocus();
-        web.loadUrl(URL);
+        loadedUrl = Remote.url(this);
+        web.loadUrl(loadedUrl);
     }
 
     private boolean settingsOpen;
@@ -193,6 +206,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        onScreen = true;
+        if (!Remote.enabled(this)) { moveTaskToBack(true); return; }
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
@@ -205,6 +220,7 @@ public class MainActivity extends Activity {
         // Stop the page (tour, webcam refresh, animation) while it's not on screen, so the box
         // stays quick for TV. It carries on from where it was when it comes back: no reload.
         if (web != null) { web.onPause(); web.pauseTimers(); }
+        onScreen = false;
         super.onPause();
     }
 
@@ -218,6 +234,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        if (current == this) current = null;
+        onScreen = false;
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

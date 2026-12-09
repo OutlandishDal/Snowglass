@@ -50,28 +50,53 @@ public class KeepService extends Service {
                 .build());
         screenOn = new BroadcastReceiver() {
             @Override
-            public void onReceive(Context c, Intent i) { if ("wake".equals(mode(c))) showSoon(2500); }
+            public void onReceive(Context c, Intent i) {
+                if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { syncSoon(true); return; }
+                if ("wake".equals(mode(c)) && Remote.enabled(c)) showSoon(2500);
+            }
         };
-        registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON));
+        IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        f.addAction(Intent.ACTION_SCREEN_OFF);
+        registerReceiver(screenOn, f);
+        handler.postDelayed(tick, 20000);
+    }
+
+    /** Every 10 minutes: read the settings file from home; update the app when Snowglass isn't on screen. */
+    private final Runnable tick = new Runnable() {
+        public void run() { syncSoon(false); handler.postDelayed(this, 10 * 60 * 1000); }
+    };
+
+    private void syncSoon(final boolean screenOff) {
+        new Thread(new Runnable() {
+            public void run() {
+                final boolean reload = Remote.syncConfig(KeepService.this);
+                handler.post(new Runnable() {
+                    public void run() { MainActivity.remoteChanged(reload); }
+                });
+                if (screenOff || !MainActivity.onScreen) Remote.checkUpdate(KeepService.this);
+            }
+        }).start();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && intent.getBooleanExtra(EXTRA_SHOW, false) && !"off".equals(mode(this))) showSoon(6000);
+        if (intent != null && intent.getBooleanExtra(EXTRA_SHOW, false) && !"off".equals(mode(this)) && Remote.enabled(this)) showSoon(6000);
         return START_STICKY;
     }
 
+    private final Runnable show = new Runnable() {
+        public void run() {
+            // singleTask + REORDER_TO_FRONT: an already-running Snowglass just comes forward,
+            // it is not started again or reloaded.
+            Intent a = new Intent(KeepService.this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            try { startActivity(a); } catch (Exception ignored) { }
+        }
+    };
+
     private void showSoon(long delayMs) {
-        handler.removeCallbacksAndMessages(null);
-        handler.postDelayed(new Runnable() {
-            public void run() {
-                // singleTask + REORDER_TO_FRONT: an already-running Snowglass just comes forward,
-                // it is not started again or reloaded.
-                Intent a = new Intent(KeepService.this, MainActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                try { startActivity(a); } catch (Exception ignored) { }
-            }
-        }, delayMs);
+        handler.removeCallbacks(show);
+        handler.postDelayed(show, delayMs);
     }
 
     @Override

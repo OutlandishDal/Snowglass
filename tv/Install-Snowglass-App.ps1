@@ -16,7 +16,7 @@ if (-not (Test-Path $Adb)) { Fail 'adb not found. Run Snowglass-TV.cmd once firs
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ProgressPreference = 'SilentlyContinue'
 $tmp = "$Apk.new"
-foreach ($br in 'claude/project-thread-gug2at', 'main') {
+foreach ($br in 'main', 'claude/project-thread-gug2at') {
   try {
     Invoke-WebRequest "https://raw.githubusercontent.com/OutlandishDal/Snowglass/$br/tv/SnowglassTV.apk" -OutFile $tmp -UseBasicParsing -ErrorAction Stop
     Move-Item $tmp $Apk -Force; Say "Downloaded the latest SnowglassTV.apk."; break
@@ -42,6 +42,7 @@ if ($r -notmatch 'Success') { Fail 'Install did not report Success (see above).'
 
 Say 'Letting it open itself when the box starts or wakes...' Cyan
 A -s $S shell appops set $Pkg SYSTEM_ALERT_WINDOW allow | Out-Null
+A -s $S shell appops set $Pkg REQUEST_INSTALL_PACKAGES allow | Out-Null  # lets it update itself from GitHub
 A -s $S shell dumpsys deviceidle whitelist "+$Pkg" | Out-Null
 $ops = A -s $S shell appops get $Pkg SYSTEM_ALERT_WINDOW
 Say ("  " + $ops.Trim())

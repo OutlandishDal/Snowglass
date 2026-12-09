@@ -1,0 +1,13 @@
+name: peek (temporary)
+on: workflow_dispatch
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          while read id u; do
+            h=$(curl -sI -m 20 -A "Mozilla/5.0" -H "Origin: https://outlandishdal.github.io" "$u" | tr -d '\r')
+            echo "$id $u | $(echo "$h" | head -1) | LM=$(echo "$h" | grep -i '^last-modified' | cut -d' ' -f2-) | ACAO=$(echo "$h" | grep -i '^access-control-allow-origin' | cut -d' ' -f2-) | ACEH=$(echo "$h" | grep -i '^access-control-expose' | cut -d' ' -f2-)"
+          done < scripts/camurls.txt
+          for u in https://player.brownrice.com/snapshot/whistlervillage.jpg https://www.bigwhite.com/sites/default/files/village_828.jpg https://www.sunpeaksresort.com/sites/default/files/spr_website_data/webcams/sundance.jpg https://www.revelstokemountainresort.com/uploads/gnorm/gnorm.jpg; do curl -s -m 20 -A "Mozilla/5.0" -o p.jpg "$u"; python3 -c "import sys;d=open('p.jpg','rb').read();i=d.find(b'Exif');print(sys.argv[1],len(d),'exif' if i>=0 and i<100 else 'no-exif', d[i:i+400] if i>=0 and i<100 else b'')" "$u"; done

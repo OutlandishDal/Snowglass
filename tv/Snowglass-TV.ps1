@@ -90,7 +90,7 @@ Say "Connected ($S)." Green
 # The package name differs between TV Bro builds, so look it up on the TV.
 function FindTvBro {
   $list = AdbRun -s $S shell pm list packages
-  $m = [regex]::Matches($list, 'package:(\S*(tvbro|tvwebbrowser)\S*)', 'IgnoreCase')
+  $m = [regex]::Matches($list, 'package:(\S*(tvbro|tvwebbrowser|phlox)\S*)', 'IgnoreCase')
   if ($m.Count) { return $m[0].Groups[1].Value.Trim() } else { return $null }
 }
 $found = FindTvBro

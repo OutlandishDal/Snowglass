@@ -723,7 +723,7 @@ function render(){
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
   $('#hName').textContent=h.name;$('#wName').textContent=h.name;
-  camRender();fcRender(h);liftRender(h);alertRender(h);if(document.body.classList.contains('portrait'))events.show();
+  camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
   const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
@@ -1003,8 +1003,15 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
   state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start()}
 render();load();loadResort();
+// keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
+function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
+  if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
+  const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;
+  const glassTop=r.top+r.height*.07,room=r.bottom-(b.bottom+6);if(glassTop>=b.bottom+6||b.right<r.left||b.left>r.right)return;
+  g.style.width=Math.max(160,room/.93)+'px'}
+addEventListener('resize',()=>requestAnimationFrame(fitGlobe));document.fonts&&document.fonts.ready.then(()=>fitGlobe());
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
-setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);
+setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h){liftRender(h);fitGlobe()}},60*1000);
 // when the cam still was taken: the cam server's Last-Modified, read here where the host allows it,
 // otherwise as recorded by the data job (resort-data.js _cams.times). No time known = no label.
 const camTimes={};

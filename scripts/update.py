@@ -32,6 +32,8 @@ RESORTS = {
                  'lifts':    ('https://www.bigwhite.com/mountain-conditions/lift-status-hours', '', 30000)},
   'revelstoke': {'report':   ('https://www.revelstokemountainresort.com/conditions/snow-report', '(?i)new snow', 9000),
                  'lifts':    ('https://www.revelstokemountainresort.com/mountain/conditions/lifts-grooming/', '', 30000)},
+  # Whistler's own site refuses automated requests; this public, CORS-open feed republishes its lift status
+  'whistler':   {'lifts':    ('https://jacobschulman.github.io/ski-run-scraper/data/whistlerblackcomb/lifts/index.json', 'raw', 0)},
   'sunpeaks':   {'report':   ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report', '(?i)updated', 7000),
                  'lifts':    ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status', 'Lift Status Lift Name', 3000)},
 }
@@ -42,7 +44,7 @@ def main():
     for rid, pages in RESORTS.items():
         o = {'fetched': now}
         for k, (url, anchor, mx) in pages.items():
-            try: o[k] = text(get(url), anchor, mx)
+            try: o[k] = get(url)[:60000] if anchor == 'raw' else text(get(url), anchor, mx)
             except Exception as e: o[k + 'Error'] = str(e)[:200]
         data[rid] = o
     werr = None

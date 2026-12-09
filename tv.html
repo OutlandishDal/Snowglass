@@ -510,7 +510,15 @@ function liftState(l,h){const dt=hillDate(h),n=hillNow(h);
   const today=l.asof==='live'||l.asof===dt.n,st=today?l.st:'sched';
   if(n<a)return{now:st==='open'||st==='sched'?'soon':st,tag:'opens '+tshort(hr.from)};
   return{now:st==='sched'?'sched':st,tag:st==='closed'?'closed':'till '+tshort(hr.to)}}
-const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')})};
+// Whistler: lift list as JSON (ski-run-scraper republishes Whistler Blackcomb's own status); turned into the same shape as the page parsers
+function parseLiftJson(t){let j;try{j=JSON.parse(t)}catch(e){return null}const L=j&&j.lifts;if(!Array.isArray(L)||!L.length)return null;
+  const h12=x=>{const m=String(x||'').match(/^(\d{1,2}):(\d\d)/);if(!m)return'';const h=+m[1];return(h%12||12)+':'+m[2]+(h<12?'am':'pm')};
+  const src=L.map(l=>l.sourceLastUpdated).filter(Boolean).sort().pop()||j.generated;let asof=null;
+  if(src){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(src)).forEach(x=>p[x.type]=x.value);asof=ymd(+p.year,+p.month-1,+p.day)}
+  return L.map(l=>{const b=String(l.status||'').toLowerCase(),o=h12(l.openTime),c=h12(l.closeTime);
+    return{name:String(l.name||'').replace(/\s+-\s+/,' '),st:/^open/.test(b)?'open':/hold|stand|delay|wind/.test(b)?'hold':/sched|expect|anticip/.test(b)?'sched':'closed',seg:o&&c?o+' - '+c:'',od:null,tbc:false,asof,mtn:l.mountain||''}})
+    .sort((a,b)=>a.mtn.localeCompare(b.mtn))}
+const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
   const firsts=S.filter(l=>l.o!=null).map(l=>l.o).sort((a,b)=>a-b);

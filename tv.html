@@ -269,7 +269,7 @@ body.wall.portrait .sub,body.wall.portrait .fcl{font-size:14px;margin:4px auto 0
 body.wall.portrait .stage.camview .globe:not(.nogl),body.wall.portrait .stage.camview .globe{order:2;width:min(88vw,440px)!important;align-self:center}
 body.wall.portrait .ring{order:3;align-self:center;width:min(42vw,190px);max-width:none}
 body.wall.portrait .big{font-size:clamp(44px,15vw,72px)}body.wall.portrait .big small{font-size:11px;margin-top:4px}
-body.wall.portrait .ring .src{position:static;transform:none;margin-top:8px;text-align:center;font-size:12px}
+body.wall.portrait .ring{margin-bottom:26px}body.wall.portrait .ring .src{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%)!important;text-align:center;font-size:12px}
 body.wall.portrait .stats{order:4;max-width:none;width:auto;gap:8px}
 body.wall.portrait .stat{padding:10px 4px 12px}
 body.wall.portrait .stat svg{width:22px;height:22px;margin-bottom:4px}
@@ -285,7 +285,7 @@ body.wall.portrait .chart{order:7;width:auto;padding:12px}
 body.wall.portrait .legend{font-size:12px}body.wall.portrait .bars{height:110px;gap:4px}body.wall.portrait .bar em{font-size:11px}body.wall.portrait .days{font-size:11px;gap:4px}
 body.wall.portrait .wbar{position:fixed;left:50%;right:auto;bottom:12px;transform:translateX(-50%)}
 body.wall.portrait .wbar .wm span{min-width:96px;font-size:14px}body.wall.portrait .wbar .wm button,body.wall.portrait .wbar button.wv{min-height:40px;min-width:40px;font-size:14px}
-body.wall.portrait .note{position:fixed;bottom:66px;left:50%;transform:translateX(-50%)}
+body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;font-size:12px;text-align:center;z-index:6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -370,8 +370,8 @@ let state={data:store.get('data',null),sel:qs.get('hill')||store.get('sel','whis
 if(!HILLS.some(h=>h.id===state.sel))state.sel='whistler';
 
 // ---------- data ----------
-function url(){
-  const p=new URLSearchParams({latitude:HILLS.map(h=>h.lat).join(','),longitude:HILLS.map(h=>h.lon).join(','),elevation:HILLS.map(h=>h.elev).join(','),
+function url(L=HILLS){
+  const p=new URLSearchParams({latitude:L.map(h=>h.lat).join(','),longitude:L.map(h=>h.lon).join(','),elevation:L.map(h=>h.elev).join(','),
     current:'temperature_2m,apparent_temperature,is_day,weather_code,cloud_cover,snowfall,rain,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
     hourly:'snowfall,snow_depth,freezing_level_height',daily:'snowfall_sum,sunrise,sunset',past_days:'7',forecast_days:'7',timezone:'auto'});
   return 'https://api.open-meteo.com/v1/forecast?'+p;
@@ -387,8 +387,10 @@ function summarize(r){
     days:D.time.map((t,k)=>({t,cm:D.snowfall_sum[k]||0,past:t<today,today:t===today})),
     sunrise:D.sunrise[ti],sunset:D.sunset[ti]};
 }
-function useWeather(j,at){if(!Array.isArray(j))j=[j];const out={};HILLS.forEach((h,k)=>{try{out[h.id]=summarize(j[k])}catch(e){}});
-  if(!Object.keys(out).length)throw new Error('empty');state.data={at,hills:out};store.set('data',state.data)}
+function useWeather(j,at,L=HILLS){if(!Array.isArray(j))j=[j];const out={};L.forEach((h,k)=>{try{out[h.id]=summarize(j[k])}catch(e){}});
+  if(!Object.keys(out).length)throw new Error('empty');
+  // a partial fetch (only the hills on screen) keeps the older numbers for the rest
+  state.data={at,hills:L===HILLS||!state.data?out:{...state.data.hills,...out},part:L!==HILLS};store.set('data',state.data)}
 // Weather saved by Snowglass-updater.ps1 next to this file (works when this browser can't reach the internet, e.g. some wallpaper apps)
 function localWeather(){return new Promise(ok=>{document.getElementById('wd')?.remove();const s=document.createElement('script');s.id='wd';s.src='weather-data.js?'+Date.now();
   s.onload=()=>{const W=window.SG_WEATHER;ok(W&&W.data?W:null)};s.onerror=()=>ok(null);document.head.append(s)})}
@@ -397,6 +399,8 @@ async function load(force){
   if(state.data&&Date.now()-state.data.at<25*60e3&&!force){render();return}
   note('Updating…');
   try{const res=await fetch(url());if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now());ok=true}catch(e){}
+  // the 24-hill request counts as 24 calls and can be rate-limited on shared mobile networks: retry with just the hills being shown
+  if(!ok){try{const ids=new Set(START_MODE==='wallpaper'?[...TOUR,state.sel]:[state.sel]),L=HILLS.filter(h=>ids.has(h.id));const res=await fetch(url(L));if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now(),L);ok=true}catch(e){}}
   if(!ok){const W=await localWeather();if(W&&(!state.data||new Date(W.fetched).getTime()>state.data.at)){try{useWeather(W.data,new Date(W.fetched).getTime());ok=Date.now()-state.data.at<3*3600e3}catch(e){}}}
   if(ok)note('');
   else note(state.data?'Weather service unreachable: showing data from '+new Date(state.data.at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):(resort[state.sel]?'':(location.protocol==='file:'?'Could not reach the weather service. Install-updater.cmd saves it locally every 15 minutes.':'Could not reach the weather service. Retrying in 30 minutes.')),true);

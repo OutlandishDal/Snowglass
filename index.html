@@ -256,6 +256,36 @@ body.wall .fcm{bottom:calc(var(--tb) + 46px)}
 body.wall .chart{bottom:calc(var(--tb) + 46px + 14.5vh)}
 body.wall .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 14px)}
 body.wall .note{bottom:calc(var(--tb) + 10px);left:40%}
+/* phones and other portrait screens: one scrolling column over a fixed painted backdrop */
+body.wall.portrait{--tb:0px!important;overflow-y:auto}
+body.wall.portrait main{height:auto;min-height:100%}
+body.wall.portrait .stage{min-height:100vh;overflow:visible;background:#0d1724}
+body.wall.portrait #sky{position:fixed;inset:0;width:100vw;height:100vh}
+body.wall.portrait .hud{position:relative;inset:auto;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:22px 16px 84px}
+body.wall.portrait .hud>*,body.wall.portrait .mid>*{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;margin:0}
+body.wall.portrait .top{order:1;max-width:none;text-align:center}
+body.wall.portrait .hill{font-size:clamp(34px,11vw,52px)}
+body.wall.portrait .sub,body.wall.portrait .fcl{font-size:14px;margin:4px auto 0}
+body.wall.portrait .stage.camview .globe:not(.nogl),body.wall.portrait .stage.camview .globe{order:2;width:min(88vw,440px)!important;align-self:center}
+body.wall.portrait .ring{order:3;align-self:center;width:min(42vw,190px);max-width:none}
+body.wall.portrait .big{font-size:clamp(44px,15vw,72px)}body.wall.portrait .big small{font-size:11px;margin-top:4px}
+body.wall.portrait .ring .src{position:static;transform:none;margin-top:8px;text-align:center;font-size:12px}
+body.wall.portrait .stats{order:4;max-width:none;width:auto;gap:8px}
+body.wall.portrait .stat{padding:10px 4px 12px}
+body.wall.portrait .stat svg{width:22px;height:22px;margin-bottom:4px}
+body.wall.portrait .stat b{font-size:clamp(17px,5.4vw,24px);white-space:nowrap}
+body.wall.portrait .stat span{font-size:12px}
+body.wall.portrait .liftboard:not([hidden]){order:5;width:auto;margin:-4px -8px;padding:18px 20px}
+body.wall.portrait .lbg{grid-template-columns:1fr;gap:6px}
+body.wall.portrait .lb{font-size:15px;gap:10px}body.wall.portrait .lbh b{font-size:17px}body.wall.portrait .lbh span{font-size:14px}
+body.wall.portrait .lb i{width:11px;height:11px}
+body.wall.portrait .fcm{order:6;width:auto;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+body.wall.portrait .fcm>div{padding:10px;font-size:13px}body.wall.portrait .fcm b{font-size:15px}body.wall.portrait .fcm i{font-size:24px}body.wall.portrait .fcm .h{font-size:12px}
+body.wall.portrait .chart{order:7;width:auto;padding:12px}
+body.wall.portrait .legend{font-size:12px}body.wall.portrait .bars{height:110px;gap:4px}body.wall.portrait .bar em{font-size:11px}body.wall.portrait .days{font-size:11px;gap:4px}
+body.wall.portrait .wbar{position:fixed;left:50%;right:auto;bottom:12px;transform:translateX(-50%)}
+body.wall.portrait .wbar .wm span{min-width:96px;font-size:14px}body.wall.portrait .wbar .wm button,body.wall.portrait .wbar button.wv{min-height:40px;min-width:40px;font-size:14px}
+body.wall.portrait .note{position:fixed;bottom:66px;left:50%;transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -821,6 +851,7 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
   state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('.wallmenu'));$('#stage').append(bar);tour.start()}
 render();load();loadResort();
+const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
 setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||5):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});

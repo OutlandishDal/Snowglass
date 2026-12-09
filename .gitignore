@@ -1,0 +1,6 @@
+tv/app/build/
+# owner site: settings, database and uploads live only on the host
+server/inc/config.php
+server/data/*
+!server/data/.htaccess
+server/files/*/

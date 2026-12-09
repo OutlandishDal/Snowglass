@@ -1,0 +1,256 @@
+<?php
+// Snowglass owner site: shared setup for every page.
+// Settings can be changed in inc/config.php on the host (not in the repo); see config.sample.php.
+declare(strict_types=1);
+
+$CFG = [
+    'data_dir'  => dirname(__DIR__) . '/data',            // SQLite database (keep it private)
+    'files_dir' => dirname(__DIR__) . '/files',           // uploaded logos and QR codes (public)
+    'site_url'  => 'https://snowglass.ca',                 // this site, no trailing slash
+    'tv_page'   => 'https://outlandishdal.github.io/Snowglass/tv.html', // the page TVs show
+];
+if (is_file(__DIR__ . '/config.php')) {
+    $over = require __DIR__ . '/config.php';
+    if (is_array($over)) $CFG = array_merge($CFG, $over);
+}
+
+const SG_HILLS = [
+    'bigwhite' => 'Big White', 'whistler' => 'Whistler Blackcomb', 'sunpeaks' => 'Sun Peaks',
+    'silverstar' => 'SilverStar', 'revelstoke' => 'Revelstoke', 'apex' => 'Apex Mountain',
+    'kickinghorse' => 'Kicking Horse', 'red' => 'RED Mountain', 'whitewater' => 'Whitewater',
+    'fernie' => 'Fernie Alpine', 'kimberley' => 'Kimberley', 'panorama' => 'Panorama',
+    'mtwash' => 'Mt Washington', 'cypress' => 'Cypress Mountain', 'grouse' => 'Grouse Mountain',
+    'seymour' => 'Mt Seymour', 'powderking' => 'Powder King', 'shames' => 'Shames Mountain',
+    'lakelouise' => 'Lake Louise', 'sunshine' => 'Sunshine Village', 'norquay' => 'Mt Norquay',
+    'marmot' => 'Marmot Basin', 'nakiska' => 'Nakiska', 'castle' => 'Castle Mountain',
+];
+const SG_MODES = [
+    'wake' => 'Every time the TV turns on',
+    'boot' => 'Only after a power cut or restart',
+    'off'  => 'Never by itself (guests open it from Apps)',
+];
+
+function cfg(string $k) { global $CFG; return $CFG[$k]; }
+
+function db(): PDO {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $dir = cfg('data_dir');
+    if (!is_dir($dir)) mkdir($dir, 0700, true);
+    if (!is_file("$dir/.htaccess")) file_put_contents("$dir/.htaccess", "Require all denied\n");
+    $pdo = new PDO('sqlite:' . $dir . '/snowglass.sqlite', null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $pdo->exec('PRAGMA foreign_keys = ON');
+    $pdo->exec('PRAGMA busy_timeout = 5000');
+    migrate($pdo);
+    return $pdo;
+}
+
+function migrate(PDO $pdo): void {
+    $v = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
+    if ($v < 1) {
+        $pdo->exec("
+        CREATE TABLE owners (
+            id INTEGER PRIMARY KEY,
+            slug TEXT NOT NULL UNIQUE,          -- the c=<id> in the TV address
+            name TEXT NOT NULL DEFAULT '',
+            link TEXT NOT NULL DEFAULT '',
+            link_label TEXT NOT NULL DEFAULT 'Book your stay',
+            qr_label TEXT NOT NULL DEFAULT 'Book your stay',
+            show_qr INTEGER NOT NULL DEFAULT 1,
+            hill TEXT NOT NULL DEFAULT 'bigwhite',
+            hills TEXT NOT NULL DEFAULT '[\"bigwhite\",\"whistler\",\"sunpeaks\"]',
+            tour INTEGER NOT NULL DEFAULT 0,
+            logo TEXT,                          -- file name in files/<slug>/
+            qr TEXT,
+            created_at INTEGER NOT NULL,
+            updated_at INTEGER NOT NULL
+        );
+        CREATE TABLE users (
+            id INTEGER PRIMARY KEY,
+            email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            pass_hash TEXT,
+            owner_id INTEGER REFERENCES owners(id) ON DELETE SET NULL,
+            is_admin INTEGER NOT NULL DEFAULT 0,
+            invite_token TEXT,
+            invite_expires INTEGER,
+            created_at INTEGER NOT NULL,
+            last_login INTEGER
+        );
+        CREATE TABLE tvs (
+            id INTEGER PRIMARY KEY,
+            device_id TEXT NOT NULL UNIQUE,     -- random id the TV app made for itself
+            pair_code TEXT NOT NULL,
+            owner_id INTEGER REFERENCES owners(id) ON DELETE SET NULL,
+            name TEXT NOT NULL DEFAULT 'TV',
+            mode TEXT NOT NULL DEFAULT 'wake',
+            enabled INTEGER NOT NULL DEFAULT 1,
+            reload INTEGER NOT NULL DEFAULT 1,
+            url TEXT NOT NULL DEFAULT '',       -- blank = the owner's normal Snowglass page
+            app_version TEXT NOT NULL DEFAULT '',
+            last_seen INTEGER,
+            created_at INTEGER NOT NULL
+        );
+        CREATE INDEX tvs_pair ON tvs(pair_code);
+        CREATE TABLE attempts (k TEXT NOT NULL, at INTEGER NOT NULL);
+        CREATE INDEX attempts_k ON attempts(k, at);
+        PRAGMA user_version = 1;");
+    }
+}
+
+// ---------- sessions, sign-in, CSRF ----------
+function start_session(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    session_name('sg');
+    session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'path' => '/', 'secure' => is_https(),
+        'httponly' => true, 'samesite' => 'Lax']);
+    ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
+    session_start();
+}
+function is_https(): bool {
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+}
+function current_user(): ?array {
+    start_session();
+    $id = $_SESSION['uid'] ?? null;
+    if (!$id) return null;
+    $st = db()->prepare('SELECT * FROM users WHERE id = ?');
+    $st->execute([$id]);
+    return $st->fetch() ?: null;
+}
+function require_user(): array {
+    $u = current_user();
+    if (!$u) { header('Location: login.php'); exit; }
+    return $u;
+}
+function require_admin(): array {
+    $u = require_user();
+    if (!$u['is_admin']) { http_response_code(403); exit('Not allowed'); }
+    return $u;
+}
+function sign_in(array $u): void {
+    start_session();
+    session_regenerate_id(true);
+    $_SESSION['uid'] = (int)$u['id'];
+    db()->prepare('UPDATE users SET last_login = ? WHERE id = ?')->execute([time(), $u['id']]);
+}
+function csrf(): string {
+    start_session();
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    return $_SESSION['csrf'];
+}
+function csrf_field(): string { return '<input type="hidden" name="csrf" value="' . h(csrf()) . '">'; }
+function check_csrf(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !hash_equals(csrf(), (string)($_POST['csrf'] ?? ''))) {
+        http_response_code(400); exit('This form expired. Go back, reload the page and try again.');
+    }
+}
+/** Simple brake on password guessing: at most $max tries per key in $window seconds. */
+function too_many(string $key, int $max = 8, int $window = 900): bool {
+    $pdo = db();
+    $pdo->prepare('DELETE FROM attempts WHERE at < ?')->execute([time() - 86400]);
+    $st = $pdo->prepare('SELECT COUNT(*) FROM attempts WHERE k = ? AND at > ?');
+    $st->execute([$key, time() - $window]);
+    return (int)$st->fetchColumn() >= $max;
+}
+function note_attempt(string $key): void {
+    db()->prepare('INSERT INTO attempts (k, at) VALUES (?, ?)')->execute([$key, time()]);
+}
+function client_ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '?'; }
+
+// ---------- helpers ----------
+function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function flash(?string $msg = null, string $kind = 'ok') {
+    start_session();
+    if ($msg !== null) { $_SESSION['flash'] = [$kind, $msg]; return null; }
+    $f = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $f;
+}
+function redirect(string $to): void { header('Location: ' . $to); exit; }
+function token(int $bytes = 24): string { return rtrim(strtr(base64_encode(random_bytes($bytes)), '+/', '-_'), '='); }
+function clean_url(string $u): string {
+    $u = trim($u);
+    if ($u === '') return '';
+    if (!preg_match('~^https?://~i', $u)) $u = 'https://' . $u;
+    return filter_var($u, FILTER_VALIDATE_URL) && preg_match('~^https?://[^/\s]+\.[^/\s]+~i', $u) ? $u : '';
+}
+function owner(int $id): ?array {
+    $st = db()->prepare('SELECT * FROM owners WHERE id = ?');
+    $st->execute([$id]);
+    return $st->fetch() ?: null;
+}
+function owner_hills(array $o): array {
+    $l = json_decode($o['hills'] ?: '[]', true);
+    return array_values(array_filter(is_array($l) ? $l : [], fn($x) => isset(SG_HILLS[$x])));
+}
+function file_url(array $o, ?string $f): ?string {
+    return $f ? cfg('site_url') . '/files/' . rawurlencode($o['slug']) . '/' . rawurlencode($f) : null;
+}
+/** The page a TV of this owner shows (unless the TV has its own address). */
+function tv_url(array $o): string { return cfg('tv_page') . '?c=' . rawurlencode($o['slug']); }
+function ago(?int $t): string {
+    if (!$t) return 'never';
+    $s = time() - $t;
+    if ($s < 90) return 'just now';
+    if ($s < 5400) return round($s / 60) . ' min ago';
+    if ($s < 129600) return round($s / 3600) . ' h ago';
+    return round($s / 86400) . ' days ago';
+}
+
+/** Saves an uploaded or drawn image as a clean PNG in files/<slug>/. Returns the file name or throws. */
+function save_image(array $o, string $bytes, string $prefix, int $maxW = 1600, int $maxH = 600): string {
+    if (strlen($bytes) > 4 * 1024 * 1024) throw new RuntimeException('That image is over 4 MB.');
+    $info = @getimagesizefromstring($bytes);
+    if (!$info || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true))
+        throw new RuntimeException('Please use a PNG, JPG or WebP image.');
+    $dir = cfg('files_dir') . '/' . $o['slug'];
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    $name = $prefix . '-' . substr(bin2hex(random_bytes(6)), 0, 10) . '.png';
+    if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($bytes))) {
+        // Re-draw the picture: strips anything hidden in the file and keeps it a sensible size.
+        $w = imagesx($im); $hh = imagesy($im);
+        $k = min(1, $maxW / $w, $maxH / $hh);
+        $nw = max(1, (int)round($w * $k)); $nh = max(1, (int)round($hh * $k));
+        $out = imagecreatetruecolor($nw, $nh);
+        imagealphablending($out, false); imagesavealpha($out, true);
+        imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+        imagecopyresampled($out, $im, 0, 0, 0, 0, $nw, $nh, $w, $hh);
+        imagepng($out, "$dir/$name", 9);
+    } else {
+        if ($info[2] !== IMAGETYPE_PNG) throw new RuntimeException('Please upload a PNG (this server cannot convert images).');
+        file_put_contents("$dir/$name", $bytes);
+    }
+    return $name;
+}
+function remove_file(array $o, ?string $f): void {
+    if ($f && preg_match('/^[a-z]+-[0-9a-f]+\.png$/', $f)) @unlink(cfg('files_dir') . '/' . $o['slug'] . '/' . $f);
+}
+
+/** Customer settings in the shape tv.html reads (window.SG_CUSTOMER). */
+function customer_config(array $o): array {
+    $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
+        'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour']];
+    if ($o['logo']) $c['logo'] = file_url($o, $o['logo']);
+    if ($o['qr'] && $o['show_qr'] && $o['link']) { $c['qr'] = file_url($o, $o['qr']); $c['qrLabel'] = $o['qr_label']; }
+    return $c;
+}
+
+// ---------- page frame ----------
+function page_head(string $title, ?array $u = null): void {
+    $f = flash();
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?3">',
+        '<link rel="icon" href="assets/icon.png"></head><body><header class="top"><a class="brand" href="./">',
+        '<img src="assets/icon.png" alt=""><span>Snowglass</span></a>';
+    if ($u) {
+        echo '<nav>';
+        if ($u['is_admin']) echo '<a href="admin.php">Admin</a>';
+        echo '<a href="account.php">', h($u['email']), '</a><form method="post" action="logout.php">', csrf_field(),
+            '<button class="link">Sign out</button></form></nav>';
+    }
+    echo '</header><main>';
+    if ($f) echo '<p class="flash ', h($f[0]), '">', h($f[1]), '</p>';
+}
+function page_foot(): void { echo '</main><footer>Snowglass · live snow reports for your guests\' TV</footer></body></html>'; }

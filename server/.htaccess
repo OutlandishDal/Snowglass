@@ -1,0 +1,16 @@
+# Snowglass owner site (snowglass.ca)
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # always HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # private folders and files
+  RewriteRule ^(inc|data)(/|$) - [F,L]
+  RewriteRule (^|/)\. - [F,L]
+</IfModule>
+<FilesMatch "\.(sqlite|db|log|md)$">
+  Require all denied
+</FilesMatch>

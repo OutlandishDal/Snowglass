@@ -1,0 +1,218 @@
+<?php
+// Owner dashboard: branding (logo, booking link + QR), hills, and the owner's TVs.
+require __DIR__ . '/inc/bootstrap.php';
+$u = require_user();
+$pdo = db();
+
+// Which owner: your own; the admin can open any (?o=<id>).
+$oid = (int)($u['owner_id'] ?? 0);
+if ($u['is_admin'] && isset($_REQUEST['o'])) $oid = (int)$_REQUEST['o'];
+$o = $oid ? owner($oid) : null;
+if (!$o) {
+    if ($u['is_admin']) redirect('admin.php');
+    page_head('Snowglass', $u);
+    echo '<section class="card narrow"><h1>Almost there</h1><p>Your account isn\'t linked to a rental yet. Snowglass will set it up for you.</p></section>';
+    page_foot(); exit;
+}
+$self = 'index.php' . ($u['is_admin'] && $oid !== (int)$u['owner_id'] ? '?o=' . $oid : '');
+
+function bump_reload(int $oid): void {
+    db()->prepare('UPDATE tvs SET reload = reload + 1 WHERE owner_id = ?')->execute([$oid]);
+}
+function my_tv(int $oid, int $id): array {
+    $st = db()->prepare('SELECT * FROM tvs WHERE id = ? AND owner_id = ?');
+    $st->execute([$id, $oid]);
+    $t = $st->fetch();
+    if (!$t) { http_response_code(404); exit('No such TV'); }
+    return $t;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    check_csrf();
+    $a = (string)($_POST['action'] ?? '');
+    try {
+        if ($a === 'brand') {
+            $link = clean_url((string)($_POST['link'] ?? ''));
+            if (trim((string)($_POST['link'] ?? '')) !== '' && $link === '') throw new RuntimeException('That booking link doesn\'t look like a web address.');
+            $logo = $o['logo']; $qr = $o['qr'];
+            if (!empty($_FILES['logo']['tmp_name']) && is_uploaded_file($_FILES['logo']['tmp_name'])) {
+                $new = save_image($o, (string)file_get_contents($_FILES['logo']['tmp_name']), 'logo');
+                remove_file($o, $logo); $logo = $new;
+            } elseif (!empty($_FILES['logo']['error']) && $_FILES['logo']['error'] !== UPLOAD_ERR_NO_FILE) {
+                throw new RuntimeException('The logo didn\'t upload. Please try a smaller image (under 4 MB).');
+            }
+            if (!empty($_POST['remove_logo'])) { remove_file($o, $logo); $logo = null; }
+            // QR code: drawn in the browser from the link (assets/qrcode.js) and sent as a PNG.
+            $qd = (string)($_POST['qr_data'] ?? '');
+            if ($link === '') { remove_file($o, $qr); $qr = null; }
+            elseif ($link !== $o['link'] || !$qr) {
+                if (preg_match('~^data:image/png;base64,([A-Za-z0-9+/=]+)$~', $qd, $m)) {
+                    $new = save_image($o, base64_decode($m[1]), 'qr', 1200, 1200);
+                    remove_file($o, $qr); $qr = $new;
+                } else { remove_file($o, $qr); $qr = null; }
+            }
+            $pdo->prepare('UPDATE owners SET name=?, link=?, link_label=?, qr_label=?, show_qr=?, logo=?, qr=?, updated_at=? WHERE id=?')
+                ->execute([mb_substr(trim((string)$_POST['name']), 0, 80), $link,
+                    mb_substr(trim((string)($_POST['link_label'] ?? '')), 0, 60) ?: 'Book your stay',
+                    mb_substr(trim((string)($_POST['qr_label'] ?? '')), 0, 40) ?: 'Book your stay',
+                    empty($_POST['show_qr']) ? 0 : 1, $logo, $qr, time(), $oid]);
+            bump_reload($oid);
+            flash('Saved. Your TVs will show it within 10 minutes.');
+        } elseif ($a === 'hills') {
+            $hills = array_values(array_filter((array)($_POST['hills'] ?? []), fn($x) => isset(SG_HILLS[$x])));
+            if (!$hills) throw new RuntimeException('Pick at least one hill.');
+            $hill = (string)($_POST['hill'] ?? '');
+            if (!in_array($hill, $hills, true)) $hill = $hills[0];
+            // the start hill goes first, the rest keep the list order
+            $hills = array_values(array_unique(array_merge([$hill], $hills)));
+            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, updated_at=? WHERE id=?')
+                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, time(), $oid]);
+            bump_reload($oid);
+            flash('Saved. Your TVs will show it within 10 minutes.');
+        } elseif ($a === 'pair') {
+            $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['code'] ?? '')));
+            $key = 'pair:' . $u['id'];
+            if (too_many($key, 10, 3600)) throw new RuntimeException('Too many tries. Please wait an hour.');
+            $st = $pdo->prepare('SELECT * FROM tvs WHERE pair_code = ? AND owner_id IS NULL AND last_seen > ? ORDER BY last_seen DESC LIMIT 1');
+            $st->execute([$code, time() - 7 * 86400]);
+            $t = $st->fetch();
+            if (!$t) { note_attempt($key); throw new RuntimeException('No TV is showing that code. Check the code on the TV (hold OK for 3 seconds) and that the TV is online, then wait a minute and try again.'); }
+            $name = mb_substr(trim((string)($_POST['name'] ?? '')), 0, 60) ?: 'TV';
+            $pdo->prepare('UPDATE tvs SET owner_id=?, name=?, reload=reload+1 WHERE id=?')->execute([$oid, $name, $t['id']]);
+            flash('“' . $name . '” is now yours. It switches to your page within a minute or two.');
+        } elseif ($a === 'tv') {
+            $t = my_tv($oid, (int)$_POST['id']);
+            $mode = isset(SG_MODES[$_POST['mode'] ?? '']) ? $_POST['mode'] : $t['mode'];
+            $url = $t['url'];
+            if ($u['is_admin'] && isset($_POST['url'])) {
+                $url = clean_url((string)$_POST['url']);
+                if ($url !== '' && !str_starts_with($url, 'https://')) throw new RuntimeException('The TV address must start with https://');
+            }
+            $pdo->prepare('UPDATE tvs SET name=?, mode=?, url=? WHERE id=?')
+                ->execute([mb_substr(trim((string)($_POST['name'] ?? '')), 0, 60) ?: 'TV', $mode, $url, $t['id']]);
+            flash('Saved. The TV picks it up within 10 minutes.');
+        } elseif ($a === 'enable' || $a === 'disable') {
+            $t = my_tv($oid, (int)$_POST['id']);
+            $pdo->prepare('UPDATE tvs SET enabled=? WHERE id=?')->execute([$a === 'enable' ? 1 : 0, $t['id']]);
+            flash($a === 'enable' ? 'Snowglass is back on for “' . $t['name'] . '”.' : 'Snowglass is off on “' . $t['name'] . '”. It stays out of the way until you turn it back on.');
+        } elseif ($a === 'reload') {
+            $t = my_tv($oid, (int)$_POST['id']);
+            $pdo->prepare('UPDATE tvs SET reload=reload+1 WHERE id=?')->execute([$t['id']]);
+            flash('“' . $t['name'] . '” will reload within 10 minutes.');
+        } elseif ($a === 'unpair') {
+            $t = my_tv($oid, (int)$_POST['id']);
+            $pdo->prepare('UPDATE tvs SET owner_id=NULL, url=\'\' WHERE id=?')->execute([$t['id']]);
+            flash('“' . $t['name'] . '” was removed from your account.');
+        }
+    } catch (RuntimeException $e) {
+        flash($e->getMessage(), 'err');
+    }
+    redirect($self);
+}
+
+$o = owner($oid);
+$hills = owner_hills($o);
+$st = $pdo->prepare('SELECT * FROM tvs WHERE owner_id = ? ORDER BY created_at');
+$st->execute([$oid]);
+$tvs = $st->fetchAll();
+$ou = fn() => $u['is_admin'] && $oid !== (int)$u['owner_id'] ? '<input type="hidden" name="o" value="' . $oid . '">' : '';
+page_head($o['name'] ?: 'Your TVs', $u);
+?>
+<div class="title-row">
+  <h1><?= h($o['name'] ?: $o['slug']) ?></h1>
+  <a class="btn ghost" href="<?= h(tv_url($o)) ?>" target="_blank" rel="noopener">Open your TV page ↗</a>
+</div>
+
+<section class="card">
+  <h2>Your TVs</h2>
+  <?php if (!$tvs): ?>
+    <p class="muted">No TVs yet. Add one below with the code the TV shows.</p>
+  <?php endif; ?>
+  <?php foreach ($tvs as $t):
+    $online = $t['last_seen'] && time() - $t['last_seen'] < 30 * 60; ?>
+    <div class="tv <?= $t['enabled'] ? '' : 'off' ?>">
+      <div class="tv-head">
+        <span class="dot <?= $online ? 'on' : '' ?>" title="<?= $online ? 'Online' : 'Not heard from lately' ?>"></span>
+        <strong><?= h($t['name']) ?></strong>
+        <span class="muted small">checked in <?= h(ago($t['last_seen'] ? (int)$t['last_seen'] : null)) ?><?= $t['app_version'] ? ' · app ' . h($t['app_version']) : '' ?></span>
+        <span class="pill <?= $t['enabled'] ? 'ok' : 'stop' ?>"><?= $t['enabled'] ? 'Showing Snowglass' : 'Turned off' ?></span>
+      </div>
+      <form method="post" class="row"><?= csrf_field() . $ou() ?>
+        <input type="hidden" name="action" value="tv"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+        <label>Name<input name="name" value="<?= h($t['name']) ?>" maxlength="60"></label>
+        <label>Show Snowglass
+          <select name="mode"><?php foreach (SG_MODES as $k => $v) echo '<option value="', $k, '"', $k === $t['mode'] ? ' selected' : '', '>', h($v), '</option>'; ?></select>
+        </label>
+        <?php if ($u['is_admin']): ?>
+          <label class="wide">Page address <small>(admin; blank = <?= h(tv_url($o)) ?>)</small><input name="url" value="<?= h($t['url']) ?>" placeholder="<?= h(tv_url($o)) ?>"></label>
+        <?php endif; ?>
+        <button>Save</button>
+      </form>
+      <div class="actions">
+        <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+          <button name="action" value="reload" class="ghost">Reload page</button></form>
+        <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+          <?php if ($t['enabled']): ?>
+            <button name="action" value="disable" class="danger" title="Snowglass stops showing on this TV until you turn it back on">Turn Snowglass off</button>
+          <?php else: ?>
+            <button name="action" value="enable">Turn Snowglass back on</button>
+          <?php endif; ?></form>
+        <form method="post" onsubmit="return confirm('Remove this TV from your account? It keeps showing its last settings until it is added again.')"><?= csrf_field() . $ou() ?>
+          <input type="hidden" name="id" value="<?= (int)$t['id'] ?>"><button name="action" value="unpair" class="link">Remove</button></form>
+      </div>
+    </div>
+  <?php endforeach; ?>
+  <form method="post" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="pair">
+    <label>Code on the TV<input name="code" required placeholder="ABC-123" maxlength="9" autocomplete="off" style="text-transform:uppercase"></label>
+    <label>Name<input name="name" placeholder="Living room TV" maxlength="60"></label>
+    <button>Add TV</button>
+  </form>
+  <p class="muted small">To see a TV's code, open Snowglass on it and hold OK on the remote for 3 seconds. Changes reach the TV within 10 minutes.</p>
+</section>
+
+<section class="card">
+  <h2>Your branding</h2>
+  <form method="post" enctype="multipart/form-data" id="brand"><?= csrf_field() . $ou() ?>
+    <input type="hidden" name="action" value="brand"><input type="hidden" name="qr_data" id="qr_data">
+    <div class="grid2">
+      <div>
+        <label>Business name<input name="name" value="<?= h($o['name']) ?>" maxlength="80"></label>
+        <label>Logo <small>(light artwork on a transparent background works best, about 900 × 120)</small>
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" id="logoIn"></label>
+        <?php if ($o['logo']): ?><label class="check"><input type="checkbox" name="remove_logo" value="1"> Remove logo</label><?php endif; ?>
+        <label>Booking link<input name="link" id="link" value="<?= h($o['link']) ?>" placeholder="https://yourrental.com/book"></label>
+        <label>Link text<input name="link_label" value="<?= h($o['link_label']) ?>" maxlength="60"></label>
+        <label class="check"><input type="checkbox" name="show_qr" value="1" <?= $o['show_qr'] ? 'checked' : '' ?>> Show a QR code of the link on the TV, so guests can book on their phone</label>
+        <label>Words beside the QR code<input name="qr_label" value="<?= h($o['qr_label']) ?>" maxlength="40"></label>
+      </div>
+      <div class="preview">
+        <div class="pv-bar">
+          <div class="pv-logo"><?php if ($o['logo']): ?><img id="logoPv" src="<?= h(file_url($o, $o['logo'])) ?>" alt=""><?php else: ?><img id="logoPv" alt="" hidden><span class="muted small" id="noLogo">No logo yet</span><?php endif; ?></div>
+          <canvas id="qrPv" width="200" height="200"></canvas>
+        </div>
+        <p class="muted small">Preview: how your logo and QR code sit on the dark TV screen.</p>
+      </div>
+    </div>
+    <button>Save branding</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Hills</h2>
+  <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="hills">
+    <p class="muted small">Guests step through these with the arrows on the remote.</p>
+    <div class="hills">
+      <?php foreach (SG_HILLS as $id => $nm): ?>
+        <label class="check"><input type="checkbox" name="hills[]" value="<?= $id ?>" <?= in_array($id, $hills, true) ? 'checked' : '' ?>> <?= h($nm) ?></label>
+      <?php endforeach; ?>
+    </div>
+    <div class="row">
+      <label>Start on<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '"', $id === $o['hill'] ? ' selected' : '', '>', h($nm), '</option>'; ?></select></label>
+      <label class="check"><input type="checkbox" name="tour" value="1" <?= $o['tour'] ? 'checked' : '' ?>> Change hill by itself every 30 seconds</label>
+      <button>Save hills</button>
+    </div>
+  </form>
+</section>
+<script src="assets/qrcode.js"></script>
+<script src="assets/app.js?2"></script>
+<?php page_foot();

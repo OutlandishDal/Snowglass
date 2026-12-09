@@ -99,7 +99,8 @@ public class MainActivity extends Activity {
                 // Stay on Snowglass: a link to another site (e.g. the booking page behind the owner's
                 // logo) is not opened on the TV, where a guest could get stuck. Show the address instead.
                 String host = r.getUrl().getHost();
-                if (host != null && host.endsWith("outlandishdal.github.io")) return false;
+                String home = android.net.Uri.parse(loadedUrl == null ? URL : loadedUrl).getHost();
+                if (host != null && (host.endsWith("outlandishdal.github.io") || host.equals(home))) return false;
                 Toast.makeText(MainActivity.this, "Open on your phone: " + r.getUrl(), Toast.LENGTH_LONG).show();
                 return true;
             }
@@ -147,12 +148,70 @@ public class MainActivity extends Activity {
                         dlg.dismiss();
                     }
                 })
+                .setNeutralButton("Manage from a phone or PC", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dlg, int which) { handler.post(new Runnable() { public void run() { showPairing(); } }); }
+                })
                 .setNegativeButton("Close", null)
                 .create();
         d.setOnDismissListener(new DialogInterface.OnDismissListener() {
             public void onDismiss(DialogInterface dlg) { settingsOpen = false; if (web != null) web.requestFocus(); }
         });
         d.show();
+    }
+
+    /**
+     * Owner menu, second page: the code an owner types at snowglass.ca to add this TV.
+     * While it is open the app checks in every 10 s, so the TV confirms as soon as it is added.
+     */
+    private void showPairing() {
+        settingsOpen = true;
+        final TextView msg = new TextView(this);
+        msg.setPadding(60, 30, 60, 10);
+        msg.setTextSize(20);
+        msg.setTextColor(Color.WHITE);
+        msg.setLineSpacing(0, 1.2f);
+        final AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("Manage this TV at snowglass.ca")
+                .setView(msg)
+                .setNegativeButton("Close", null)
+                .create();
+        final Runnable[] poll = new Runnable[1];
+        final Runnable render = new Runnable() {
+            public void run() {
+                String name = Remote.tvName(MainActivity.this);
+                msg.setText(Remote.paired(MainActivity.this)
+                        ? "This TV is managed at snowglass.ca" + (name.isEmpty() ? "" : " as \u201c" + name + "\u201d") + ".\n\n"
+                          + "To move it to another account, remove it there first. Its code is " + Remote.pairCodeShown(MainActivity.this) + "."
+                        : "On your phone or computer, sign in at snowglass.ca, choose Add TV and enter this code:\n\n"
+                          + "        " + Remote.pairCodeShown(MainActivity.this) + "\n\nThis box confirms here once it's added.");
+            }
+        };
+        render.run();
+        poll[0] = new Runnable() {
+            public void run() {
+                if (!d.isShowing()) return;
+                final boolean was = Remote.paired(MainActivity.this);
+                new Thread(new Runnable() {
+                    public void run() {
+                        final boolean reload = Remote.syncConfig(MainActivity.this);
+                        handler.post(new Runnable() {
+                            public void run() {
+                                render.run();
+                                if (!was && Remote.paired(MainActivity.this))
+                                    Toast.makeText(MainActivity.this, "Added at snowglass.ca", Toast.LENGTH_LONG).show();
+                                if (reload) remoteChanged(true);
+                                if (d.isShowing()) handler.postDelayed(poll[0], 10000);
+                            }
+                        });
+                    }
+                }).start();
+            }
+        };
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface dlg) { settingsOpen = false; handler.removeCallbacks(poll[0]); if (web != null) web.requestFocus(); }
+        });
+        d.show();
+        handler.post(poll[0]);
     }
 
     private void showHint() {

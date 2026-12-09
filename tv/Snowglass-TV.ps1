@@ -91,18 +91,30 @@ Say "Connected ($S)." Green
 function FindTvBro {
   $list = AdbRun -s $S shell pm list packages
   $m = [regex]::Matches($list, 'package:(\S*(tvbro|tvwebbrowser|phlox)\S*)', 'IgnoreCase')
-  if ($m.Count) { return $m[0].Groups[1].Value.Trim() } else { return $null }
+  if (-not $m.Count) { return $null }
+  # Prefer the build that uses the box's own Chrome WebView over the bundled Gecko engine.
+  $names = $m | ForEach-Object { $_.Groups[1].Value.Trim() }
+  $plain = $names | Where-Object { $_ -notmatch 'gecko' } | Select-Object -First 1
+  if ($plain) { return $plain } else { return $names[0] }
 }
 $found = FindTvBro
 if ($found) { $Pkg = $found }
 $installed = [bool]$found
-if (-not $installed -and -not $OpenOnly) {
+# Gecko build installed only: on some boxes (e.g. TELUS TV) Gecko draws a blank page,
+# so in setup mode also install the WebView build if the release has one.
+$wantPlain = $installed -and ($found -match 'gecko') -and -not $OpenOnly
+if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
   Say 'Finding the latest TV Bro release on GitHub (github.com/truefedex/tv-bro)...' Cyan
   try {
     $rel = Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases/latest' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' } -ErrorAction Stop
   } catch { Fail "Couldn't reach GitHub releases: $($_.Exception.Message)" }
   $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' })
-  if (-not $apks) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
+  if ($wantPlain) {
+    $plainApks = @($apks | Where-Object { $_.name -notmatch 'gecko' })
+    if ($plainApks) { $apks = $plainApks } else { $apks = @() ; Say 'No WebView build in this release; keeping the Gecko one.' Yellow }
+  }
+  if (-not $apks -and -not $wantPlain) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
+  if ($apks.Count) {
   $abi = (& $Adb -s $S shell getprop ro.product.cpu.abi 2>&1 | Out-String).Trim()
   # Prefer: matches TV CPU type, then the 'generic' (no Google services) build, then universal.
   $pick = $apks | Sort-Object @{ Expression = {
@@ -112,6 +124,7 @@ if (-not $installed -and -not $OpenOnly) {
       if ($n -match 'generic') { $score -= 2 }
       if ($n -match 'google|play') { $score += 1 }
       if ($n -match 'debug') { $score += 8 }
+      if ($n -match 'gecko') { $score += 3 }
       $score } } | Select-Object -First 1
   Say "Release $($rel.tag_name), file $($pick.name) (TV CPU: $abi)"
   $apk = Join-Path $env:TEMP $pick.name
@@ -130,6 +143,7 @@ if (-not $installed -and -not $OpenOnly) {
     if ($new) { $found = $new.Substring(8) }
   }
   if ($found) { $Pkg = $found }
+  }
 } elseif ($installed) {
   Say 'TV Bro is already installed.' Green
 } else {

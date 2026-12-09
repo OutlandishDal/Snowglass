@@ -275,6 +275,15 @@ body.wall:not(.portrait) .chart{bottom:calc(var(--tb) + 46px + 17.5vh)}
 body.wall:not(.portrait) .bars{height:7.5vh}
 .camtime{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);z-index:3;padding:.15em .6em;border-radius:999px;background:rgba(6,12,20,.45);color:#e8eef4;font:500 clamp(9px,1.5cqw,13px)/1.3 Barlow,sans-serif;letter-spacing:.3px;white-space:nowrap;opacity:.85;pointer-events:none}
 .camtime:empty{display:none}
+/* tap the globe: the cam fills the screen for 5 seconds */
+.bigcam{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(4,8,14,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
+.bigcam.on{opacity:1;pointer-events:auto}
+.bigcam figure{margin:0;max-width:88vw;transform:scale(.6);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)}.bigcam.on figure{transform:none}
+.bigcam img{display:block;max-width:88vw;max-height:80vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(226,187,99,.55)}
+.bigcam figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:10px;color:#f3e2b8;font:600 clamp(13px,2.4vh,22px)/1.2 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-shadow:0 1px 4px #000}
+.bigcam figcaption span{opacity:.85;font-weight:500}
+.bigcam i{display:block;height:3px;margin-top:8px;border-radius:2px;background:#e2bb63;transform-origin:left;transform:scaleX(0)}
+.bigcam.on i{transform:scaleX(1);transition:transform 5s linear}
 /* phones and other portrait screens: one scrolling column over a fixed painted backdrop */
 body.wall.portrait{--tb:0px!important;overflow-y:auto}
 body.wall.portrait main{height:auto;min-height:100%}
@@ -342,6 +351,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
     </div>
   </section>
+  <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
       <div class="seg" role="group" aria-label="Sort"><button data-sort="new" aria-pressed="true">Most new</button><button data-sort="az" aria-pressed="false">A–Z</button></div>
@@ -852,7 +862,14 @@ let wake=null;async function glance(on){document.body.classList.toggle('glance',
   try{if(on&&!document.fullscreenElement&&START_MODE==='app')await document.documentElement.requestFullscreen();if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
   try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');else if(wake){wake.release();wake=null}}catch(e){}
   setTimeout(()=>dispatchEvent(new Event('resize')),50)}
-document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.closest('button')){globe.shake();return}const t=e.target.closest('button,.row');if(!t)return;
+// tap the globe (or OK on a TV remote): shake it and show the cam big for 5 seconds
+const bigcam={t:0,open(){const img=$('#cam');if(!img.dataset.src||!img.naturalWidth)return;const c=CAMS[state.sel],it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length];
+  $('#bigImg').src=img.currentSrc||img.src;$('#bigImg').alt=img.alt;$('#bigName').textContent=c.name+' · '+it[1];$('#bigTime').textContent=$('#camTime').textContent;
+  const el=$('#bigcam');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.setAttribute('aria-hidden','false');camTimer.restart();if(START_MODE==='wallpaper'&&tour.on)tour.start();
+  clearTimeout(this.t);this.t=setTimeout(()=>this.close(),5000)},
+  close(){clearTimeout(this.t);$('#bigcam').classList.remove('on');$('#bigcam').setAttribute('aria-hidden','true')},get on(){return $('#bigcam').classList.contains('on')}};
+$('#bigcam').addEventListener('click',e=>{e.stopPropagation();bigcam.close()});
+document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.closest('button')){globe.shake();if(state.view==='cam')bigcam.open();return}const t=e.target.closest('button,.row');if(!t)return;
   if(t.dataset.fav){e.stopPropagation();const id=t.dataset.fav;state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):[...state.favs,id];store.set('favs',state.favs);render();return}
   if(t.dataset.reg){state.reg=t.dataset.reg;store.set('reg',state.reg);render();return}
   if(t.dataset.sort){state.sort=t.dataset.sort;store.set('sort',state.sort);render();return}
@@ -866,7 +883,10 @@ $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.i
 $('#cam').addEventListener('error',()=>{if(state.view==='cam'){note('That webcam is not loading. Trying the next one.');setTimeout(()=>{state.camI++;camRender()},3000)}});
 $('#every').addEventListener('change',()=>{if(state.cycling)cyc(true)});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
-  if(START_MODE==='wallpaper'){if(e.key==='ArrowUp'||e.key==='ArrowDown'){state.camI+=e.key==='ArrowDown'?1:-1;camRender();camTimer.restart();e.preventDefault();return}
+  if(bigcam.on){bigcam.close();e.preventDefault();return}
+  if(START_MODE==='wallpaper'){if((e.key==='Enter'||e.key===' ')&&!(e.target.closest&&e.target.closest('button'))&&state.view==='cam'&&CAMS[state.sel]){globe.shake();bigcam.open();e.preventDefault();return}
+    if(e.key==='MediaPlayPause'||e.key==='p'||e.key==='P'){tour.on=!tour.on;tour.start();e.preventDefault();return}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){state.camI+=e.key==='ArrowDown'?1:-1;camRender();camTimer.restart();e.preventDefault();return}
     if(e.key==='Enter'||e.key===' '){if(e.target.closest&&e.target.closest('button'))return;tour.on=!tour.on;tour.start();e.preventDefault();return}}
   if(e.key==='g'||e.key==='G')glance(!document.body.classList.contains('glance'));else if(e.key==='Escape'&&START_MODE==='app')glance(false);
   else if(e.key==='c'||e.key==='C')cyc(!state.cycling);else if((e.key==='w'||e.key==='W')&&CAMS[state.sel])setView(state.view==='cam'?'scene':'cam');else if(e.key==='ArrowRight'||e.key==='ArrowDown'&&e.target===document.body)step(1);else if(e.key==='ArrowLeft'||e.key==='ArrowUp'&&e.target===document.body)step(-1)});

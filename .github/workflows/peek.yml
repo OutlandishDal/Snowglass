@@ -4,10 +4,8 @@ jobs:
   peek:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          t=$(date +%s)
-          while read id u; do
-            h=$(curl -sI -m 20 -A "Mozilla/5.0" "$u?t=$t" | tr -d '\r')
-            echo "$id $u | $(echo "$h" | head -1) | LM=$(echo "$h" | grep -i '^last-modified' | cut -d' ' -f2-) | age=$(echo "$h" | grep -iE '^(age|x-cache|cf-cache-status)' | tr '\n' ' ')"
-          done < scripts/camurls.txt
+          curl -sL -m 30 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" https://www.bigwhite.com/webcams -o bw.html; wc -c bw.html
+          grep -oiE '(src|href|data-[a-z-]+)="[^"]*(cam|webcam|stream|iframe|json|_8[0-9][0-9])[^"]*"' bw.html | sort -u | head -80
+          grep -oiE '<iframe[^>]*>' bw.html | head; grep -oiE 'files/[a-z0-9_-]+_[0-9]{3}\.jpg' bw.html | sort -u
+          for u in https://streamer8.brownrice.com/cam-images/whistlerblackcomb.jpg https://streamer5.brownrice.com/cam-images/whistlersnowstack.jpg https://player.brownrice.com/snapshot/whistlervillage.jpg; do curl -s -m 20 -A "Mozilla/5.0" -D - -o /dev/null "$u?t=1" | tr -d '\r' | grep -iE '^(HTTP|last-modified|date|access-control)'; done

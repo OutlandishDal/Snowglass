@@ -285,18 +285,26 @@ body.wall:not(.portrait) .bars{height:7.5vh}
 .bigcam i{display:block;height:3px;margin-top:8px;border-radius:2px;background:#e2bb63;transform-origin:left;transform:scaleX(0)}
 .bigcam.on i{transform:scaleX(1);transition:transform 5s linear}
 /* owner branding (customers/<id>/config.js): logo beside the control bar, links to the owner's booking page */
-.brand{display:flex;align-items:center;text-decoration:none;margin-right:10px;padding:4px 10px;border-radius:999px;opacity:.9;transition:opacity .2s,background .2s}
-.brand[hidden]{display:none}.brand:hover,.brand:focus-visible{opacity:1;background:rgba(10,18,28,.45);outline:none}
-.brand .bl{display:flex;flex-direction:column;align-items:flex-start;gap:.4vh}
-.brand #brandLogo{display:block;height:clamp(18px,4.2vh,40px);width:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
-.brand em{font:600 clamp(10px,1.9vh,17px)/1 Barlow,sans-serif;font-style:normal;color:#dbe8f6;letter-spacing:.3px;text-shadow:0 1px 3px #000}
-.brand em[hidden],.brand .bqr[hidden]{display:none}
-.brand .bqr{display:block;height:clamp(56px,11vh,110px);width:auto;margin-right:10px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.obrand{display:flex;align-items:center;text-decoration:none;margin-right:10px;padding:4px 10px;border-radius:999px;opacity:.9;transition:opacity .2s,background .2s}
+.obrand[hidden]{display:none}.obrand:hover,.obrand:focus-visible{opacity:1;background:rgba(10,18,28,.45);outline:none}
+.obrand .bl{display:flex;flex-direction:column;align-items:flex-start;gap:.4vh}
+.obrand #brandLogo{display:block;height:clamp(18px,4.2vh,40px);width:auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.obrand em{font:600 clamp(10px,1.9vh,17px)/1 Barlow,sans-serif;font-style:normal;color:#dbe8f6;letter-spacing:.3px;text-shadow:0 1px 3px #000}
+.obrand em[hidden],.obrand .bqr[hidden]{display:none}
+.obrand .bqr{display:block;height:clamp(56px,11vh,110px);width:auto;margin-right:10px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 body.wall.has-qr:not(.portrait) .fcm{bottom:calc(var(--tb) + 13vh)}
 body.wall.has-qr:not(.portrait) .chart{bottom:calc(var(--tb) + 13vh + 17.5vh)}
 body.wall.has-qr:not(.portrait) .wbar{align-items:flex-end}
-body.wall.portrait .brand .bqr{display:none}
-body.wall.portrait .wbar{flex-direction:column;align-items:center;gap:6px}body.wall.portrait .brand{margin:0;background:rgba(10,18,28,.6);backdrop-filter:blur(8px)}body.wall.portrait .brand img{height:22px}
+body.wall.portrait .obrand .bqr{display:none}
+body.wall.portrait .wbar{flex-direction:column;align-items:center;gap:6px}body.wall.portrait .obrand{margin:0;background:rgba(10,18,28,.6);backdrop-filter:blur(8px)}body.wall.portrait .obrand img{height:22px}
+/* Snowglass wordmark: header of the dashboard, top-left of the TV/wallpaper (lift board sits just under it) */
+.sglogo{display:block;height:34px;width:auto;padding:4px 10px;border-radius:10px;background:#0f1a2e}
+.wlogo{display:none}
+body.wall .wlogo{display:block;position:absolute;left:2vw;top:1.6vh;height:clamp(28px,7.5vh,80px);width:auto;z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55));pointer-events:none}
+body.wall:not(.portrait) .liftboard:not([hidden]){top:10vh}
+body.wall:not(.portrait) .lb{line-height:1.32}
+body.wall:not(.portrait) .stage.camview .globe:not(.nogl){width:min(44vw,calc(100vh - var(--tb) - 85px - 6vh))}
+body.wall.portrait .wlogo{position:relative;margin:18px auto -6px;height:auto;width:min(62vw,320px)}
 /* phones and other portrait screens: one scrolling column over a fixed painted backdrop */
 body.wall.portrait{--tb:0px!important;overflow-y:auto}
 body.wall.portrait main{height:auto;min-height:100%}
@@ -332,7 +340,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18l6-7 4 4 3-3 5 6z" fill="currentColor"/></svg>Snowglass</div>
+  <div class="brand"><img class="sglogo" src="img/snowglass-logo.png" alt="Snowglass"></div>
   <div class="seg" role="group" aria-label="Province">
     <button data-reg="all" aria-pressed="true">All</button><button data-reg="BC" aria-pressed="false">BC</button><button data-reg="AB" aria-pressed="false">AB</button>
   </div>
@@ -345,6 +353,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
+    <img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass">
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
     <button class="btn exit" id="exit">Exit glance</button>
@@ -364,7 +373,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
     </div>
   </section>
-  <a class="brand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
+  <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>

@@ -11,7 +11,9 @@ param(
   [switch]$OpenOnly
 )
 
-$ErrorActionPreference = 'Stop'
+# 'Continue', not 'Stop': in Windows PowerShell 5.1, adb's normal messages on stderr
+# (e.g. "daemon not running; starting now") would otherwise end the script.
+$ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -20,19 +22,20 @@ $Tools   = Join-Path $Here 'platform-tools'
 $Adb     = Join-Path $Tools 'adb.exe'
 $IpFile  = Join-Path $Here 'tv-ip.txt'
 $Pkg     = 'com.phlox.tvwebbrowser'   # TV Bro
+try { Start-Transcript (Join-Path $Here 'last-run-log.txt') -Force | Out-Null } catch {}
 
 function Say($msg, $color = 'Gray') { Write-Host $msg -ForegroundColor $color }
-function Fail($msg) { Say ''; Say "PROBLEM: $msg" Red; Say ''; Read-Host 'Press Enter to close'; exit 1 }
-function AdbRun { & $Adb @args 2>&1 | Out-String }
+function Fail($msg) { Say ''; Say "PROBLEM: $msg" Red; Say ''; exit 1 }
+function AdbRun { & $Adb @args 2>&1 | ForEach-Object { "$_" } | Out-String }
 
 # ---------- 1. adb ----------
 if (-not (Test-Path $Adb)) {
   Say 'Downloading Android platform-tools (adb) from Google...' Cyan
   $zip = Join-Path $env:TEMP 'platform-tools-windows.zip'
   try {
-    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing
+    Invoke-WebRequest 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip -UseBasicParsing -ErrorAction Stop
   } catch { Fail "Couldn't download adb: $($_.Exception.Message)" }
-  Expand-Archive $zip -DestinationPath $Here -Force
+  Expand-Archive $zip -DestinationPath $Here -Force -ErrorAction Stop
   Remove-Item $zip -ErrorAction SilentlyContinue
   if (-not (Test-Path $Adb)) { Fail 'adb.exe was not found after unzipping.' }
 }
@@ -84,32 +87,57 @@ $S = Serial
 Say "Connected ($S)." Green
 
 # ---------- 3. TV Bro ----------
-$installed = (& $Adb -s $S shell pm list packages $Pkg 2>&1 | Out-String) -match "package:$([regex]::Escape($Pkg))\b"
-if (-not $installed -and -not $OpenOnly) {
-  Say 'Finding the latest TV Bro release on GitHub (github.com/truefedex/tv-bro)...' Cyan
-  try {
-    $rel = Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases/latest' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' }
-  } catch { Fail "Couldn't reach GitHub releases: $($_.Exception.Message)" }
-  $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' })
-  if (-not $apks) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
-  $abi = (& $Adb -s $S shell getprop ro.product.cpu.abi 2>&1 | Out-String).Trim()
-  # Prefer: matches TV CPU type, then the 'generic' (no Google services) build, then universal.
-  $pick = $apks | Sort-Object @{ Expression = {
-      $n = $_.name.ToLower(); $score = 0
-      if ($abi -and $n.Contains(($abi -split '-')[0].ToLower())) { $score -= 4 }
-      elseif ($n -match 'arm64|armeabi|x86') { $score += 4 }
-      if ($n -match 'generic') { $score -= 2 }
-      if ($n -match 'google|play') { $score += 1 }
-      if ($n -match 'debug') { $score += 8 }
-      $score } } | Select-Object -First 1
-  Say "Release $($rel.tag_name), file $($pick.name) (TV CPU: $abi)"
+# The package name differs between TV Bro builds, so look it up on the TV.
+function FindTvBro {
+  $list = AdbRun -s $S shell pm list packages
+  $m = [regex]::Matches($list, 'package:(\S*(tvbro|tvwebbrowser|phlox)\S*)', 'IgnoreCase')
+  if (-not $m.Count) { return $null }
+  # Prefer the build that uses the box's own Chrome WebView over the bundled Gecko engine.
+  $names = @($m | ForEach-Object { $_.Groups[1].Value.Trim() })
+  $plain = $names | Where-Object { $_ -notmatch '\.gecko$' } | Select-Object -First 1
+  if ($plain) { return $plain } else { return $names[0] }
+}
+$found = FindTvBro
+if ($found) { $Pkg = $found }
+$installed = [bool]$found
+# Gecko build installed only: on some boxes (e.g. TELUS TV) Gecko draws a blank page,
+# so in setup mode also install the WebView build if the release has one.
+$wantPlain = $installed -and ($found -match 'gecko') -and -not $OpenOnly
+if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
+  # TV Bro 2.1.6 'geckoExcluded' uses the box's own Chrome WebView. Newer TV Bro releases
+  # ship only the bundled Gecko engine, which draws a blank/flashing page on some boxes
+  # (e.g. TELUS TV). Asset name checked on github.com/truefedex/tv-bro/releases/tag/v2.1.6.
+  $pick = [pscustomobject]@{
+    name = 'tvbro-2.1.6-generic-geckoExcluded.apk'
+    browser_download_url = 'https://github.com/truefedex/tv-bro/releases/download/v2.1.6/tvbro-2.1.6-generic-geckoExcluded.apk'
+  }
+  Say "Downloading TV Bro 2.1.6 (uses the box's built-in Chrome engine) from github.com/truefedex/tv-bro..." Cyan
   $apk = Join-Path $env:TEMP $pick.name
-  Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing
+  try { Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing -ErrorAction Stop } catch { Fail "Couldn't download TV Bro: $($_.Exception.Message)" }
   Say 'Installing TV Bro on the TV (can take a minute)...' Cyan
+  $before = AdbRun -s $S shell pm list packages
   $res = AdbRun -s $S install -r $apk
   Say $res.Trim()
+  if ($res -match 'DOWNGRADE|UPDATE_INCOMPATIBLE' -and $found) {
+    Say "Removing the old $found first, then installing again..." Yellow
+    AdbRun -s $S uninstall $found | Out-Null
+    $res = AdbRun -s $S install $apk
+    Say $res.Trim()
+  }
   if ($res -notmatch 'Success') { Fail 'Install did not report Success (see message above).' }
   Remove-Item $apk -ErrorAction SilentlyContinue
+  $found = FindTvBro
+  if (-not $found) {
+    # Unknown name: take the package that appeared with this install.
+    $after = (AdbRun -s $S shell pm list packages) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'package:*' }
+    $new = $after | Where-Object { $before -notmatch [regex]::Escape($_) + '(\r|\n|$)' } | Select-Object -First 1
+    if ($new) { $found = $new.Substring(8) }
+  }
+  if ($found) { $Pkg = $found }
+  if ($Pkg -notmatch '\.gecko$') {
+    $geckoPkg = [regex]::Match((AdbRun -s $S shell pm list packages), 'package:(\S+\.gecko)\b').Groups[1].Value
+    if ($geckoPkg) { Say "Removing the Gecko build ($geckoPkg), which can't draw on this box..."; AdbRun -s $S uninstall $geckoPkg | Out-Null }
+  }
 } elseif ($installed) {
   Say 'TV Bro is already installed.' Green
 } else {
@@ -119,10 +147,26 @@ if (-not $installed -and -not $OpenOnly) {
 # ---------- 4. open Snowglass ----------
 Say "Opening $Url in TV Bro..." Cyan
 & $Adb -s $S shell input keyevent KEYCODE_WAKEUP 2>&1 | Out-Null
-$out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -p $Pkg
-if ($out -match 'Error') {
-  Say $out.Trim()
-  $out = AdbRun -s $S shell monkey -p $Pkg -c android.intent.category.LEANBACK_LAUNCHER 1
+Say "(TV Bro package: $Pkg)"
+# Find TV Bro's own start screen and hand it the address.
+$comp = ''
+foreach ($cat in 'android.intent.category.LEANBACK_LAUNCHER', 'android.intent.category.LAUNCHER') {
+  $r = (AdbRun -s $S shell cmd package resolve-activity --brief -c $cat $Pkg).Trim() -split "`r?`n" | Select-Object -Last 1
+  if ($r -match '^\S+/\S+$') { $comp = $r.Trim(); break }
+}
+if (-not $comp) { $comp = "$Pkg/com.phlox.tvwebbrowser.activity.main.MainActivity" }
+$ok = $false
+if ($comp) {
+  $out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -n $comp
+  $ok = $out -notmatch 'Error'
+}
+if (-not $ok) {
+  $out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -p $Pkg
+  $ok = $out -notmatch 'Error'
+}
+if (-not $ok) {
+  AdbRun -s $S shell monkey -p $Pkg 1 | Out-Null
+  Say 'TV Bro is open, but it would not take the address from here. Type it in TV Bro once and set it as the home page (below).' Yellow
 }
 Say ''
 Say 'Done. On the TV press OK once on the remote and Snowglass goes full screen.' Green

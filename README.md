@@ -42,3 +42,20 @@ Keys: Left/Right change hill, Up/Down change webcam, Enter or Space pauses the t
 ## Windows live wallpaper
 
 Snowglass-wallpaper.html also works in Lively Wallpaper: add it as a web page wallpaper using the `tv.html` address (with `&tb=48` to leave room for the taskbar).
+
+## Managing the rental TV from anywhere
+
+The Snowglass TV app (`tv/SnowglassTV.apk`, source in `tv/app`) checks this repo every 10 minutes. Nothing on the TV is reachable from the internet; it only reads from GitHub.
+
+**Change settings:** edit [`tv-config.json`](tv-config.json) on github.com (pencil icon, then *Commit changes*). The TV picks it up within about 15 minutes.
+
+| Setting | Values | What it does |
+|---|---|---|
+| `mode` | `"wake"`, `"boot"`, `"off"` | Show Snowglass every time the TV turns on / only after a power cut or restart / never by itself |
+| `enabled` | `true` / `false` | `false` is the off switch: Snowglass closes and never shows itself until set back to `true` |
+| `url` | a web address | The page the TV shows. `?c=bwsc` adds the BigWhiteSkiCondo branding; `&lite=1` forces the light version |
+| `reload` | any number | Change the number to make the TV reload the page once |
+
+Keep the quotes and commas as they are. On the TV, holding OK for 3 seconds opens the same choices for `mode`.
+
+**App updates:** a new `tv/SnowglassTV.apk` plus a higher `version` in `tv/latest.json` makes the TV update itself the next time Snowglass is not on screen (signed with the same key; Android 12 self-update, no on-screen prompt). If Android ever refuses a silent update, run `tv/Install-Snowglass-App.cmd` from a PC on the rental's network.

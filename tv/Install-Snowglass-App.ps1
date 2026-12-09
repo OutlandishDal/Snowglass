@@ -43,6 +43,7 @@ if ($r -notmatch 'Success') { Fail 'Install did not report Success (see above).'
 Say 'Letting it open itself when the box starts or wakes...' Cyan
 A -s $S shell appops set $Pkg SYSTEM_ALERT_WINDOW allow | Out-Null
 A -s $S shell appops set $Pkg REQUEST_INSTALL_PACKAGES allow | Out-Null  # lets it update itself from GitHub
+A -s $S shell pm grant $Pkg android.permission.WRITE_SECURE_SETTINGS | Out-Null  # pauses the screensaver only while Snowglass is on screen
 A -s $S shell dumpsys deviceidle whitelist "+$Pkg" | Out-Null
 $ops = A -s $S shell appops get $Pkg SYSTEM_ALERT_WINDOW
 Say ("  " + $ops.Trim())

@@ -428,7 +428,7 @@ async function load(force){
 function note(t,stay){const n=$('#note');n.textContent=t;n.style.display=t?'block':'none';if(t&&!stay)setTimeout(()=>{if(n.textContent===t)n.style.display='none'},4000)}
 
 // ---------- resort reports + webcams ----------
-const CAMS={bigwhite:{name:'Big White',base:'https://www.bigwhite.com/sites/default/files/',list:[['village_828','Village'],['snowghost_826','Snow Ghost'],['cliff_825','The Cliff'],['bullet_833','Bullet Express'],['powpow_820','Powpow'],['blackforest_827','Black Forest'],['gemlake_827','Gem Lake'],['westridge_827','Westridge'],['happyvalley_826','Happy Valley'],['tubepark_833','Tube Park'],['teluspark_827','TELUS Park'],['hwy33_827','Highway 33']]},
+const CAMS={bigwhite:{name:'Big White',base:'https://www.bigwhite.com/sites/default/files/',list:[['village_114','Village'],['snowghost_114','Snow Ghost'],['cliff_113','The Cliff'],['bullet_833','Bullet Express'],['powpow_114','Powpow'],['blackforest_114','Black Forest'],['gemlake_114','Gem Lake'],['westridge_114','Westridge'],['happyvalley_114','Happy Valley'],['tubepark_833','Tube Park'],['teluspark_114','TELUS Park'],['hwy33_114','Highway 33']]},
   sunpeaks:{name:'Sun Peaks',base:'https://www.sunpeaksresort.com/sites/default/files/spr_website_data/webcams/',list:[['view of mt todd','Mt. Tod from Morrisey'],['sundance','Sundance'],['ele_view_of_morrisey','Elevation'],['ele_view_of_OSV','Base of OSV'],['Village Day Lodge Slopeside','Village Day Lodge'],['Village Clock Tower','Village Clock Tower'],['Valley','Valley']]},
   revelstoke:{name:'Revelstoke',base:'https://www.revelstokemountainresort.com/uploads/gnorm/',list:[['gnorm','Gnorm powder cam']]},
   whistler:{name:'Whistler',base:'',by:'Tourism Whistler',list:[['https://live7.brownrice.com/cam-images/whistlerpeak.jpg','Whistler Peak'],['https://live9.brownrice.com/cam-images/whistlerroundhouse.jpg','Roundhouse'],['https://streamer8.brownrice.com/cam-images/whistlerblackcomb.jpg','Rendezvous'],['https://streamer5.brownrice.com/cam-images/whistlersnowstack.jpg','Snow Ruler'],['https://live5.brownrice.com/cam-images/whistlervillagefitz.jpg',"Skier's Plaza"],['https://player.brownrice.com/snapshot/whistlervillage.jpg','Blackcomb Base'],['https://live9.brownrice.com/cam-images/whistlercreekside.jpg','Creekside'],['https://cdn.whistler.com/downloads/olympic_plaza.jpg','Olympic Plaza']]},
@@ -547,7 +547,7 @@ function parseForecast(t){if(!t)return null;t=normT(t);
       hi:hi!=null?+hi:null,lo:lo!=null?+lo:null})}
   return{updated,periods,detail:(t.match(/Detailed Forecast\s+(.*?)\s+Synopsis/)||[])[1]||null}}
 function loadResort(){const old=document.getElementById('rd');if(old)old.remove();const s=document.createElement('script');s.id='rd';s.src='resort-data.js?'+Date.now();
-  s.onload=()=>{const all=window.SG_RESORT||{};resort={};for(const[id,v]of Object.entries(all)){try{if(PARSE[id])resort[id]={fetched:v.fetched,...PARSE[id](v)}}catch(e){console.warn('resort parse',id,e)}}render()};
+  s.onload=()=>{const all=window.SG_RESORT||{};resort={};bwCams();for(const[id,v]of Object.entries(all)){try{if(PARSE[id])resort[id]={fetched:v.fetched,...PARSE[id](v)}}catch(e){console.warn('resort parse',id,e)}}render();camStamp()};
   s.onerror=()=>{};document.head.append(s)}
 const fresh=R=>R&&R.fetched&&Date.now()-new Date(R.fetched).getTime()<12*3600e3;
 const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -884,13 +884,19 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
 render();load();loadResort();
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
 setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);
-// when the cam still was taken: the server's Last-Modified where the cam host allows reading it, otherwise when it loaded here
+// when the cam still was taken: the cam server's Last-Modified, read here where the host allows it,
+// otherwise as recorded by the data job (resort-data.js _cams.times). No time known = no label.
 const camTimes={};
-function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=HILLS.find(x=>x.id===state.sel);if(!src||!h)return;
-  const show=(t,exact)=>{if(img.dataset.src!==src)return;const f=new Intl.DateTimeFormat('en-CA',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(t).replace(/\./g,'');el.textContent=(exact?'':'loaded ')+f;el.title=exact?'Time the webcam image was taken (from the cam server)':'The cam server does not say when this image was taken; this is when it loaded'};
-  if(camTimes[src])return show(camTimes[src].t,camTimes[src].x);const loaded=new Date(Date.now());show(loaded,false);
-  fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');if(lm&&!isNaN(Date.parse(lm))){camTimes[src]={t:new Date(lm),x:true};show(camTimes[src].t,true)}else camTimes[src]={t:loaded,x:false}}).catch(()=>{camTimes[src]={t:loaded,x:false}})}
+const camKey=u=>u.replace(/[?&]t=\d+$/,'');
+function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=HILLS.find(x=>x.id===state.sel);if(!src||!h)return;el.textContent='';
+  const show=t=>{if(img.dataset.src!==src||!t||isNaN(t))return;el.textContent=new Intl.DateTimeFormat('en-CA',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(t).replace(/\./g,'');el.title='When this webcam image was taken'};
+  const rec=()=>{const T=(window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.times)||{},v=T[camKey(src)];return v?new Date(v):null};
+  if(src in camTimes)return show(camTimes[src]||rec());
+  fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');camTimes[src]=lm&&!isNaN(Date.parse(lm))?new Date(lm):null;show(camTimes[src]||rec())}).catch(()=>{camTimes[src]=null;show(rec())})}
 $('#cam').addEventListener('load',camStamp);if($('#cam').complete&&$('#cam').naturalWidth)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
+// Big White renames its cam files now and then; use the names the data job found on its webcam page
+function bwCams(){const N=window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.bigwhite;if(!Array.isArray(N)||!N.length)return;const c=CAMS.bigwhite,lab={};c.list.forEach(([f,l])=>lab[f.replace(/_\d+$/,'')]=l);
+  const ord=Object.keys(lab);c.list=N.map(n=>[n,lab[n.replace(/_\d+$/,'')]||n.replace(/_\d+$/,'').replace(/^./,x=>x.toUpperCase())]).sort((a,b)=>{const i=ord.indexOf(a[0].replace(/_\d+$/,'')),j=ord.indexOf(b[0].replace(/_\d+$/,''));return(i<0?99:i)-(j<0?99:j)})}
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||5):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 }

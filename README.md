@@ -28,6 +28,13 @@ Keys: Left/Right change hill, Up/Down change webcam, Enter or Space pauses the t
 - **Smart TV browser** (LG, Samsung, Android/Google TV): open the browser, go to the `tv.html` address and bookmark it.
 - **Fire TV Stick:** install the *Silk Browser* or a kiosk app (for example *Fully Kiosk Browser*), set the `tv.html` address as its start page.
 - **Google TV / Android TV as the default on power-on:** a kiosk browser such as *Fully Kiosk Browser* can be set to start on boot with the `tv.html` address.
+- **Hisense / Google TV with no Google account (no Play Store), from a Windows PC:** see `tv/`.
+  1. On the TV: Settings > System > About > click *Android TV OS build* 7 times. Then Settings > System > Developer options: turn on *USB debugging* (and *Network debugging* or *Wireless debugging* if listed).
+  2. Find the TV's IP: Settings > Network & Internet > your network > IP address.
+  3. On the PC double-click `tv/Snowglass-TV.cmd`, type the IP, accept *Always allow* on the TV. It fetches adb, installs the TV Bro browser from its GitHub releases and opens Snowglass. Press OK on the remote for full screen.
+  4. Once, in TV Bro: Settings > Home page > Custom, enter the `tv.html` address, so opening TV Bro starts on Snowglass.
+  5. Later, `tv/Open-Snowglass-on-TV.cmd` reopens it from the PC in one click.
+  Limit: Google TV comes back from standby to its home screen, and a normal app can't change that without root or replacing the launcher. So it's one press (TV Bro tile, pin it first in the Apps row) or one click from the PC.
 - **Chromecast from a computer:** open the `tv.html` address in Chrome, then Cast tab.
 - **A small PC or laptop connected to the TV:** start Chrome or Edge in kiosk mode at login, for example a shortcut in the Startup folder:
   `msedge --kiosk https://outlandishdal.github.io/Snowglass/tv.html --edge-kiosk-type=fullscreen`

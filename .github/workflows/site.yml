@@ -24,7 +24,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r index.html tv.html Snowglass.html Snowglass-wallpaper.html resort-data.js img bg _site/
+          cp -r index.html tv.html Snowglass.html Snowglass-wallpaper.html resort-data.js img bg customers _site/
           [ -f weather-data.js ] && cp weather-data.js _site/ || true
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4

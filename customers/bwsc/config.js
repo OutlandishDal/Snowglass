@@ -1,0 +1,10 @@
+// Snowglass branding for one owner's TVs. Open tv.html?c=bwsc to use it.
+window.SG_CUSTOMER = {
+  name: 'BigWhiteSkiCondo.com',
+  logo: 'logo.png',                                          // in this folder; light artwork on a transparent background
+  link: 'https://bigwhiteskicondo.com/availability-calendar/', // the logo opens this (booking page)
+  linkLabel: 'Book your winter holiday',
+  hill: 'bigwhite',                                          // hill shown at start
+  hills: ['bigwhite', 'whistler', 'sunpeaks'],               // hills the arrows step through
+  tour: false                                                // true = change hill every 30 s on its own
+};

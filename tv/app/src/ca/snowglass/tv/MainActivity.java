@@ -5,52 +5,109 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.ValueCallback;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
-/** Full-screen Snowglass in the box's own Chrome WebView. */
+/**
+ * Full-screen Snowglass in the box's own Chrome WebView, made for a rental TV:
+ * the page is loaded once and kept (no reload when brought back), recovers by itself
+ * from network drops and browser crashes, and always shows guests how to get to TV.
+ */
 public class MainActivity extends Activity {
     static final String URL = "https://outlandishdal.github.io/Snowglass/tv.html";
+    private FrameLayout root;
     private WebView web;
+    private TextView hint;
+    private boolean loaded;
     private final Handler handler = new Handler();
     private final Runnable retry = new Runnable() {
         public void run() { if (web != null) web.loadUrl(URL); }
+    };
+    private final Runnable hideHint = new Runnable() {
+        public void run() { if (hint != null) hint.animate().alpha(0f).setDuration(1200).start(); }
     };
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().getDecorView().setBackgroundColor(Color.BLACK);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        hint = new TextView(this);
+        hint.setText("Press HOME on the remote for TV and apps");
+        hint.setTextColor(0xEEFFFFFF);
+        hint.setTextSize(16);
+        hint.setPadding(36, 14, 36, 14);
+        hint.setBackgroundColor(0x99000000);
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        hp.bottomMargin = 48;
+        setContentView(root);
+        makeWeb();
+        root.addView(hint, hp);
+        showHint();
+        Intent i = getIntent();
+        if (i != null && i.hasExtra(KeepService.EXTRA_MODE)) KeepService.setMode(this, i.getStringExtra(KeepService.EXTRA_MODE));
+        KeepService.start(this);
+    }
+
+    private void makeWeb() {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
+        web.setVisibility(View.INVISIBLE); // shown on first paint: no white flash
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT); // paintings/globe come from the disk cache
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return false; }
             @Override
+            public void onPageCommitVisible(WebView v, String url) { v.setVisibility(View.VISIBLE); loaded = true; }
+            @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                // No network yet (e.g. right after boot): try again in 20 s.
-                if (r.isForMainFrame()) { handler.removeCallbacks(retry); handler.postDelayed(retry, 20000); }
+                // No network (power cut, router restarting): keep trying every 20 s.
+                if (r.isForMainFrame()) { loaded = false; handler.removeCallbacks(retry); handler.postDelayed(retry, 20000); }
+            }
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                // The browser part ran out of memory or crashed: start a fresh one instead of closing.
+                root.removeView(web); web.destroy(); web = null; loaded = false;
+                makeWeb();
+                return true;
             }
         });
-        web.setFocusable(true);
-        web.setFocusableInTouchMode(true);
-        setContentView(web);
+        root.addView(web, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.requestFocus();
         web.loadUrl(URL);
-        KeepService.start(this);
+    }
+
+    private void showHint() {
+        if (hint == null) return;
+        handler.removeCallbacks(hideHint);
+        hint.animate().cancel();
+        hint.setAlpha(1f);
+        handler.postDelayed(hideHint, 10000);
     }
 
     /** Remote buttons -> the key names the page listens for. */
@@ -70,16 +127,17 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Hand remote buttons straight to the page as key presses (the WebView would otherwise move
-     * focus between buttons, or drop media keys). Back closes Snowglass unless the page used it
-     * (e.g. to close the big webcam).
+     * Remote buttons go straight to the page as key presses. Back leaves Snowglass unless the
+     * page used it (closing the big webcam). Home is never touched, so guests can always leave.
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         final String key = jsKey(e.getKeyCode());
-        if (key == null || web == null) return super.dispatchKeyEvent(e);
-        if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         final boolean back = e.getKeyCode() == KeyEvent.KEYCODE_BACK;
+        if (key == null) return super.dispatchKeyEvent(e);
+        if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+        showHint();
+        if (web == null || !loaded) { if (back) moveTaskToBack(true); return true; }
         if (back && e.getRepeatCount() > 0) return true;
         String js = "(function(){var t=document.activeElement&&document.activeElement!==document.documentElement"
                 + "?document.activeElement:document.body;"
@@ -100,13 +158,14 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-        if (web != null) { web.onResume(); web.resumeTimers(); }
+        if (web != null) { web.onResume(); web.resumeTimers(); web.requestFocus(); }
+        showHint();
     }
 
     @Override
     protected void onPause() {
-        // Stop the page's timers (tour, webcam refresh, animation) while Snowglass is not on screen,
-        // so it doesn't slow the box down when you're watching TV.
+        // Stop the page (tour, webcam refresh, animation) while it's not on screen, so the box
+        // stays quick for TV. It carries on from where it was when it comes back: no reload.
         if (web != null) { web.onPause(); web.pauseTimers(); }
         super.onPause();
     }
@@ -114,13 +173,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        // Brought back to the front after a long time away: refresh so data is current.
-        if (web != null && i != null && i.getBooleanExtra("reload", false)) web.reload();
+        setIntent(i);
+        if (i != null && i.hasExtra(KeepService.EXTRA_MODE)) KeepService.setMode(this, i.getStringExtra(KeepService.EXTRA_MODE));
     }
 
     @Override
     protected void onDestroy() {
-        handler.removeCallbacks(retry);
+        handler.removeCallbacksAndMessages(null);
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }

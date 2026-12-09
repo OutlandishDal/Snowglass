@@ -305,6 +305,31 @@ body.wall:not(.portrait) .liftboard:not([hidden]){top:10vh}
 body.wall:not(.portrait) .lb{line-height:1.32}
 body.wall:not(.portrait) .stage.camview .globe:not(.nogl){width:min(44vw,calc(100vh - var(--tb) - 85px - 6vh))}
 body.wall.portrait .wlogo{position:relative;margin:18px auto -6px;height:auto;width:min(62vw,320px)}
+/* resort alert bar (colour from the resort's own bar) and the "what's on" events card */
+.alertbar{display:none}
+body.wall .alertbar:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.8vw;position:absolute;left:0;right:0;top:0;z-index:6;min-height:6vh;padding:.8vh 3vw;color:#fff;font:600 clamp(12px,2.6vh,24px)/1.25 Barlow,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.alertbar b{font-size:1.2em;animation:abpulse 1.6s ease-in-out infinite}@keyframes abpulse{50%{opacity:.35}}
+.ab-Red{background:#e51c2d}.ab-Orange{background:#c66a29}.ab-Pink{background:#c33a64}.ab-Blue{background:#2382c6}.ab-Green{background:#01957d}.ab-Light_Blue{background:#41a8e1}.ab-Lime{background:#91c93d;color:#10200a!important}
+body.wall.has-alert:not(.portrait) .wlogo{top:7.6vh}
+body.wall.has-alert:not(.portrait) .liftboard:not([hidden]){top:16vh}
+body.wall.has-alert:not(.portrait) .top{top:7vh}
+body.wall.has-alert:not(.portrait) .fcl{display:none}
+body.wall.has-alert:not(.portrait) .stage.camview .globe:not(.nogl){width:min(40vw,calc(100vh - var(--tb) - 85px - 13vh))}
+.evcard{display:none}
+body.wall:not(.portrait) .evcard{display:block;position:absolute;left:55vw;right:2.6vw;bottom:calc(var(--tb) + 46px);padding:1.4vh 1.2vw;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.78),rgba(10,20,36,.88));border:1px solid rgba(230,242,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .6s,transform .6s}
+body.wall.has-qr:not(.portrait) .evcard{bottom:calc(var(--tb) + 13vh)}
+body.wall.show-events:not(.portrait) .evcard{opacity:1;transform:none}
+body.wall.show-events:not(.portrait) .chart,body.wall.show-events:not(.portrait) .fcm{opacity:0;transition:opacity .6s}
+body.wall .chart,body.wall .fcm{transition:opacity .6s}
+.evcard h3{margin:0 0 1vh;font:700 clamp(13px,2.6vh,24px)/1 "Barlow Condensed",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffd27a}
+.ev{display:flex;gap:1vw;align-items:flex-start;padding:.9vh 0;border-top:1px solid rgba(255,255,255,.12)}.ev:first-of-type{border-top:0}
+.ev img,.ev>i{flex:none;width:clamp(60px,12vh,130px);aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.08)}
+.ev b{display:block;font:700 clamp(13px,2.4vh,22px)/1.1 "Barlow Condensed",sans-serif;color:#fff}
+.ev em{display:block;font-style:normal;font-size:clamp(11px,1.9vh,17px);color:#9fd8ff;margin:.3vh 0}
+.ev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(10px,1.7vh,15px);opacity:.85}
+body.wall.portrait .alertbar:not([hidden]){display:flex;position:relative;order:0;border-radius:12px;min-height:0;padding:10px 14px;font-size:15px}
+body.wall.portrait .evcard:not(:empty){display:block;order:6;padding:14px;border-radius:14px;background:rgba(10,20,36,.6)}
+body.wall.portrait .ev img,body.wall.portrait .ev>i{width:84px}
 /* phones and other portrait screens: one scrolling column over a fixed painted backdrop */
 body.wall.portrait{--tb:0px!important;overflow-y:auto}
 body.wall.portrait main{height:auto;min-height:100%}
@@ -354,6 +379,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
     <img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass">
+    <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
     <button class="btn exit" id="exit">Exit glance</button>
@@ -370,6 +396,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
       </div>
       <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
       <div class="liftboard" id="lifts" hidden></div>
+      <div class="evcard" id="evcard" aria-live="polite"></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
     </div>
   </section>
@@ -553,6 +580,33 @@ function parseLiftJson(t){let j;try{j=JSON.parse(t)}catch(e){return null}const L
   return L.map(l=>{const b=String(l.status||'').toLowerCase(),o=h12(l.openTime),c=h12(l.closeTime);
     return{name:String(l.name||'').replace(/\s+-\s+/,' '),st:/^open/.test(b)?'open':/hold|stand|delay|wind/.test(b)?'hold':/sched|expect|anticip/.test(b)?'sched':'closed',seg:o&&c?o+' - '+c:'',od:null,tbc:false,asof,mtn:l.mountain||''}})
     .sort((a,b)=>a.mtn.localeCompare(b.mtn))}
+// ---------- per-hill extras: events calendar and the resort's alert bar (raw HTML saved by the data jobs) ----------
+const SITE_BASE={bigwhite:'https://www.bigwhite.com'};
+function parseEvents(h,id){if(!h)return null;const d=new DOMParser().parseFromString(h,'text/html'),base=SITE_BASE[id]||'',abs=u=>u?(/^https?:/.test(u)?u:base+u):'',out=[],seen=new Set();
+  d.querySelectorAll('.views-row').forEach(r=>{const a=r.querySelector('.views-field-title a'),st=r.querySelector('.views-field-field-event-start .field-content'),en=r.querySelector('.views-field-field-event-end .field-content');if(!a||!st)return;
+    const title=a.textContent.trim().replace(/\s+/g,' ');if(seen.has(title))return;seen.add(title);
+    const body=(r.querySelector('.views-field-field-event-body')?.textContent||'').trim().replace(/\s+/g,' '),img=r.querySelector('img');
+    out.push({title,url:abs(a.getAttribute('href')),start:st.textContent.trim(),end:(en?.textContent||'').trim(),body:body.length>170?body.slice(0,165).replace(/\s\S*$/,'')+'…':body,img:abs(img&&img.getAttribute('src'))})});
+  return out.length?out:null}
+function parseAlert(h){if(!h)return null;const d=new DOMParser().parseFromString(h,'text/html'),bar=d.querySelector('.notice_bar');if(!bar)return null;
+  const t=bar.textContent.trim().replace(/\s+/g,' ');if(!t)return null;const c=[...bar.querySelectorAll('[class]')].map(e=>e.className).join(' ').match(/\b(Red|Orange|Pink|Blue|Green|Light_Blue|Lime)\b/);
+  const a=bar.querySelector('a[href]');return{text:t,color:c?c[1]:'Red',link:a?a.href:''}}
+const evDate=s=>{const t=Date.parse(s);return isNaN(t)?null:new Date(t)};
+// events still to come or happening now, soonest first
+function upcoming(E){const now=Date.now();return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start);return!en||en.getTime()+864e5>now}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
+function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}),tm=d=>d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace(/\./g,'').replace(':00','');
+  const a=evDate(e.start),b=evDate(e.end);if(!a)return e.start;const now=new Date();
+  if(b&&b.toDateString()!==a.toDateString())return(a<now?'Now':f(a))+' – '+f(b);return(a.toDateString()===now.toDateString()?'Today':f(a))+' · '+tm(a)}
+const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0'};
+function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
+  el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
+const events={i:0,t:0,on:false,
+  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper')return;
+    const n=document.body.classList.contains('portrait')?E.length:2,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);this.i=(this.i+pick.length)%E.length;
+    const el=$('#evcard');el.innerHTML=`<h3>What's on at ${esc(h.name)}</h3>`+pick.map(e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`).join('');
+    document.body.classList.add('show-events');clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),(+((window.SG_CUSTOMER||{}).eventSeconds)||14)*1000)},
+  hide(){document.body.classList.remove('show-events')},
+  start(){clearInterval(this.iv);this.iv=setInterval(()=>{if(!document.body.classList.contains('portrait'))this.show()},(+qs.get('eventsec')||+((window.SG_CUSTOMER||{}).eventEvery)||120)*1000)}};
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
@@ -580,7 +634,7 @@ function parseForecast(t){if(!t)return null;t=normT(t);
       hi:hi!=null?+hi:null,lo:lo!=null?+lo:null})}
   return{updated,periods,detail:(t.match(/Detailed Forecast\s+(.*?)\s+Synopsis/)||[])[1]||null}}
 function loadResort(){const old=document.getElementById('rd');if(old)old.remove();const s=document.createElement('script');s.id='rd';s.src='resort-data.js?'+Date.now();
-  s.onload=()=>{const all=window.SG_RESORT||{};resort={};bwCams();for(const[id,v]of Object.entries(all)){try{if(PARSE[id])resort[id]={fetched:v.fetched,...PARSE[id](v)}}catch(e){console.warn('resort parse',id,e)}}render();camStamp()};
+  s.onload=()=>{const all=window.SG_RESORT||{};resort={};bwCams();for(const[id,v]of Object.entries(all)){try{if(PARSE[id])resort[id]={fetched:v.fetched,...PARSE[id](v)};if(resort[id]&&(v.events||v.alert!=null)){resort[id].events=parseEvents(v.events,id);resort[id].alert=parseAlert(v.alert)}}catch(e){console.warn('resort parse',id,e)}}render();camStamp()};
   s.onerror=()=>{};document.head.append(s)}
 const fresh=R=>R&&R.fetched&&Date.now()-new Date(R.fetched).getTime()<12*3600e3;
 const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -669,7 +723,7 @@ function render(){
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
   $('#hName').textContent=h.name;$('#wName').textContent=h.name;
-  camRender();fcRender(h);liftRender(h);
+  camRender();fcRender(h);liftRender(h);alertRender(h);if(document.body.classList.contains('portrait'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
   const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
@@ -941,7 +995,7 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh)}};
+      events.start();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
   document.head.append(sc)}
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
@@ -953,7 +1007,7 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start()}
 render();load();loadResort();
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
 setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);

@@ -104,37 +104,14 @@ $installed = [bool]$found
 # so in setup mode also install the WebView build if the release has one.
 $wantPlain = $installed -and ($found -match 'gecko') -and -not $OpenOnly
 if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
-  Say 'Finding the latest TV Bro release on GitHub (github.com/truefedex/tv-bro)...' Cyan
-  try {
-    $rels = @(Invoke-RestMethod 'https://api.github.com/repos/truefedex/tv-bro/releases?per_page=30' -Headers @{ 'User-Agent' = 'snowglass-tv-setup' } -ErrorAction Stop)
-  } catch { Fail "Couldn't reach GitHub releases: $($_.Exception.Message)" }
-  $rels = @($rels | Where-Object { -not $_.draft -and -not $_.prerelease })
-  # 'Plain' = uses the box's own Chrome WebView: named geckoExcluded, or no gecko at all.
-  function IsPlain($n) { ($n -match 'geckoExcluded') -or ($n -notmatch 'gecko') }
-  $rel = $rels[0]
-  $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' })
-  if ($wantPlain -or -not $installed) {
-    # Newest release that has a WebView build (newest TV Bro releases may ship Gecko only).
-    $withPlain = $rels | Where-Object { @($_.assets | Where-Object { $_.name -like '*.apk' -and (IsPlain $_.name) }).Count } | Select-Object -First 1
-    if ($withPlain) {
-      $rel = $withPlain
-      $apks = @($rel.assets | Where-Object { $_.name -like '*.apk' -and (IsPlain $_.name) })
-    } elseif ($wantPlain) { $apks = @(); Say 'No WebView build found in TV Bro releases; keeping the Gecko one.' Yellow }
+  # TV Bro 2.1.6 'geckoExcluded' uses the box's own Chrome WebView. Newer TV Bro releases
+  # ship only the bundled Gecko engine, which draws a blank/flashing page on some boxes
+  # (e.g. TELUS TV). Asset name checked on github.com/truefedex/tv-bro/releases/tag/v2.1.6.
+  $pick = [pscustomobject]@{
+    name = 'tvbro-2.1.6-generic-geckoExcluded.apk'
+    browser_download_url = 'https://github.com/truefedex/tv-bro/releases/download/v2.1.6/tvbro-2.1.6-generic-geckoExcluded.apk'
   }
-  if (-not $apks -and -not $wantPlain) { Fail "Release $($rel.tag_name) has no .apk file. Download TV Bro by hand from https://github.com/truefedex/tv-bro/releases" }
-  if ($apks.Count) {
-  $abi = (& $Adb -s $S shell getprop ro.product.cpu.abi 2>&1 | Out-String).Trim()
-  # Prefer: matches TV CPU type, then the 'generic' (no Google services) build, then universal.
-  $pick = $apks | Sort-Object @{ Expression = {
-      $n = $_.name.ToLower(); $score = 0
-      if ($abi -and $n.Contains(($abi -split '-')[0].ToLower())) { $score -= 4 }
-      elseif ($n -match 'arm64|armeabi|x86') { $score += 4 }
-      if ($n -match 'generic') { $score -= 2 }
-      if ($n -match 'google|play') { $score += 1 }
-      if ($n -match 'debug') { $score += 8 }
-      if ($n -match 'geckoIncluded') { $score += 3 }
-      $score } } | Select-Object -First 1
-  Say "Release $($rel.tag_name), file $($pick.name) (TV CPU: $abi)"
+  Say "Downloading TV Bro 2.1.6 (uses the box's built-in Chrome engine) from github.com/truefedex/tv-bro..." Cyan
   $apk = Join-Path $env:TEMP $pick.name
   try { Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing -ErrorAction Stop } catch { Fail "Couldn't download TV Bro: $($_.Exception.Message)" }
   Say 'Installing TV Bro on the TV (can take a minute)...' Cyan
@@ -160,7 +137,6 @@ if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
   if ($Pkg -notmatch '\.gecko$') {
     $geckoPkg = [regex]::Match((AdbRun -s $S shell pm list packages), 'package:(\S+\.gecko)\b').Groups[1].Value
     if ($geckoPkg) { Say "Removing the Gecko build ($geckoPkg), which can't draw on this box..."; AdbRun -s $S uninstall $geckoPkg | Out-Null }
-  }
   }
 } elseif ($installed) {
   Say 'TV Bro is already installed.' Green

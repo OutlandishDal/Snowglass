@@ -65,8 +65,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($hill, $hills, true)) $hill = $hills[0];
             // the start hill goes first, the rest keep the list order
             $hills = array_values(array_unique(array_merge([$hill], $hills)));
-            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, updated_at=? WHERE id=?')
-                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, time(), $oid]);
+            $every = max(30, min(1800, (int)($_POST['event_every'] ?? 120)));
+            $secs = max(5, min(60, (int)($_POST['event_seconds'] ?? 14)));
+            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, events=?, event_every=?, event_seconds=?, alerts=?, updated_at=? WHERE id=?')
+                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $every, $secs,
+                    empty($_POST['alerts']) ? 0 : 1, time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'pair') {
@@ -209,8 +212,16 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <div class="row">
       <label>Start on<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '"', $id === $o['hill'] ? ' selected' : '', '>', h($nm), '</option>'; ?></select></label>
       <label class="check"><input type="checkbox" name="tour" value="1" <?= $o['tour'] ? 'checked' : '' ?>> Change hill by itself every 30 seconds</label>
-      <button>Save hills</button>
     </div>
+    <h2 style="margin-top:1.2rem">Resort news</h2>
+    <p class="muted small">For hills whose resort publishes it (Big White so far).</p>
+    <label class="check"><input type="checkbox" name="alerts" value="1" <?= $o['alerts'] ? 'checked' : '' ?>> Show the resort's alert bar (for example lift closures) across the top of the screen</label>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="events" value="1" <?= $o['events'] ? 'checked' : '' ?>> Show the resort's upcoming events now and then</label>
+      <label>Every <small>(seconds)</small><input type="number" name="event_every" min="30" max="1800" value="<?= (int)$o['event_every'] ?>"></label>
+      <label>For <small>(seconds)</small><input type="number" name="event_seconds" min="5" max="60" value="<?= (int)$o['event_seconds'] ?>"></label>
+    </div>
+    <button>Save hills and news</button>
   </form>
 </section>
 <script src="assets/qrcode.js"></script>

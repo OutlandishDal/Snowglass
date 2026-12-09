@@ -98,6 +98,15 @@ function migrate(PDO $pdo): void {
         CREATE INDEX attempts_k ON attempts(k, at);
         PRAGMA user_version = 1;");
     }
+    if ($v < 2) {
+        // resort news on the TV: events card now and then, and the resort's alert bar
+        $pdo->exec("
+        ALTER TABLE owners ADD COLUMN events INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE owners ADD COLUMN event_every INTEGER NOT NULL DEFAULT 120;
+        ALTER TABLE owners ADD COLUMN event_seconds INTEGER NOT NULL DEFAULT 14;
+        ALTER TABLE owners ADD COLUMN alerts INTEGER NOT NULL DEFAULT 1;
+        PRAGMA user_version = 2;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -231,7 +240,9 @@ function remove_file(array $o, ?string $f): void {
 /** Customer settings in the shape tv.html reads (window.SG_CUSTOMER). */
 function customer_config(array $o): array {
     $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
-        'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour']];
+        'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour'],
+        'events' => (bool)$o['events'], 'eventEvery' => (int)$o['event_every'], 'eventSeconds' => (int)$o['event_seconds'],
+        'alerts' => (bool)$o['alerts']];
     if ($o['logo']) $c['logo'] = file_url($o, $o['logo']);
     if ($o['qr'] && $o['show_qr'] && $o['link']) { $c['qr'] = file_url($o, $o['qr']); $c['qrLabel'] = $o['qr_label']; }
     return $c;

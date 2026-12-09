@@ -217,20 +217,25 @@ body.wall .stage.camview .globe:not(.nogl){width:min(44vw,calc(100vh - var(--sb)
 
 /* lift light board */
 .liftboard{display:none}
-body.wall .liftboard:not([hidden]){display:block;position:absolute;left:29vw;top:3vh;width:min(26vw,500px);padding:1vh 1vw 1.2vh;border-radius:10px;color:#e9eef3;
-  background:linear-gradient(#141a22,#0b0f15);border:2px solid #6b4a2a;box-shadow:inset 0 0 0 1px rgba(255,220,160,.25),0 8px 22px rgba(0,0,0,.5);font-family:"Barlow Condensed",sans-serif}
-.lbh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:.5vh;margin-bottom:.7vh;letter-spacing:1.5px}
-.lbh b{font-size:clamp(13px,1.7vh,20px);color:#ffd27a}.lbh span{font-size:clamp(11px,1.35vh,16px);opacity:.85;letter-spacing:.5px}
+body.wall .liftboard:not([hidden]){display:block;position:absolute;left:27vw;top:3vh;width:min(30vw,580px);padding:1.4vh 1.4vw 1.6vh;color:#e9eef3;font-family:"Barlow Condensed",sans-serif;
+  /* part of the night scene: a soft pool of shadow behind the lights instead of a framed panel */
+  background:radial-gradient(closest-side,rgba(6,10,18,.5),rgba(6,10,18,.38) 72%,rgba(6,10,18,0));margin:-2vh -2vw;padding:3vh 3.2vw 3.4vh;
+  opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.lbh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,220,160,.14);padding-bottom:.5vh;margin-bottom:.7vh;letter-spacing:1.5px}
+.lbh b{font-size:clamp(13px,1.7vh,20px);color:#ffd27a;opacity:.85}.lbh span{font-size:clamp(11px,1.35vh,16px);opacity:.75;letter-spacing:.5px}
 .lbg{display:grid;grid-template-columns:1fr 1fr;gap:.45vh 1.2vw}
-.lb{display:flex;align-items:center;gap:.5vw;font-size:clamp(11px,1.4vh,16px);white-space:nowrap;overflow:hidden;letter-spacing:.3px}
+.lb{display:flex;align-items:center;gap:.5vw;font-size:clamp(11px,1.4vh,16px);white-space:nowrap;overflow:hidden;letter-spacing:.3px;opacity:.9}
 .lb span{overflow:hidden;text-overflow:ellipsis}
-.lb i{flex:none;width:1.1vh;height:1.1vh;min-width:9px;min-height:9px;border-radius:50%;background:#3a1414;box-shadow:inset 0 0 2px #000}
-.lb.open i{background:radial-gradient(circle at 35% 35%,#d8ffd8,#36e06a 45%,#119a3a);box-shadow:0 0 6px #36e06a,0 0 12px rgba(54,224,106,.6)}
+.lb i{flex:none;width:1.1vh;height:1.1vh;min-width:9px;min-height:9px;border-radius:50%;background:#2a1a1a;box-shadow:inset 0 0 2px #000}
+.lb.open i{background:radial-gradient(circle at 35% 35%,#d8ffd8,#36e06a 45%,#119a3a);box-shadow:0 0 6px #36e06a,0 0 14px rgba(54,224,106,.55)}
+.lb.sched i{background:radial-gradient(circle at 35% 35%,#c9f2d2,#5fb879 50%,#2c6a3e);opacity:.75;box-shadow:0 0 5px rgba(95,184,121,.5)}
+.lb.soon i{background:radial-gradient(circle at 35% 35%,#c9f2d2,#36e06a 50%,#119a3a);animation:lbpulse 2.4s ease-in-out infinite}
+@keyframes lbpulse{0%,100%{opacity:.35;box-shadow:none}50%{opacity:1;box-shadow:0 0 8px #36e06a}}
 .lb.hold i{background:radial-gradient(circle at 35% 35%,#fff3c4,#ffb020 45%,#b86b00);box-shadow:0 0 6px #ffb020}
-.lb.closed i{background:radial-gradient(circle at 35% 35%,#7a3030,#4a1515 60%,#2a0a0a)}
-.lb.closed span{opacity:.6}
-.lb.idle i{background:radial-gradient(circle at 35% 35%,#3f6a4c,#1d3a26 60%,#0d1f13)}
-.lb em{font-style:normal;margin-left:auto;padding-left:.4vw;font-size:.85em;color:#9fd8a8;opacity:.8}
+.lb.closed i{background:radial-gradient(circle at 35% 35%,#8a3030,#4a1515 60%,#2a0a0a);box-shadow:0 0 4px rgba(200,40,40,.4)}
+.lb.closed,.lb.dark{opacity:.62}
+.lb em{font-style:normal;margin-left:auto;padding-left:.4vw;font-size:.85em;color:#cfd8e0;opacity:.75}
+.lb.open em,.lb.sched em{color:#9fe0ad;opacity:.9}
 
 /* cam arrows and dots on the globe base; slim control bar above the system tray */
 .gnav,.gdots{display:none}
@@ -405,26 +410,62 @@ function parseSunPeaks(t){if(!t)return{};t=normT(t);
   {const today=new Date().toLocaleDateString('en-CA',{weekday:'long',timeZone:'America/Vancouver'}).toLowerCase(),k=periods.findIndex(q=>q.name.toLowerCase().startsWith(today));
    if(k>0)periods.splice(0,k);if(k>=0){periods.forEach(q=>{const n=q.name.toLowerCase();if(n===today)q.name='Today';else if(n===today+' night')q.name='Tonight'})}}
   return{report,fc:periods.length?{updated:report.updated,periods,detail:pick(t,/Synopsis (.*?)(?: Extended Outlook|$)/)}:null}}
-// Lift status pages: known lift names per resort (display name, text on the page), status = first status word after the name
+// Lift status pages: known lift names per resort (display name, text on the page)
 const LIFTS={bigwhite:[["Lara's Gondola"],['Bullet Express'],['Ridge Rocket Express'],['Plaza Quad'],['Beginner Area Lifts','Beginner Area'],['Black Forest Express'],['Snow Ghost Express'],['Gem Lake Express'],['Powder Quad'],['Alpine T-Bar'],['Cliff Chair'],['Falcon Double','Falcon'],['TELUS Park Chair','TELUS Park'],['Tube Park Lift','Tube Park']],
-  revelstoke:[['Revelation Gondola (lower)','Revelation Lodge to Village Base'],['Revelation Gondola (upper)','Stoke Base to Revelation Lodge'],['Stoke Chair'],['Ripper Chair'],['Stellar Chair']]};
+  revelstoke:[['Revelation Gondola (lower)','Revelation Lodge to Village Base'],['Revelation Gondola (upper)','Stoke Base to Revelation Lodge'],['Stoke Chair'],['Ripper Chair'],['Stellar Chair']],
+  sunpeaks:[['Sundance Express','Sundance Express Chairlift'],['Sunburst Express','Sunburst Express Chairlift'],['Morrisey Express','Morrisey Express Chairlift'],['West Bowl Express','West Bowl Express Chairlift'],['Burfield','Burfield Chairlift'],['Crystal','Crystal Chairlift'],['Elevation','Elevation Chairlift'],['Orient','Orient Chairlift'],['Morrisey Platter'],['Village Platter'],['Learning Zone Carpet'],['Upper Carpet'],['Lower Carpet']]};
 const ST=/\b(Open|Opened|Closed|Standby|Stand-by|On Hold|Hold|Delayed|Scheduled|Expected)\b/i;
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],DOW=['sun','mon','tue','wed','thu','fri','sat'];
+const ymd=(y,m,d)=>y*10000+(m+1)*100+d;
+// "December 9" / "Dec 9" -> yyyymmdd in the season (Dec in this year, Jan-Apr next year)
+function seasonDate(mon,day,ref){const m=MON.indexOf(mon.slice(0,3).toLowerCase());if(m<0)return null;let y=ref.y;if(ref.m>=8&&m<6)y++;else if(ref.m<6&&m>=8)y--;return ymd(y,m,+day)}
+// date parts of now (or tomorrow) at the hill
+function hillDate(h,add=0){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(Date.now()+add*864e5)).forEach(x=>p[x.type]=x.value);
+  const y=+p.year,m=+p.month-1,d=+p.day;return{y,m,d,n:ymd(y,m,d),dow:DOW.indexOf(p.weekday.slice(0,3).toLowerCase())}}
+const DAYRX=/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\.?(?:\s*(-|–|&|and|to)\s*(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\.?)?/i;
+function daySet(m){const a=DOW.indexOf(m[1].slice(0,3).toLowerCase());if(!m[3])return[a];const b=DOW.indexOf(m[3].slice(0,3).toLowerCase());if(/&|and/i.test(m[2]))return[a,b];const s=[];for(let i=a;;i=(i+1)%7){s.push(i);if(i===b)break}return s}
+// which of the lift's listed hours apply on a date: a dated line beats "starting <date>", which beats day-of-week, which beats plain hours
+function hoursOn(seg,dt){const RX=/(\d{1,2}(?::\d\d)?\s?[ap]m)\s*(?:-|–|to)\s*(\d{1,2}(?::\d\d)?\s?[ap]m)/gi,all=[...seg.matchAll(RX)];let best=null,bp=-1;
+  all.forEach((r,i)=>{const end=i+1<all.length?all[i+1].index:seg.length,ctx=seg.slice(r.index+r[0].length,end).slice(0,40);let p=0;
+    const st=ctx.match(/starting\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})/i),dd=!st&&ctx.match(/^\W*([A-Za-z]{3,9})\.?\s+(\d{1,2})\b/),dw=ctx.match(DAYRX);
+    if(st){if(dt.n<seasonDate(st[1],st[2],dt))return;p=2}
+    else if(dd&&MON.includes(dd[1].slice(0,3).toLowerCase())){if(seasonDate(dd[1],dd[2],dt)!==dt.n)return;p=3}
+    else if(dw&&ctx.trim().search(DAYRX)<3){if(!daySet(dw).includes(dt.dow))return;p=1}
+    if(p>bp){bp=p;best={from:r[1],to:r[2]}}});
+  return best}
 function parseLifts(t,id){if(!t||!LIFTS[id])return null;t=normT(t).replace(/’/g,"'");
-  // each lift's text runs from its name to the next lift's name: status = first status word in it, hours = first time range
-  const hits=[],st0=Math.max(0,t.search(/Last Updated|Printable Grooming Map/i));LIFTS[id].forEach(([n,k])=>{const i=t.indexOf(k||n,st0);if(i>=0)hits.push({n,i,k:k||n})});hits.sort((a,b)=>a.i-b.i);
-  const out=hits.map((h,j)=>{const seg=t.slice(h.i+h.k.length,j+1<hits.length?hits[j+1].i:h.i+400),st=(seg.match(ST)||[])[1]||'',b=st.toLowerCase();
-    const hr=seg.match(/(\d{1,2}(?::\d\d)?\s?[ap]m)\s*(?:-|to)\s*(\d{1,2}(?::\d\d)?\s?[ap]m)/i);
-    return{name:h.n,st:/^open/.test(b)?'open':/stand|hold|delay/.test(b)?'hold':'closed',from:hr?hr[1]:null,to:hr?hr[2]:null}});
+  // the board's own "last updated" date, so yesterday's statuses are not shown as today's
+  let asof=null;{const now=new Date(),ref={y:now.getFullYear(),m:now.getMonth()};const a=t.match(/Last Updated:?\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})/i),b=t.match(/Printable Grooming Map\s+(\d{4})-(\d\d)-(\d\d)/);
+    if(a)asof=seasonDate(a[1],a[2],ref);else if(b)asof=ymd(+b[1],+b[2]-1,+b[3]);else if(id==='sunpeaks')asof='live'}
+  // each lift's text runs from its name to the next lift's name: status = first status word in it
+  const hits=[],st0=Math.max(0,t.search(/Last Updated|Printable Grooming Map|Lift Status Lift Name/i));LIFTS[id].forEach(([n,k])=>{const i=t.indexOf(k||n,st0);if(i>=0)hits.push({n,i,k:k||n})});hits.sort((a,b)=>a.i-b.i);
+  const out=hits.map((h,j)=>{const seg=t.slice(h.i+h.k.length,j+1<hits.length?hits[j+1].i:h.i+260),sm=seg.match(ST),b=((sm||[])[1]||'').toLowerCase();
+    const od=seg.match(/Opening\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})\b/i),tbc=/to be confirmed|Opening (?:Winter|Spring|Summer|TBD|TBC)/i.test(seg);
+    return{name:h.n,st:/^open/.test(b)?'open':/stand|hold|delay/.test(b)?'hold':'closed',seg:sm?seg.slice(0,sm.index+sm[0].length+40):seg,od:od?[od[1],od[2]]:null,tbc,asof}});
   const ord=LIFTS[id].map(x=>x[0]);out.sort((a,b)=>ord.indexOf(a.name)-ord.indexOf(b.name));return out.length?out:null}
 const hm2min=s=>{const m=s&&s.match(/(\d{1,2})(?::(\d\d))?\s?([ap]m)/i);if(!m)return null;let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;return h*60+(+m[2]||0)};
-const hillNow=h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return +p[0]*60+ +p[1]};
-// open today + inside its hours = running now
-function liftState(l,h){if(l.st!=='open')return l.st;const a=hm2min(l.from),b=hm2min(l.to);if(a==null||b==null)return'open';const n=hillNow(h);return n>=a&&n<b?'open':'idle'}
-const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>parseSunPeaks(v.report)};
+const hillNow=h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':');return +p[0]*60+ +p[1]};
+const tshort=s=>s?s.replace(/\s/g,'').replace(':00','').toLowerCase():'';
+// Lights follow the lift hours. Until 30 minutes before a lift opens it is dark with its opening time;
+// from then until closing the resort's status counts, with the closing time beside a running lift.
+// If the resort has not posted today's board yet, a lift due to run shows as expected (pale) instead.
+function liftState(l,h){const dt=hillDate(h),n=hillNow(h);
+  const due=d=>!l.tbc&&!(l.od&&seasonDate(l.od[0],l.od[1],d)>d.n),hr=hoursOn(l.seg,dt),a=hr&&hm2min(hr.from),b=hr&&hm2min(hr.to);
+  const nextOpen=()=>{const t=hillDate(h,1),r=due(t)&&hoursOn(l.seg,t);return r?{now:'dark',tag:'opens '+tshort(r.from),o:hm2min(r.from)}:{now:'dark',tag:l.tbc?'TBC':l.od?'opens '+l.od[0].slice(0,3)+' '+l.od[1]:''}};
+  if(!due(dt))return{now:'closed',tag:l.tbc?'TBC':l.od?'opens '+l.od[0].slice(0,3)+' '+l.od[1]:''};
+  if(a==null||b==null)return{now:l.st==='open'?'open':l.st,tag:''};
+  if(n>=b)return nextOpen();
+  if(n<a-30)return{now:'dark',tag:'opens '+tshort(hr.from),o:a};
+  const today=l.asof==='live'||l.asof===dt.n,st=today?l.st:'sched';
+  if(n<a)return{now:st==='open'||st==='sched'?'soon':st,tag:'opens '+tshort(hr.from)};
+  return{now:st==='sched'?'sched':st,tag:st==='closed'?'closed':'till '+tshort(hr.to)}}
+const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
-  const S=L.map(l=>({...l,now:liftState(l,h)})),run=S.filter(l=>l.now==='open').length,today=S.filter(l=>l.st==='open').length;
-  const head=run?`${run} running now`:today?'Closed for the night':'No lifts open';
-  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head} · ${today} of ${L.length} open today</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}${l.from?': '+esc(l.from)+' – '+esc(l.to):''}"><i></i><span>${esc(l.name)}</span>${l.now==='idle'&&l.from?`<em>${esc(l.from.replace(/\s/g,''))}</em>`:''}</div>`).join('')}</div>`}
+  const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
+  const firsts=S.filter(l=>l.o!=null).map(l=>l.o).sort((a,b)=>a-b);
+  const fmt=m=>{const hh=Math.floor(m/60),mm=m%60;return(hh%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(hh<12?'am':'pm')};
+  const head=run?`${run} of ${L.length} running`:sched?`${sched} due to run · waiting for today's report`:soon?`${soon} opening soon`:firsts.length?`Closed · first lift ${fmt(firsts[0])}`:'No lifts running';
+  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head}</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}"><i></i><span>${esc(l.name)}</span>${l.tag?`<em>${esc(l.tag)}</em>`:''}</div>`).join('')}</div>`}
 let resort={};
 const numOr=v=>v==null||v===''||isNaN(+v)?null:+v;
 const normT=t=>t&&t.replace(/&#8451;?/g,'℃').replace(/&#8457;?/g,'℉').replace(/&amp;/g,'&').replace(/&#176;?/g,'°');
@@ -603,7 +644,7 @@ const scene=(()=>{
   const ry=(L,x)=>{const p=ridges[L];const i=Math.max(0,Math.min(p.length-2,Math.floor(x/W*(p.length-1))));const a=p[i],b=p[i+1],k=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k};
   function phase(){
     // Use the real clock (model data may be hours old); Alberta hills are an hour ahead of BC.
-    const hm=new Intl.DateTimeFormat('en-GB',{timeZone:hill?.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':'),now=+hm[0]*60+ +hm[1];
+    const hm=new Intl.DateTimeFormat('en-GB',{timeZone:hill?.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':'),now=+hm[0]*60+ +hm[1];
     const m=s=>s?+s.slice(11,13)*60+ +s.slice(14,16):null;let sr=m(w?.sunrise),ss=m(w?.sunset);if(sr==null){sr=465;ss=975}
     const ramp=60;const day=Math.max(0,Math.min(1,Math.min((now-sr+ramp/2)/ramp,(ss-now+ramp/2)/ramp)));
     return{day,warm:Math.max(0,1-Math.min(Math.abs(now-sr),Math.abs(now-ss))/70)};
@@ -780,7 +821,7 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
   state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('.wallmenu'));$('#stage').append(bar);tour.start()}
 render();load();loadResort();
-setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);
+setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||5):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 }

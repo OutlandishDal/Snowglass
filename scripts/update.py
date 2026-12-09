@@ -16,6 +16,9 @@ def get(url, timeout=40):
 def text(h, anchor='', maxlen=6000):
     h = re.sub(r'(?s)<!--.*?-->', ' ', h)
     h = re.sub(r'(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>', ' ', h)
+    # status shown only as icons (Sun Peaks lift table): turn them into words before stripping tags
+    h = re.sub(r'<span class="icon-open"></span>', ' Open ', h)
+    h = re.sub(r'<span class="icon-close"></span>', ' Closed ', h)
     h = re.sub(r'<[^>]+>', ' ', h)
     h = re.sub(r'\s+', ' ', html.unescape(h)).strip()
     if anchor:
@@ -29,7 +32,8 @@ RESORTS = {
                  'lifts':    ('https://www.bigwhite.com/mountain-conditions/lift-status-hours', '', 30000)},
   'revelstoke': {'report':   ('https://www.revelstokemountainresort.com/conditions/snow-report', '(?i)new snow', 9000),
                  'lifts':    ('https://www.revelstokemountainresort.com/mountain/conditions/lifts-grooming/', '', 30000)},
-  'sunpeaks':   {'report':   ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report', '(?i)updated', 7000)},
+  'sunpeaks':   {'report':   ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report', '(?i)updated', 7000),
+                 'lifts':    ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status', 'Lift Status Lift Name', 3000)},
 }
 
 def main():

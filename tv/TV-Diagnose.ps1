@@ -18,6 +18,11 @@ A -s $S shell cmd package resolve-activity --brief -c android.intent.category.LE
 A -s $S shell getprop ro.build.version.release | Add-Content $out
 A -s $S shell getprop ro.product.model | Add-Content $out
 A -s $S shell dumpsys package com.google.android.webview | Select-String 'versionName' | Out-String | Add-Content $out
+"=== cpu (top) ===" | Add-Content $out
+A -s $S shell top -b -n 1 -m 15 | Add-Content $out
+"=== snowglass app memory ===" | Add-Content $out
+A -s $S shell dumpsys meminfo ca.snowglass.tv | Select-Object -First 1 | Add-Content $out
+A -s $S shell dumpsys meminfo | Add-Content $out
 "=== logcat ===" | Add-Content $out
 A -s $S logcat -d -t 1500 | Add-Content $out
 A -s $S shell screencap -p /sdcard/sg-screen.png | Out-Null

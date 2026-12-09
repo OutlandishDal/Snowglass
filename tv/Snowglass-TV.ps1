@@ -93,7 +93,7 @@ function FindTvBro {
   $m = [regex]::Matches($list, 'package:(\S*(tvbro|tvwebbrowser|phlox)\S*)', 'IgnoreCase')
   if (-not $m.Count) { return $null }
   # Prefer the build that uses the box's own Chrome WebView over the bundled Gecko engine.
-  $names = $m | ForEach-Object { $_.Groups[1].Value.Trim() }
+  $names = @($m | ForEach-Object { $_.Groups[1].Value.Trim() })
   $plain = $names | Where-Object { $_ -notmatch 'gecko' } | Select-Object -First 1
   if ($plain) { return $plain } else { return $names[0] }
 }

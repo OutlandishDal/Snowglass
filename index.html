@@ -455,6 +455,14 @@ body.wall:not(.portrait) .ptrack{opacity:.95}.ptrack .rider svg{filter:drop-shad
 .r-liftie .wob{transform-origin:32px 38px;animation:wob 2.4s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
 .r-shower .fl{animation:flk 1.6s linear infinite}@keyframes flk{from{transform:translateY(-3px);opacity:.4}50%{opacity:1}to{transform:translateY(4px);opacity:.2}}
 .r-shower+*,.ptrack .ride:has(.r-shower)::before{opacity:.4}
+/* TV overscan safe area (pages served over the web; the PC wallpaper is file://): keep logos and the hill header off the screen edges */
+body.wall.os:not(.portrait) .wlogo{top:4.2vh;left:3.2vw}
+body.wall.os:not(.portrait) .top{top:5vh;right:3.6vw}
+body.wall.os.has-alert:not(.portrait) .wlogo{top:8.6vh}
+body.wall.os:not(.portrait) .liftboard:not([hidden]){top:13vh;left:3.2vw;width:47vw}body.wall.os.has-alert:not(.portrait) .liftboard:not([hidden]){top:17vh}
+.lb em{padding-left:.6vw}
+/* lift board: the time column never shrinks; long lift names get the ellipsis instead */
+.lb span{flex:1 1 auto;min-width:0}.lb em{flex:none}
 </style>
 </head>
 <body>
@@ -1184,7 +1192,7 @@ const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':lo
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
-  if(location.protocol!=='file:'){document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
+  if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
   state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();

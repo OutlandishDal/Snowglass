@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private boolean loaded;
     private String loadedUrl;
     static volatile boolean onScreen;
+    private boolean checkSetupOnResume;
     private static MainActivity current;
 
     /** Settings changed from home (tv-config.json): kill switch, new address, or a reload request. */
@@ -115,7 +116,10 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override
-            public void onPageCommitVisible(WebView v, String url) { v.setVisibility(View.VISIBLE); loaded = true; }
+            public void onPageCommitVisible(WebView v, String url) { v.setVisibility(View.VISIBLE); loaded = true;
+                if (Setup.firstRunDue(MainActivity.this) && !settingsOpen) handler.postDelayed(new Runnable() {
+                    public void run() { if (onScreen && !settingsOpen && Setup.firstRunDue(MainActivity.this)) showSetup(); }
+                }, 9000); }
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // No network (power cut, router restarting): keep trying every 20 s.
@@ -150,7 +154,8 @@ public class MainActivity extends Activity {
         String[] items = {
             paused ? "Show Snowglass again when the TV turns on" : "Pause Snowglass until checkout and go to TV",
             "Reload Snowglass (if it looks wrong)",
-            "Owner: manage this TV"};
+            "Owner: manage this TV",
+            Setup.canAutoStart(this) ? "Owner: opens by itself when the TV turns on \u2713" : "Owner: let Snowglass open when the TV turns on"};
         AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
                 .setTitle("Snowglass")
                 .setItems(items, new DialogInterface.OnClickListener() {
@@ -168,10 +173,12 @@ public class MainActivity extends Activity {
                             }
                         } else if (which == 1) {
                             if (web != null) { loaded = false; loadedUrl = Remote.url(MainActivity.this); web.loadUrl(loadedUrl); }
-                        } else {
+                        } else if (which == 2) {
                             handler.post(new Runnable() { public void run() {
                                 if (Remote.paired(MainActivity.this)) showPairing(); else showModes();
                             } });
+                        } else {
+                            handler.post(new Runnable() { public void run() { showSetup(); } });
                         }
                     }
                 })
@@ -179,6 +186,20 @@ public class MainActivity extends Activity {
                 .create();
         d.setOnDismissListener(new DialogInterface.OnDismissListener() {
             public void onDismiss(DialogInterface dlg) { settingsOpen = false; if (web != null) web.requestFocus(); }
+        });
+        d.show();
+    }
+
+    /** Owner: ask for "Display over other apps" so Snowglass can open by itself (no PC needed). */
+    private void showSetup() {
+        if (Setup.canAutoStart(this)) {
+            Toast.makeText(this, "Snowglass can already open by itself on this TV.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        settingsOpen = true;
+        checkSetupOnResume = true;
+        AlertDialog d = Setup.dialog(this, new Runnable() {
+            public void run() { settingsOpen = false; if (web != null) web.requestFocus(); }
         });
         d.show();
     }
@@ -335,6 +356,10 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         if (web != null) { web.onResume(); web.resumeTimers(); web.requestFocus(); }
         Saver.hold(this);
+        if (checkSetupOnResume && Setup.canAutoStart(this)) {
+            checkSetupOnResume = false;
+            Toast.makeText(this, "Done: Snowglass will open by itself when the TV turns on.", Toast.LENGTH_LONG).show();
+        }
         showHint();
     }
 

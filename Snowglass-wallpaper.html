@@ -479,6 +479,11 @@ body.wall.os:not(.portrait) .liftboard:not([hidden]){top:13vh;left:3.2vw;width:4
 .ptrack .fp.fp-board{height:.5vh;border-radius:2px;background:rgba(235,246,255,.55);bottom:.2vh}
 .ptrack .fp.fp-runners{height:.45vh;border-top:1px solid rgba(143,216,255,.7);border-bottom:1px solid rgba(143,216,255,.7);box-sizing:border-box;bottom:.25vh}
 .ptrack .fp.fp-dust{width:.45vh;height:.45vh;border-radius:50%;background:rgba(235,246,255,.8)}
+/* countdown rider on the full-screen map: how long the map stays up */
+#mapview .mtrack{display:block;position:absolute;left:30vw;right:30vw;bottom:calc(var(--tb,0px) + 2vh);height:6.4vh;padding:0;border-radius:12px;background:rgba(10,21,36,.82);box-shadow:0 2px 10px rgba(0,0,0,.4);overflow:hidden;pointer-events:none;opacity:.95}
+#mapview .mtrack::before{content:'';position:absolute;left:0;right:0;bottom:.25vh;height:1px;background:linear-gradient(90deg,rgba(220,238,255,.05),rgba(220,238,255,.35),rgba(220,238,255,.05))}
+#mapview .mtrack .rider svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+#mapview .mtrack .fp{filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
 </style>
 </head>
 <body>
@@ -524,7 +529,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span></div>
+  <div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -756,13 +761,16 @@ const RIDERS=["snowboarder","skier","yeti","liftie","shower","xc","sled"],RIDER_
 // A small snowboarder rides along the bottom of the panel area as the countdown to the next switch.
 // tracks left in the snow behind the countdown rider: footprints for walkers, ski/board/sled tracks; each fades out gently
 const TRACKS={snowboarder:['board',.3],skier:['skis',.45],xc:['skis',.5],yeti:['feet',.55,'big'],liftie:['feet',.5],sled:['feet',.71,'',.2],shower:['dust',.5]};
-const prints={iv:0,n:0,last:null,start(){clearInterval(this.iv);this.last=null;this.n=0;const t=$('#ptrack');if(!t)return;t.querySelectorAll('.fp').forEach(e=>e.remove());this.iv=setInterval(()=>this.drop(),240)},
-  drop(){const t=$('#ptrack'),r=$('#rider');if(!t||!r||document.hidden||!t.offsetWidth)return;const k=(r.className.match(/r-(\w+)/)||[])[1],T=TRACKS[k];if(!T)return;
+const mkPrints=(TS,RS)=>({iv:0,n:0,last:null,stop(){clearInterval(this.iv)},start(){clearInterval(this.iv);this.last=null;this.n=0;const t=$(TS);if(!t)return;t.querySelectorAll('.fp').forEach(e=>e.remove());this.iv=setInterval(()=>this.drop(),240)},
+  drop(){const t=$(TS),r=$(RS);if(!t||!r||document.hidden||!t.offsetWidth)return;const k=(r.className.match(/r-(\w+)/)||[])[1],T=TRACKS[k];if(!T)return;
     const tb=t.getBoundingClientRect(),rb=r.getBoundingClientRect(),add=(cls,x,w,b)=>{if(x<0||x>tb.width)return;const e=document.createElement('i');e.className='fp '+cls.split(' ').map(c=>'fp-'+c).join(' ');e.style.left=x+'px';if(w)e.style.width=w+'px';if(b!=null)e.style.bottom=b+'px';t.append(e);setTimeout(()=>e.remove(),9500)};
     const x=rb.left-tb.left+rb.width*T[1];this.n++;
     if(T[0]==='feet'){add('foot'+(T[2]?' '+T[2]:'')+(this.n%2?' up':''),x);if(T[3]!=null){const sx=rb.left-tb.left+rb.width*T[3];if(this.last!=null&&sx>this.last)add('runners',this.last,sx-this.last+1);this.last=sx}return}
     if(T[0]==='dust'){add('dust',x+(Math.random()-.5)*rb.width*.5,0,Math.random()*4);return}
-    if(this.last!=null&&x>this.last)add(T[0],this.last,x-this.last+1);this.last=x}};
+    if(this.last!=null&&x>this.last)add(T[0],this.last,x-this.last+1);this.last=x}});
+const prints=mkPrints('#ptrack','#rider'),mprints=mkPrints('#mtrack','#mrider');
+// start a rider k across track TS (rider element RS) taking ms
+function rideTrack(TS,RS,P,ms,k){const t=$(TS),r=$(RS);if(!t||!r)return;P.start();r.className='rider r-'+k;r.innerHTML='<svg viewBox="0 0 64 40">'+RIDER_SVG[k]+'</svg>';t.style.setProperty('--dur',ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}
 var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};this.ms=(+qs.get('swapsec')||+qs.get('eventsec')||+C.swapEvery||+C.eventEvery||18)*1000;
   this.iv=setInterval(()=>this.tick(),this.ms);this.ride()},
   tick(){const b=document.body;if(b.classList.contains('portrait'))return;const f=$('#fcMini'),c=$('#bars');
@@ -770,7 +778,7 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
     if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
-  ride(){const t=$('#ptrack');if(!t)return;prints.start();const r=$('#rider'),k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];r.className='rider r-'+k;r.innerHTML='<svg viewBox="0 0 64 40">'+RIDER_SVG[k]+'</svg>';t.style.setProperty('--dur',this.ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}};
+  ride(){const k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];rideTrack('#ptrack','#rider',prints,this.ms,k)}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&h&&upcoming(hillEvents(h.id));if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     // owner options: eventCount (2 or 4 at a time, default 2), eventScroll (true: the card scrolls slowly through every upcoming event)
@@ -1171,9 +1179,9 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 // also works from file:// on a PC. ?cfg=0 skips the owner site.
 // welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
 function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w.classList.contains('quiet');if(!quiet&&(!C||C.welcome===false)){w.hidden=true;return}
-  $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src=F(C.logo);$('#wcLogo').alt=C.name||''}
+  $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){const lg=$('#wcLogo');lg.alt=C.name||'';let tried=0;/* logo didn't load: try the copy in the repo, then show the owner's name */lg.onerror=()=>{if(!tried++&&CUST){lg.src='customers/'+CUST+'/'+String(C.logo).split('/').pop();return}lg.removeAttribute('src');$('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+' '+(C.name||'')};lg.src=F(C.logo)}
   // stay up until the scene is painted (background art drawn a few frames, report rendered, webcam picture loaded), then fade; give up waiting after 25 s more
-  const left=quiet?300:Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now()),t0=performance.now()+left;
+  const left=quiet?300:Math.max(1500,(+C.welcomeSeconds||10)*1000-performance.now()),t0=performance.now()+left;
   const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
   const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
@@ -1191,13 +1199,13 @@ const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if
   pick(){const C=window.SG_CUSTOMER||{},m=C.maps&&C.maps[state.sel];if(!m)return null;const L=(Array.isArray(m)?m:[m]).map(x=>typeof x==='string'?{file:x}:x).filter(x=>x&&x.file);if(!L.length)return null;
     this.n=this.n||{};const i=(this.n[state.sel]||0)%L.length;return L[i]},
   src(){const it=this.pick();if(!it)return'';const f=it.file,cu=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');return /^https?:/.test(f)?f:(window.SG_RES||(x=>'customers/'+cu+'/'+x))(f)},
-  show(){const u=this.src(),v=$('#mapview');if(!u||document.body.classList.contains('portrait')||$('#bigcam').classList.contains('on'))return;const im=$('#mapImg');
+  show(){const u=this.src(),v=$('#mapview');if(document.hidden||!$('#welcome').hidden||!u||document.body.classList.contains('portrait')||$('#bigcam').classList.contains('on'))return;const im=$('#mapImg');
     const it=this.pick(),sel=state.sel;this.n[sel]=(this.n[sel]||0)+1;const go=()=>{const h=HILLS.find(x=>x.id===sel);$('#mapLab').textContent=(it.label||'Trail map')+(h?' · '+h.name:'');
       const L=$('#mapLogos');L.innerHTML='';const ol=$('#brandLogo');if(ol&&ol.getAttribute('src')){const i=new Image();i.src=ol.src;i.alt=ol.alt;L.append(i)}
-      if((window.SG_CUSTOMER||{}).mapLogos==='both'){const i=new Image();i.src='img/snowglass-logo.png';i.alt='Snowglass';L.append(i)}v.classList.add('on');v.setAttribute('aria-hidden','false');clearTimeout(this.t);
+      if((window.SG_CUSTOMER||{}).mapLogos==='both'){const i=new Image();i.src='img/snowglass-logo.png';i.alt='Snowglass';L.append(i)}v.classList.add('on');v.setAttribute('aria-hidden','false');clearTimeout(this.t);this.mi=(this.mi||0)+1;rideTrack('#mtrack','#mrider',mprints,(+((window.SG_CUSTOMER||{}).mapSeconds)||20)*1000,RIDERS[(this.mi*3)%RIDERS.length]);
       this.t=setTimeout(()=>this.hide(),(+((window.SG_CUSTOMER||{}).mapSeconds)||20)*1000)};
     if(im.getAttribute('src')===u&&im.complete)go();else{im.onload=go;im.src=u}},
-  hide(){const v=$('#mapview');v.classList.remove('on');v.setAttribute('aria-hidden','true')}};
+  hide(){const v=$('#mapview');v.classList.remove('on');mprints.stop();v.setAttribute('aria-hidden','true')}};
 $('#mapview').addEventListener('click',()=>trailMap.hide());addEventListener('keydown',()=>{if($('#mapview').classList.contains('on'))trailMap.hide()},true);
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const SG_SITE='https://snowglass.ca/';
@@ -1249,6 +1257,8 @@ function bwCams(){const N=window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.big
   const ord=Object.keys(lab);c.list=N.map(n=>[n,lab[n.replace(/_\d+$/,'')]||n.replace(/_\d+$/,'').replace(/^./,x=>x.toUpperCase())]).sort((a,b)=>{const i=ord.indexOf(a[0].replace(/_\d+$/,'')),j=ord.indexOf(b[0].replace(/_\d+$/,''));return(i<0?99:i)-(j<0?99:j)})}
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||+(window.SG_CUSTOMER||{}).camEvery||8):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
+// TV coming back on (or the page shown again): always the main screen, no map or big webcam left over; the next map comes a full mapEvery later
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;trailMap.hide();clearTimeout(trailMap.t);if(START_MODE==='wallpaper'&&window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()});
 }
 </script>
 </body>

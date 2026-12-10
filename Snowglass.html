@@ -408,7 +408,7 @@ body.wall.has-qr:not(.portrait) .ptrack{bottom:calc(var(--tb) + 13vh - 2.6vh)}
 .ptrack .ride{position:absolute;inset:0;transform:translateX(-100%);will-change:transform}
 .ptrack .ride::before{content:'';position:absolute;left:0;right:1.2vh;bottom:.1vh;height:.55vh;border-radius:99px;background:linear-gradient(90deg,rgba(230,244,255,0) 40%,rgba(230,244,255,.6))}
 .ptrack .rider{position:absolute;bottom:0;right:0;width:2.4vh;height:2.4vh;fill:#eef6ff;stroke:#eef6ff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.ptrack .rider path{fill:none}.ptrack .rider .bd{stroke:#8fd8ff;stroke-width:2.2}
+
 .ptrack.go .ride{animation:pride var(--dur,18s) linear forwards}
 @keyframes pride{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 /* small gold headings over the panels that take turns (same style as LIFTS) */
@@ -445,6 +445,16 @@ body.wall.show-events:not(.portrait) .evcard.scrolling .evlist{animation:evscrol
 .mapview img{width:100vw;height:100vh;object-fit:contain}
 .maplogos{position:absolute;right:1.6vw;bottom:2vh;display:flex;align-items:center;gap:1.2vw;padding:1vh 1.2vw;border-radius:12px;background:rgba(10,21,36,.82);box-shadow:0 4px 14px rgba(0,0,0,.45)}.maplogos:empty{display:none}.maplogos img{width:auto;height:clamp(18px,4.6vh,48px);object-fit:contain}
 .maplab{position:absolute;left:1.6vw;top:2vh;padding:.8vh 1vw;border-radius:10px;background:rgba(10,21,36,.75);font:700 clamp(11px,2.1vh,20px)/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+/* bigger countdown riders (snowboarder, skier, yeti, liftie, snow shower, cross-country skier, sled) with room above the line */
+body.wall:not(.portrait) .fcm,body.wall:not(.portrait) .chart,body.wall.ad-rot:not(.portrait) .adcard{bottom:calc(var(--tb) + 46px + 7.4vh)}
+body.wall.has-qr:not(.portrait) .fcm,body.wall.has-qr:not(.portrait) .chart{bottom:calc(var(--tb) + 13vh + 7.4vh)}
+body.wall:not(.portrait) .ptrack{height:6.4vh}
+.ptrack .rider{width:10.2vh!important;height:6.4vh!important;stroke:none!important;fill:none!important}.ptrack .rider svg{width:100%;height:100%;display:block;overflow:visible}
+.ptrack .ride::before{right:6vh;bottom:.35vh}
+body.wall:not(.portrait) .ptrack{opacity:.95}.ptrack .rider svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.r-liftie .wob{transform-origin:32px 38px;animation:wob 2.4s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.r-shower .fl{animation:flk 1.6s linear infinite}@keyframes flk{from{transform:translateY(-3px);opacity:.4}50%{opacity:1}to{transform:translateY(4px);opacity:.2}}
+.r-shower+*,.ptrack .ride:has(.r-shower)::before{opacity:.4}
 </style>
 </head>
 <body>
@@ -482,7 +492,7 @@ body.wall.show-events:not(.portrait) .evcard.scrolling .evlist{animation:evscrol
       </div>
       <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
       <div class="liftboard" id="lifts" hidden></div>
-      <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><svg class="rider" viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="2.2"/><path d="M13 6.6 10.6 11.8l3.6 2.4-1.2 4.6M10.6 11.8 6.8 13.4M13 8.4l4.2 1.6"/><path class="bd" d="M4 20.2 20.5 17.6"/></svg></div></div>
+      <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
     </div>
   </section>
@@ -687,6 +697,7 @@ function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'n
 const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0'};
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
+const RIDERS=["snowboarder","skier","yeti","liftie","shower","xc","sled"],RIDER_SVG={snowboarder:"<circle cx=\"36\" cy=\"7\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M31 12c3-1 7 0 8 3l5 5-2 2-5-3-1 6 5 6-3 2-7-6-1-7-8 1-1-3 8-2z\"/><path d=\"M17 37 50 33\" stroke=\"#8fd8ff\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"33\" r=\"1.4\" fill=\"#eef6ff\" opacity=\".6\"/><circle cx=\"8\" cy=\"30\" r=\"1\" fill=\"#eef6ff\" opacity=\".45\"/><circle cx=\"14\" cy=\"28\" r=\".9\" fill=\"#eef6ff\" opacity=\".4\"/>",skier:"<circle cx=\"40\" cy=\"10\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M35 14c4-1 7 1 7 4l-2 6 4 6-3 2-5-6-4 6-3-2 3-7-4-4 2-3z\"/><path d=\"M22 37h34M20 35h32\" stroke=\"#8fd8ff\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M38 20 28 30M34 20 24 31\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"32\" r=\"1.3\" fill=\"#eef6ff\" opacity=\".55\"/><circle cx=\"10\" cy=\"29\" r=\"1\" fill=\"#eef6ff\" opacity=\".4\"/>",yeti:"<path fill=\"#eef6ff\" d=\"M31 4c6-2 12 2 12 8 0 2 0 4 1 5l6 5-2 3-5-3c0 3 1 6 2 9l2 7h-5l-3-6-3 6h-5l1-7c-2 0-4-1-4-3l-5 3-2-3 6-5c0-4 0-9 1-12 0-4 1-6 3-7z\"/><path d=\"M33 7l1-3M38 6l1-3M29 9l-1-3\" stroke=\"#eef6ff\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><circle cx=\"35\" cy=\"11.5\" r=\"1.2\" fill=\"#1a2a40\"/><circle cx=\"40\" cy=\"11.5\" r=\"1.2\" fill=\"#1a2a40\"/><path d=\"M35.5 15q2 1.6 4 0\" stroke=\"#1a2a40\" stroke-width=\"1\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M20 38h30\" stroke=\"#eef6ff\" stroke-width=\"1\" opacity=\".35\"/>",liftie:"<g class=\"wob\"><circle cx=\"32\" cy=\"9\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M28 7a4 4 0 0 1 8 0z\"/><circle cx=\"32\" cy=\"2.6\" r=\"1.6\" fill=\"#8fd8ff\"/><path fill=\"#eef6ff\" d=\"M28 14h8l2 11h-3l-1 13h-3l-1-9-1 9h-3l-1-13h-3z\"/><path d=\"M36 16l5 4\" stroke=\"#eef6ff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"17\" width=\"5\" height=\"6\" rx=\"1\" fill=\"#f2b33d\"/><rect x=\"40\" y=\"16\" width=\"5\" height=\"2\" rx=\"1\" fill=\"#fff\"/><path d=\"M45 18.5h1.5v3H45\" stroke=\"#f2b33d\" stroke-width=\"1\" fill=\"none\"/></g>",shower:"<path fill=\"#eef6ff\" opacity=\".9\" d=\"M20 16a6 6 0 0 1 9-5 8 8 0 0 1 15 2 5 5 0 0 1 1 10H22a5 5 0 0 1-2-7z\"/><g class=\"fl\" fill=\"#eef6ff\"><circle cx=\"25\" cy=\"27\" r=\"1.3\"/><circle cx=\"32\" cy=\"31\" r=\"1.1\"/><circle cx=\"39\" cy=\"27\" r=\"1.3\"/><circle cx=\"29\" cy=\"35\" r=\"1\"/><circle cx=\"43\" cy=\"33\" r=\"1.1\"/><circle cx=\"36\" cy=\"37\" r=\".9\"/></g>",xc:"<circle cx=\"34\" cy=\"6\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M31 11h6l2 9 6 8-3 2-5-6-2 4-6 8-3-2 5-8-1-6-5 4-2-2 6-6z\"/><path d=\"M14 37h28M30 37h28\" stroke=\"#8fd8ff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M37 13 47 37M31 14 22 37\" stroke=\"#eef6ff\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>",sled:"<circle cx=\"46\" cy=\"7\" r=\"3.8\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M43 12h6l2 10-2 1 1 15h-3l-2-9-2 9h-3l1-15-2-1z\"/><path d=\"M43 16 34 26\" stroke=\"#eef6ff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M34 26 24 31\" stroke=\"#eef6ff\" stroke-width=\".8\" opacity=\".8\"/><circle cx=\"17\" cy=\"24\" r=\"2.8\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M14 22a3 3 0 0 1 6 0z\"/><path fill=\"#eef6ff\" d=\"M14 27h6l1 6h-8z\"/><path d=\"M8 35h18q3 0 3-3\" stroke=\"#8fd8ff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M9 35l-1-2\" stroke=\"#8fd8ff\" stroke-width=\"2\" stroke-linecap=\"round\"/>"};
 // one beat (swapEvery, default 18 s) switches both pairs together: conditions tiles <-> events card, forecast cards <-> 7-day chart.
 // A small snowboarder rides along the bottom of the panel area as the countdown to the next switch.
 var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};this.ms=(+qs.get('swapsec')||+qs.get('eventsec')||+C.swapEvery||+C.eventEvery||18)*1000;
@@ -696,7 +707,7 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
     if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
-  ride(){const t=$('#ptrack');if(!t)return;t.style.setProperty('--dur',this.ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}};
+  ride(){const t=$('#ptrack');if(!t)return;const r=$('#rider'),k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];r.className='rider r-'+k;r.innerHTML='<svg viewBox="0 0 64 40">'+RIDER_SVG[k]+'</svg>';t.style.setProperty('--dur',this.ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     // owner options: eventCount (2 or 4 at a time, default 2), eventScroll (true: the card scrolls slowly through every upcoming event)
@@ -994,6 +1005,7 @@ const scene=(()=>{
     // while a painting is still loading, keep the last painting (or a plain night sky) instead of drawing the old generated mountains
     if(A===WAIT){if(lastArt)A=lastArt;else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
     // a new painting fades in over the previous one
+    window.SG_SCENE_OK=(window.SG_SCENE_OK||0)+1;
     if(A&&lastArt&&A!==lastArt){fadeFrom=lastArt;fadeT0=now}
     if(A)lastArt=A;
     if(A){const paint=(I,al)=>{const k=Math.max(W/I.naturalWidth,H/I.naturalHeight),iw=I.naturalWidth*k,ih=I.naturalHeight*k;g.globalAlpha=al;g.drawImage(I,(W-iw)/2,(H-ih)*.6,iw,ih);g.globalAlpha=1};
@@ -1096,7 +1108,12 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 // welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
 function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
   $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src=F(C.logo);$('#wcLogo').alt=C.name||''}
-  const left=Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now());setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)},left)}
+  // stay up until the scene is painted (background art drawn a few frames, report rendered, webcam picture loaded), then fade; give up waiting after 25 s more
+  const left=Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now()),t0=performance.now()+left;
+  const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
+  const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
+  const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
+$('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
 // owner ad in the panel rotation (adEvery, default 3: every third beat takes the forecast/chart spot); adEvery:0 keeps it always on screen
 function adSetup(C){const ae=C.adEvery==null?3:+C.adEvery,q=$('#brandQr'),l=$('#brandLogo');if(!(ae>0)||!(C.logo||C.qr))return;
   const el=$('#adcard'),b=$('#brand');el.innerHTML='';const a=document.createElement(b.href?'a':'div');if(b.href){a.href=b.href;a.target='_blank';a.rel='noopener'}a.className='adin';

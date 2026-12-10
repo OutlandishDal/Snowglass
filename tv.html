@@ -1186,6 +1186,15 @@ function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w
   const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
 $('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
+// TV turned back on (page was paused/hidden 2+ minutes, no reload): show the owner's welcome again for welcomeSeconds, then fade to the main screen
+const wakeWelcome={off:0,beat:Date.now(),
+  show(){const C=window.SG_CUSTOMER,w=$('#welcome');if(!CUST||!C||C.welcome===false||!w||qs.get('welcome')==='0'||START_MODE!=='wallpaper')return;
+    clearTimeout(this.t);w.classList.remove('quiet','out');w.hidden=false;const inn=w.querySelector('.wc-in');if(inn){inn.style.animation='none';void inn.offsetWidth;inn.style.animation=''}
+    this.t=setTimeout(()=>{w.classList.add('out');setTimeout(()=>{if(w.classList.contains('out'))w.hidden=true},1300)},(+C.welcomeSeconds||10)*1000)},
+  check(away){if(away>=120000)this.show()}};window.SG_WAKE=wakeWelcome;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wakeWelcome.off=Date.now();return}if(wakeWelcome.off){wakeWelcome.check(Date.now()-wakeWelcome.off);wakeWelcome.off=0;wakeWelcome.beat=Date.now()}});
+// the TV app pauses all timers while the screen is off, which may not show up as a visibility change: a long gap between heartbeats means the same
+setInterval(()=>{const n=Date.now(),gap=n-wakeWelcome.beat;wakeWelcome.beat=n;if(!document.hidden&&gap>=120000){wakeWelcome.check(gap);trailMap.hide();clearTimeout(trailMap.t);if(window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()}},5000);
 // owner ad in the panel rotation (adEvery, default 3: every third beat takes the forecast/chart spot); adEvery:0 keeps it always on screen
 function adSetup(C){const ae=C.adEvery==null?3:+C.adEvery,q=$('#brandQr'),l=$('#brandLogo');if(!(ae>0)||!(C.logo||C.qr))return;
   const el=$('#adcard'),b=$('#brand');el.innerHTML='';const a=document.createElement(b.href?'a':'div');if(b.href){a.href=b.href;a.target='_blank';a.rel='noopener'}a.className='adin';

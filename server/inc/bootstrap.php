@@ -114,7 +114,7 @@ function migrate(PDO $pdo): void {
         ALTER TABLE owners ADD COLUMN look TEXT NOT NULL DEFAULT 'globe';
         ALTER TABLE owners ADD COLUMN welcome INTEGER NOT NULL DEFAULT 1;
         ALTER TABLE owners ADD COLUMN welcome_text TEXT NOT NULL DEFAULT 'Welcome to';
-        ALTER TABLE owners ADD COLUMN welcome_seconds INTEGER NOT NULL DEFAULT 15;
+        ALTER TABLE owners ADD COLUMN welcome_seconds INTEGER NOT NULL DEFAULT 10;
         ALTER TABLE owners ADD COLUMN swap_every INTEGER NOT NULL DEFAULT 18;
         PRAGMA user_version = 3;");
     }

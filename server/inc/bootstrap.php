@@ -148,6 +148,11 @@ function migrate(PDO $pdo): void {
         ALTER TABLE tvs ADD COLUMN guest_until INTEGER;
         PRAGMA user_version = 7;");
     }
+    if ($v < 8) {
+        // events card: 2 or 4 rows, optional slow scroll through all upcoming events
+        $pdo->exec("ALTER TABLE owners ADD COLUMN event_count INTEGER NOT NULL DEFAULT 2;
+            ALTER TABLE owners ADD COLUMN event_scroll INTEGER NOT NULL DEFAULT 0; PRAGMA user_version = 8;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -297,6 +302,7 @@ function customer_config(array $o): array {
     $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
         'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour'],
         'events' => (bool)$o['events'], 'eventDays' => (int)$o['event_days'],
+        'eventCount' => (int)$o['event_count'] === 4 ? 4 : 2, 'eventScroll' => (bool)$o['event_scroll'],
         'adEvery' => (int)$o['ad_every'], 'camEvery' => (int)$o['cam_every'],
         'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
         'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],

@@ -66,8 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // the start hill goes first, the rest keep the list order
             $hills = array_values(array_unique(array_merge([$hill], $hills)));
             $days = max(1, min(365, (int)($_POST['event_days'] ?? 21)));
-            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, events=?, event_days=?, alerts=?, updated_at=? WHERE id=?')
-                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $days,
+            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, events=?, event_days=?, event_count=?, event_scroll=?, alerts=?, updated_at=? WHERE id=?')
+                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $days, (int)($_POST['event_count'] ?? 2) === 4 ? 4 : 2, empty($_POST['event_scroll']) ? 0 : 1,
                     empty($_POST['alerts']) ? 0 : 1, time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
@@ -298,6 +298,8 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <div class="row">
       <label class="check"><input type="checkbox" name="events" value="1" <?= $o['events'] ? 'checked' : '' ?>> Show the resort's upcoming events, taking turns with the conditions tiles</label>
       <label>Events starting within <small>(days)</small><input type="number" name="event_days" min="1" max="365" value="<?= (int)$o['event_days'] ?>"></label>
+      <label>Events on the card<select name="event_count"><option value="2" <?= (int)$o['event_count'] !== 4 ? 'selected' : '' ?>>2 (larger)</option><option value="4" <?= (int)$o['event_count'] === 4 ? 'selected' : '' ?>>4 (compact)</option></select></label>
+      <label class="check"><input type="checkbox" name="event_scroll" value="1" <?= $o['event_scroll'] ? 'checked' : '' ?>> Slowly scroll through all upcoming events</label>
     </div>
     <button>Save hills and news</button>
   </form>

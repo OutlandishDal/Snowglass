@@ -491,6 +491,22 @@ body.wall .harr{display:grid;place-items:center;flex:none;width:clamp(26px,5vh,5
 body.wall .harr:hover,body.wall .harr:focus-visible{opacity:1;background:rgba(92,196,255,.35);outline:none}
 body.wall.portrait .hrow{justify-content:center}
 body.wall .wbar #wPrev,body.wall .wbar #wNext{display:none}
+/* options menu top left (three lines) beside the Snowglass logo, which has no box behind it */
+.sgmenu{display:none}
+body.wall .sgmenu{display:flex;align-items:center;gap:1vw;position:absolute;left:2vw;top:1.6vh;z-index:8}
+body.wall.os:not(.portrait) .sgmenu{left:3.2vw;top:4.2vh}body.wall.has-alert:not(.portrait) .sgmenu{top:7.6vh}body.wall.os.has-alert:not(.portrait) .sgmenu{top:8.6vh}
+body.wall .sgmenu .wlogo,body.wall.os:not(.portrait) .sgmenu .wlogo,body.wall.has-alert:not(.portrait) .sgmenu .wlogo{position:static;height:clamp(24px,6.2vh,70px);padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.mbtn{display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,.6vh,6px);width:clamp(30px,5.4vh,56px);height:clamp(30px,5.4vh,56px);padding:0 clamp(7px,1.2vh,13px);border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(10,21,36,.45);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mbtn i{display:block;height:clamp(2px,.35vh,4px);border-radius:2px;background:#eaf3fb}
+.mbtn:hover,.mbtn:focus-visible,.mbtn[aria-expanded=true]{background:rgba(92,196,255,.35);outline:none}
+.mpop{position:absolute;left:0;top:calc(100% + 1vh);min-width:clamp(180px,24vw,320px);display:flex;flex-direction:column;gap:.4vh;padding:1.2vh .8vw;border-radius:14px;background:linear-gradient(165deg,rgba(21,40,63,.96),rgba(10,21,36,.97));border:1px solid rgba(160,200,240,.22);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.mpop[hidden]{display:none}
+.mpop b{font:700 clamp(11px,1.9vh,18px)/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;padding:.4vh .6vw .8vh}
+body.wall .mpop button.wv{display:block;width:100%;min-height:clamp(30px,5vh,52px);padding:0 .8vw;text-align:left;border:0;border-radius:9px;background:transparent;color:#eaf3fb;font:600 clamp(13px,2.4vh,24px)/1.2 "Barlow Condensed",sans-serif;letter-spacing:.04em;cursor:pointer}
+body.wall .mpop button.wv:hover,body.wall .mpop button.wv:focus-visible{background:rgba(92,196,255,.3);outline:none}
+body.wall .mpop button[hidden]{display:none}
+body.wall .wallmenu{display:none!important}
+body.wall.portrait .sgmenu{position:relative;left:auto;top:auto;justify-content:center;margin:18px auto -6px}
 </style>
 </head>
 <body>
@@ -513,7 +529,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b></div></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -835,7 +851,7 @@ const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',min
 function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').textContent;fitPlaque()}
 function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
-function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Scene':'Webcams';
+function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show the scene':'Show the webcams';
   if(!on)return;const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
   if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // load the next still off-screen, then fade it in so the globe never flashes empty
@@ -1192,6 +1208,9 @@ function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w
   const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
   const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
+// options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s
+const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menuBtn');if(b){menu.open($('#menuPop').hidden);return}if(e.target.closest&&e.target.closest('#menuPop button'))setTimeout(()=>menu.open(false),150);else if(!(e.target.closest&&e.target.closest('#menuPop')))menu.open(false)},true);
 $('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
 // TV turned back on (page was paused/hidden 2+ minutes, no reload): show the owner's welcome again for welcomeSeconds, then fade to the main screen
 const wakeWelcome={off:0,beat:Date.now(),
@@ -1238,13 +1257,13 @@ if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
-  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚':'▶';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
+  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚  Pause hill tour':'▶  Resume hill tour';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start();swap.start();applyLook()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap

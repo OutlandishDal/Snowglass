@@ -12,6 +12,7 @@ Plain PHP 8 + SQLite, made for IONOS shared web hosting (no build step, no Compo
 | `setup.php` | first run only: makes the admin account (closed once any account exists) |
 | `login.php`, `invite.php`, `account.php` | sign-in, invite/reset link, change password |
 | `api/tv.php` | the TV app checks in here every 10 minutes |
+| `tv/` | snowglass.ca/tv: short link for the Downloader app, redirects to the latest APK |
 | `api/customer.php?c=<id>` | an owner's branding for `tv.html?c=<id>` (script, or `&f=json`) |
 | `inc/` | shared code; `inc/config.php` (host only) overrides settings, see `config.sample.php` |
 | `data/` | the SQLite database (host only, blocked from the web) |

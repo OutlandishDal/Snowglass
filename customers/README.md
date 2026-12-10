@@ -31,7 +31,8 @@ staying on screen (default 3; `0` keeps it always on screen). `camEvery`: second
 events card swap, and so do the forecast cards and the 7-day snowfall chart; a small snowboarder rides along the bottom as the countdown.
 
 Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false: the resort's events card
-takes the place of the conditions tiles and the two swap back and forth), `eventDays` (only events starting within this many days, default 21) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift
+takes the place of the conditions tiles and the two swap back and forth), `eventDays` (only events starting within this many days, default 21), `eventCount` (events shown at a time, 2 or 4,
+default 2), `eventScroll` (true: the card scrolls slowly through all upcoming events instead) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift
 closures, across the top of the screen). Both default to on.
 The sources for each hill are set in `scripts/update.py` (`events` and `alert` entries of that resort).
 

@@ -428,6 +428,17 @@ body.wall.show-ad:not(.portrait) .fcm,body.wall.show-ad:not(.portrait) .chart{op
 .adqr{height:clamp(70px,17vh,190px);aspect-ratio:1;border-radius:8px;background:#fff;padding:.5vh}
 .adtx{display:flex;flex-direction:column;gap:.8vh;min-width:0}.adlogo{max-width:100%;max-height:7vh;object-fit:contain;object-position:left}
 .adtx b{font:600 clamp(14px,3vh,30px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em}.adtx em{font-style:normal;font-size:clamp(10px,1.8vh,16px);opacity:.75}
+/* room under the bottom panels for the snowboarder countdown */
+body.wall:not(.portrait) .fcm,body.wall:not(.portrait) .chart,body.wall.ad-rot:not(.portrait) .adcard{bottom:calc(var(--tb) + 46px + 3.6vh)}
+body.wall.has-qr:not(.portrait) .fcm,body.wall.has-qr:not(.portrait) .chart{bottom:calc(var(--tb) + 13vh + 3.6vh)}
+body.wall:not(.portrait) .ptrack{bottom:calc(var(--tb) + 46px + .5vh)}body.wall.has-qr:not(.portrait) .ptrack{bottom:calc(var(--tb) + 13vh + .5vh)}
+/* events card options: compact rows (4 at a time or scrolling) and a slow scroll through all upcoming events */
+body.wall:not(.portrait) .evcard.compact .ev span{display:none}
+body.wall:not(.portrait) .evcard.compact .ev{padding:.55vh 0;align-items:center}
+body.wall:not(.portrait) .evcard.compact .ev img,body.wall:not(.portrait) .evcard.compact .ev>i{width:auto;height:5.4vh;min-width:0}
+body.wall:not(.portrait) .evcard.scrolling .evwin{height:26vh;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+body.wall.show-events:not(.portrait) .evcard.scrolling .evlist{animation:evscroll var(--d,18s) linear infinite}
+@keyframes evscroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 </style>
 </head>
 <body>
@@ -681,8 +692,12 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
   ride(){const t=$('#ptrack');if(!t)return;t.style.setProperty('--dur',this.ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
-    const n=document.body.classList.contains('portrait')?E.length:2,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);this.i=(this.i+pick.length)%E.length;
-    const el=$('#evcard');el.innerHTML=`<h3>${document.body.classList.contains('portrait')?"What's on at "+esc(h.name):'Events'}</h3>`+pick.map(e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`).join('');
+    // owner options: eventCount (2 or 4 at a time, default 2), eventScroll (true: the card scrolls slowly through every upcoming event)
+    const C=window.SG_CUSTOMER||{},por=document.body.classList.contains('portrait'),scroll=!por&&(qs.get('evscroll')?qs.get('evscroll')!=='0':C.eventScroll===true)&&E.length>2,
+      cnt=Math.max(1,Math.min(6,+qs.get('evcount')||+C.eventCount||2)),n=por||scroll?E.length:cnt,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);if(!scroll)this.i=(this.i+pick.length)%E.length;
+    const row=e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`;
+    const el=$('#evcard');el.classList.toggle('compact',!por&&(scroll||cnt>2));el.classList.toggle('scrolling',scroll);
+    el.innerHTML=`<h3>${por?"What's on at "+esc(h.name):'Events'}</h3>`+(scroll?`<div class="evwin"><div class="evlist" style="--d:${(typeof swap!=='undefined'?swap.ms:18000)}ms">${pick.map(row).join('')}${pick.map(row).join('')}</div></div>`:pick.map(row).join(''));
     if(!document.body.classList.contains('portrait'))this.place();document.body.classList.add('show-events')},
   place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
     Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},

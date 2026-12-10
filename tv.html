@@ -319,7 +319,8 @@ body.wall.has-alert:not(.portrait) .stage.camview .globe:not(.nogl){width:min(40
 body.wall:not(.portrait) .evcard{display:block;position:absolute;left:55vw;right:2.6vw;bottom:calc(var(--tb) + 46px);padding:1.4vh 1.2vw;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.78),rgba(10,20,36,.88));border:1px solid rgba(230,242,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .6s,transform .6s}
 body.wall.has-qr:not(.portrait) .evcard{bottom:calc(var(--tb) + 13vh)}
 body.wall.show-events:not(.portrait) .evcard{opacity:1;transform:none}
-body.wall.show-events:not(.portrait) .chart,body.wall.show-events:not(.portrait) .fcm{opacity:0;transition:opacity .6s}
+body.wall:not(.portrait) .stats{transition:opacity .6s}body.wall.show-events:not(.portrait) .stats{opacity:0;pointer-events:none}
+body.wall:not(.portrait) .evcard{box-sizing:border-box}body.wall:not(.portrait) .evcard .ev img,body.wall:not(.portrait) .evcard .ev>i{width:22%;min-width:44px}
 body.wall .chart,body.wall .fcm{transition:opacity .6s}
 .evcard h3{margin:0 0 1vh;font:700 clamp(13px,2.6vh,24px)/1 "Barlow Condensed",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffd27a}
 .ev{display:flex;gap:1vw;align-items:flex-start;padding:.9vh 0;border-top:1px solid rgba(255,255,255,.12)}.ev:first-of-type{border-top:0}
@@ -361,9 +362,39 @@ body.wall.portrait .wbar{position:fixed;left:50%;right:auto;bottom:12px;transfor
 body.wall.portrait .wbar .wm span{min-width:96px;font-size:14px}body.wall.portrait .wbar .wm button,body.wall.portrait .wbar button.wv{min-height:40px;min-width:40px;font-size:14px}
 body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;font-size:12px;text-align:center;z-index:6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* picture-frame look (owner option look:'frame' or ?look=frame): the cam in a plain wooden frame with a mat, calmer than the globe */
+body.wall .globe,body.wall .globe:focus{outline:none;-webkit-tap-highlight-color:transparent}
+body.look-frame .globe .gimg,body.look-frame #gsnow,body.look-frame .globe .mound,body.look-frame .globe .shine,body.look-frame .globe .gdots{display:none!important}
+body.wall.look-frame .stage.camview .globe:not(.nogl){aspect-ratio:3/2;width:min(41vw,calc((100vh - var(--tb) - 120px)*3/2));transform:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 3vh)}
+body.look-frame .globe:not(.nogl) .gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border-radius:2px;background:#eee8dd;border:2.2cqw solid;border-color:#5b3e23 #3d2916 #2b1c0f #4a3219;box-shadow:inset 0 2px 10px rgba(0,0,0,.3)}
+body.look-frame .globe:not(.nogl) .gl img{inset:3cqw;width:calc(100% - 6cqw);height:calc(100% - 6cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
+body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:.4cqw;transform:translateX(-50%);width:30%;height:auto;padding:.7cqw 1cqw;border-radius:3px;background:linear-gradient(180deg,#ecd58f,#c39a48 55%,#a9802f);box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,240,200,.6)}
+body.look-frame .globe:not(.nogl) .plq b{color:#2f1f0e;font-size:2.3cqw;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+body.look-frame .globe:not(.nogl) .plq span{color:#4a3317;font-size:1.25cqw;text-shadow:none}
+body.look-frame .globe:not(.nogl) .gnav{top:auto;bottom:.9cqw;color:#f3e2b4;font-size:1.8cqw}
+body.look-frame #gPrev{left:31%}body.look-frame #gNext{right:31%}
+body.look-frame .globe:not(.nogl) .camtime{left:auto;right:4.5cqw;top:4.5cqw;bottom:auto;transform:none}
+body.wall.look-frame.portrait .stage.camview .globe:not(.nogl){width:min(92vw,460px)!important}
+/* landscape wall: the 7-day chart and the forecast cards share one spot and take turns (body.alt-chart = chart showing) */
+body.wall:not(.portrait) .chart{left:55vw;bottom:calc(var(--tb) + 46px)}
+body.wall.has-qr:not(.portrait) .chart{bottom:calc(var(--tb) + 13vh)}
+body.wall:not(.portrait):not(.alt-chart) .chart{opacity:0;pointer-events:none}
+body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
+/* owner welcome screen at startup (TV links with ?c=): covers the page while data and pictures load */
+.welcome{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#1d3a5c 0%,#0c1a2c 55%,#060d18 100%);transition:opacity 1.2s ease}
+.welcome[hidden]{display:none}.welcome.out{opacity:0;pointer-events:none}
+.welcome::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 40% 20%,rgba(90,220,170,.18),transparent 70%),radial-gradient(ellipse 50% 25% at 65% 15%,rgba(120,160,255,.14),transparent 70%)}
+.wc-in{position:relative;text-align:center;opacity:0;transform:translateY(10px);animation:wcin 1.4s .3s ease forwards}
+.wc-in h1{margin:0 0 3vh;font:500 clamp(22px,5.2vh,56px)/1.1 Barlow,sans-serif;letter-spacing:.06em;color:#eaf3fb;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.wc-in img{display:block;margin:0 auto;width:min(70vw,900px);max-height:30vh;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}.wc-in img:not([src]){display:none}
+.wc-sg{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);height:clamp(18px,4.5vh,44px);opacity:.55}
+@keyframes wcin{to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
+<script>/[?&]c=[a-z0-9-]/i.test(location.search)&&!/[?&]welcome=0/.test(location.search)&&(document.getElementById('welcome').hidden=false)</script>
 <header>
   <div class="brand"><img class="sglogo" src="img/snowglass-logo.png" alt="Snowglass"></div>
   <div class="seg" role="group" aria-label="Province">
@@ -600,13 +631,22 @@ function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'n
 const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0'};
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
+var swap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{},ms=(+qs.get('swapsec')||+C.swapEvery||18)*1000;
+  const go=()=>{const b=document.body,f=$('#fcMini'),c=$('#bars');if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')};
+  clearTimeout(this.t);this.t=setTimeout(()=>{go();this.iv=setInterval(go,ms)},ms/2)}};
 const events={i:0,t:0,on:false,
-  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper')return;
+  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     const n=document.body.classList.contains('portrait')?E.length:2,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);this.i=(this.i+pick.length)%E.length;
     const el=$('#evcard');el.innerHTML=`<h3>What's on at ${esc(h.name)}</h3>`+pick.map(e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`).join('');
-    document.body.classList.add('show-events');clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),(+((window.SG_CUSTOMER||{}).eventSeconds)||14)*1000)},
+    if(!document.body.classList.contains('portrait'))this.place();document.body.classList.add('show-events')},
+  place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
+    Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
   hide(){document.body.classList.remove('show-events')},
-  start(){clearInterval(this.iv);this.iv=setInterval(()=>{if(!document.body.classList.contains('portrait'))this.show()},(+qs.get('eventsec')||+((window.SG_CUSTOMER||{}).eventEvery)||120)*1000)}};
+  // landscape: the events card takes the conditions tiles' place and the two swap every eventEvery / eventSeconds (default 18 s each)
+  start(){clearTimeout(this.cy);const C=window.SG_CUSTOMER||{},on=(+qs.get('eventsec')||+C.eventEvery||18)*1000,ev=(+qs.get('eventsec')||+C.eventSeconds||18)*1000;
+    const cyc=()=>{if(document.body.classList.contains('portrait')){this.cy=setTimeout(cyc,on);return}
+      if(document.body.classList.contains('show-events')){this.hide();this.cy=setTimeout(cyc,on)}else{this.show();this.cy=setTimeout(cyc,document.body.classList.contains('show-events')?ev:on)}};
+    this.cy=setTimeout(cyc,on)}};
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
@@ -666,12 +706,12 @@ const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||
 const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,shake=0,k={snow:0,rain:0,ice:false,fog:false,wind:0,frost:0};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){const r=c.getBoundingClientRect();W=r.width;c.width=W*1.5;c.height=W*1.5;g.setTransform(1.5,0,0,1.5,0,0)}
-  function mk(top,kind){return{kind,x:Math.random()*W,y:top?-8:Math.random()*W,r:kind==='rain'?1:.8+Math.random()*2.2,vx:0,vy:kind==='rain'?4+Math.random()*3:.25+Math.random()*.5,ph:Math.random()*6}}
+  function mk(top,kind){return{kind,x:Math.random()*W,y:top?-8:Math.random()*W,r:kind==='rain'?1:.6+Math.random()*1.4,vx:0,vy:kind==='rain'?4+Math.random()*3:.25+Math.random()*.5,ph:Math.random()*6}}
   function set(x){if(!W)size();
     const rate=x?Math.max(x.snowNow||0,[71,73,75,77,85,86].includes(x.code)?.3:0):0,wet=x&&(x.rain>0||[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(x.code));
     k={snow:rate,rain:wet?Math.max(.3,x.rain||0):0,ice:!!x&&wet&&(x.temp<=0.5||[56,57,66,67].includes(x.code)),fog:!!x&&([45,48].includes(x.code)||!!x.fog),
        wind:x?-Math.sin(x.dir*Math.PI/180)*x.wind:0,frost:x?Math.max(0,Math.min(1,(-x.temp-5)/15)):0};
-    const nSnow=Math.round(rate>0?60+Math.min(260,rate*180):18),nRain=k.rain?Math.round(40+Math.min(140,k.rain*80)):0;
+    const nSnow=Math.round(rate>0?22+Math.min(60,rate*50):8),nRain=k.rain?Math.round(16+Math.min(50,k.rain*30)):0;
     P=[...Array.from({length:nSnow},()=>mk(false,'snow')),...Array.from({length:nRain},()=>mk(false,'rain'))];
     const lab=[rate>0?'Snowing':'',k.ice?'Freezing rain':k.rain?'Rain':'',k.fog?'Fog':'',Math.abs(k.wind)>30?'Windy':'',k.frost>.3?'Bitter cold':''].filter(Boolean);
     window.sgCondLab=lab;const gn=$('#gNew');gn.textContent=[gn.dataset.base,...lab].filter(Boolean).join(' · ');fitPlaque();
@@ -681,9 +721,9 @@ const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,sh
     if(false&&k.fog){for(let i=0;i<3;i++){const y=W*(.35+i*.2)+Math.sin(t/3000+i)*8,xo=((t/(60+i*25))%(W*2))-W;const fg=g.createRadialGradient(W/2+xo*.3,y,0,W/2+xo*.3,y,W*.7);fg.addColorStop(0,'rgba(235,240,245,.38)');fg.addColorStop(1,'rgba(235,240,245,0)');g.fillStyle=fg;g.fillRect(0,0,W,W)}}
     for(const p of P){
       if(shake>0&&p.kind==='snow'){p.vx+=(Math.random()-.5)*.9;p.vy-=Math.random()*.5}
-      if(p.kind==='rain'){p.x+=drift*6;p.y+=p.vy;g.strokeStyle=k.ice?'rgba(200,235,255,.85)':'rgba(220,235,250,.6)';g.lineWidth=k.ice?1.4:1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-drift*6,p.y-(k.ice?6:10));g.stroke();
+      if(p.kind==='rain'){p.x+=drift*6;p.y+=p.vy;g.strokeStyle=k.ice?'rgba(200,235,255,.6)':'rgba(220,235,250,.35)';g.lineWidth=k.ice?1.4:1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-drift*6,p.y-(k.ice?6:10));g.stroke();
         if(k.ice&&p.y>W*.8){g.fillStyle='rgba(235,250,255,.9)';g.fillRect(p.x-1,p.y-1,2,2)}}
-      else{p.vx=p.vx*.96+drift*gust*.04;p.vy=p.vy*.97+.018;p.x+=p.vx+(reduce?0:Math.sin(t/900+p.ph)*.25);p.y+=p.vy;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+      else{p.vx=p.vx*.96+drift*gust*.04;p.vy=p.vy*.97+.018;p.x+=p.vx+(reduce?0:Math.sin(t/900+p.ph)*.25);p.y+=p.vy;g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
       if(p.y>W*.86)Object.assign(p,mk(true,p.kind));if(p.x<-4)p.x+=W+8;if(p.x>W+4)p.x-=W+8;if(p.y<-12)p.y=-12}
     if(k.ice||k.frost>0){const a=k.ice?.55:k.frost*.5;const fr=g.createRadialGradient(W/2,W/2,W*.32,W/2,W/2,W*.5);fr.addColorStop(0,'rgba(220,240,255,0)');fr.addColorStop(1,`rgba(225,242,255,${a})`);g.fillStyle=fr;g.fillRect(0,0,W,W);
       g.strokeStyle=`rgba(255,255,255,${a*.8})`;g.lineWidth=.8;const R=rand(3);for(let i=0;i<26;i++){const ang=R()*Math.PI*2,r0=W*.5,len=W*(.04+R()*.07),cx=W/2+Math.cos(ang)*r0,cy=W/2+Math.sin(ang)*r0;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx-Math.cos(ang)*len,cy-Math.sin(ang)*len);g.stroke()}}
@@ -723,7 +763,7 @@ function render(){
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
   $('#hName').textContent=h.name;$('#wName').textContent=h.name;
-  camRender();fcRender(h);liftRender(h);alertRender(h);if(document.body.classList.contains('portrait'))events.show();
+  camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
   const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
@@ -983,19 +1023,23 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 // Wallpaper: tour a few hills (default Big White and Whistler), a new hill every 30 s, webcams every 5 s
 const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=>HILLS.some(h=>h.id===id));
 // Owner branding for TVs in rentals: ?c=<id> loads the owner's settings, which set window.SG_CUSTOMER =
-// {name, logo, link, hill, hills, tour, qr}. They come from the owner site (snowglass.ca, where owners edit
+// {name, logo, link, hill, hills, tour, qr, ...}. They come from the owner site (snowglass.ca, where owners edit
 // them); if that can't be reached, from customers/<id>/config.js in this repo. A script (not JSON), so it
 // also works from file:// on a PC. ?cfg=0 skips the owner site.
+// welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
+function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
+  $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src=F(C.logo);$('#wcLogo').alt=C.name||''}
+  const left=Math.max(1500,(+C.welcomeSeconds||8)*1000-performance.now());setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)},left)}
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const SG_SITE='https://snowglass.ca/';
 function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;
-  sc.onerror=()=>{sc.remove();if(fallback)fallback()};
-  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;
+  sc.onerror=()=>{sc.remove();if(fallback)fallback();else $('#welcome').hidden=true};
+  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;welcome(C,F);
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      events.start();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
+      events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
   document.head.append(sc)}
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
@@ -1007,10 +1051,20 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
+// keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
+// chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap
+function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
+  if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
+  const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;
+  const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?14:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;
+  g.style.width=Math.max(160,room/((1-top)*r.height/r.width))+'px'}
+// how the cam is shown: 'globe' (snow globe, default) or 'frame' (picture frame); owner config look:, or ?look=
+function applyLook(){const l=qs.get('look')||(window.SG_CUSTOMER||{}).look||'globe';document.body.classList.toggle('look-frame',l==='frame');$('#globe').title=l==='frame'?'Click for a bigger view':'Click to shake';fitGlobe()}
+addEventListener('resize',()=>requestAnimationFrame(()=>{fitGlobe();if(document.body.classList.contains('show-events')&&!document.body.classList.contains('portrait'))events.place()}));document.fonts&&document.fonts.ready.then(()=>fitGlobe());
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
-setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h)liftRender(h)},60*1000);
+setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h){liftRender(h);fitGlobe()}},60*1000);
 // when the cam still was taken: the cam server's Last-Modified, read here where the host allows it,
 // otherwise as recorded by the data job (resort-data.js _cams.times). No time known = no label.
 const camTimes={};

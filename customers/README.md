@@ -15,9 +15,18 @@ The owner's TV opens `https://outlandishdal.github.io/Snowglass/tv.html?c=<id>`.
 Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel`, `hill` (start hill),
 `hills` (hills the arrows step through), `tour` (change hill on its own), `qr` (optional QR code image of the link, shown on TVs; make one with any QR generator) and `qrLabel`.
 
-Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false, show the resort's
-events calendar now and then), `eventEvery` (seconds between showings, default 120), `eventSeconds` (how long it stays, default 14)
-and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift closures, across the top of the screen). Both default to on.
+`look`: how the webcam is shown, `'globe'` (snow globe, the default) or `'frame'` (picture frame, calmer). A TV link can
+override it with `&look=globe` or `&look=frame`.
+
+`welcome`: text shown above the logo on a welcome screen when the TV starts (default `'Welcome to'`; `false` turns the
+welcome screen off) and `welcomeSeconds` (default 8).
+
+`swapEvery`: seconds between the 7-day chart and the forecast cards taking turns (default 18).
+
+Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false: the resort's events card
+takes the place of the conditions tiles and the two swap back and forth), `eventEvery` (seconds the tiles show, default 18),
+`eventSeconds` (seconds the events show, default 18) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift
+closures, across the top of the screen). Both default to on.
 The sources for each hill are set in `scripts/update.py` (`events` and `alert` entries of that resort).
 
 This repository is public: put no email addresses, phone numbers or other personal details here.

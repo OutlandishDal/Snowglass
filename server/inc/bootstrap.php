@@ -102,10 +102,20 @@ function migrate(PDO $pdo): void {
         // resort news on the TV: events card now and then, and the resort's alert bar
         $pdo->exec("
         ALTER TABLE owners ADD COLUMN events INTEGER NOT NULL DEFAULT 1;
-        ALTER TABLE owners ADD COLUMN event_every INTEGER NOT NULL DEFAULT 120;
-        ALTER TABLE owners ADD COLUMN event_seconds INTEGER NOT NULL DEFAULT 14;
+        ALTER TABLE owners ADD COLUMN event_every INTEGER NOT NULL DEFAULT 18;
+        ALTER TABLE owners ADD COLUMN event_seconds INTEGER NOT NULL DEFAULT 18;
         ALTER TABLE owners ADD COLUMN alerts INTEGER NOT NULL DEFAULT 1;
         PRAGMA user_version = 2;");
+    }
+    if ($v < 3) {
+        // look of the webcam, startup welcome screen, chart/forecast swap time
+        $pdo->exec("
+        ALTER TABLE owners ADD COLUMN look TEXT NOT NULL DEFAULT 'globe';
+        ALTER TABLE owners ADD COLUMN welcome INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE owners ADD COLUMN welcome_text TEXT NOT NULL DEFAULT 'Welcome to';
+        ALTER TABLE owners ADD COLUMN welcome_seconds INTEGER NOT NULL DEFAULT 8;
+        ALTER TABLE owners ADD COLUMN swap_every INTEGER NOT NULL DEFAULT 18;
+        PRAGMA user_version = 3;");
     }
 }
 
@@ -242,7 +252,9 @@ function customer_config(array $o): array {
     $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
         'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour'],
         'events' => (bool)$o['events'], 'eventEvery' => (int)$o['event_every'], 'eventSeconds' => (int)$o['event_seconds'],
-        'alerts' => (bool)$o['alerts']];
+        'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
+        'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],
+        'swapEvery' => (int)$o['swap_every']];
     if ($o['logo']) $c['logo'] = file_url($o, $o['logo']);
     if ($o['qr'] && $o['show_qr'] && $o['link']) { $c['qr'] = file_url($o, $o['qr']); $c['qrLabel'] = $o['qr_label']; }
     return $c;

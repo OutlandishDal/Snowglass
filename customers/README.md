@@ -31,13 +31,18 @@ staying on screen (default 3; `0` keeps it always on screen). `camEvery`: second
 `mapEvery` seconds (default 180), with the owner's logo in the corner (`mapLogos: 'both'` adds the Snowglass logo).
 
 `swapEvery`: one beat, in seconds, for the panels that take turns (default 18). On each beat the conditions tiles and the
-events card swap, and so do the forecast cards and the 7-day snowfall chart; a small snowboarder rides along the bottom as the countdown.
+events card swap, and so do the forecast cards and the 7-day snowfall chart; a rider along the bottom (snowboarder, skier, yeti, liftie, snow shower, cross-country skier, sled) is the countdown.
 
-Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false: the resort's events card
+Resort news (Big White from the resort's calendar, Whistler from Tourism Whistler's calendar): `events` (true/false: the resort's events card
 takes the place of the conditions tiles and the two swap back and forth), `eventDays` (only events starting within this many days, default 21), `eventCount` (events shown at a time, 2 or 4,
 default 2), `eventScroll` (true: the card scrolls slowly through all upcoming events instead) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift
 closures, across the top of the screen). Both default to on.
-The sources for each hill are set in `scripts/update.py` (`events` and `alert` entries of that resort).
+Events source per hill: `eventSources` ({hillId: source}) overrides the default for that hill. A source is a URL of an
+iCal (.ics) feed or a JSON list (Tourism Whistler's format, or `[{title, start, end, url, img, body}]`), `'resort'` for the
+resort calendar the data job saves, or `false` for no events on that hill. Defaults: `bigwhite: 'resort'`,
+`whistler: 'https://www.whistler.com/json/events/listing/'`. The page reads the URL directly when the site allows it; the data
+job (`scripts/update.py`) also saves a copy of every URL listed here, used when the page can't reach it.
+Alert sources are set in `scripts/update.py` (`alert` entry of that resort).
 
 This repository is public: put no email addresses, phone numbers or other personal details here.
 Keep the list of which owner has which id somewhere private.

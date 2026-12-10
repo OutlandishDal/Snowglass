@@ -96,6 +96,35 @@ def cams():
         else: out['missing'].append(u)
     return out
 
+# Events feeds named as a hill's events source (defaults here, plus owner overrides: eventSources in customers/<id>/config.js).
+# The page reads them directly when the site allows it; this copy is the fallback. JSON lists are trimmed to the next 60 days.
+EVENT_FEEDS = ['https://www.whistler.com/json/events/listing/']
+
+def event_feeds():
+    urls = list(EVENT_FEEDS)
+    for f in sorted((OUT / 'customers').glob('*/config.js')):
+        m = re.search(r'eventSources\s*:\s*\{([^}]*)\}', f.read_text(encoding='utf-8', errors='replace'))
+        if m: urls += [u for u in re.findall(r"""['"](https://[^'"\s]+)['"]""", m.group(1)) if u not in urls]
+    out = {}
+    for u in urls:
+        try:
+            t = get(u)
+            if t.lstrip().startswith('['):
+                today = datetime.now(timezone.utc).date(); keep = []
+                for x in json.loads(t):
+                    d1 = x.get('Date1') or x.get('start') or ''; d2 = x.get('Date2') or x.get('end') or d1
+                    try:
+                        a = datetime.strptime(d1.split(' ')[0], '%m/%d/%Y').date() if '/' in d1 else datetime.fromisoformat(d1[:10]).date()
+                        b = datetime.strptime(d2.split(' ')[0], '%m/%d/%Y').date() if '/' in d2 else datetime.fromisoformat(d2[:10]).date()
+                        if b < today or (a - today).days > 60: continue
+                    except Exception: pass
+                    if 'Name' in x: x = {k: x.get(k) for k in ('ID', 'Date1', 'Date2', 'Name', 'Time', 'Website', 'URL', 'ExternalImage')} | {'Desc': (x.get('Desc') or '')[:400]}
+                    keep.append(x)
+                t = json.dumps(keep, ensure_ascii=False)
+            out[u] = t[:200000]
+        except Exception as e: out[u + '#error'] = str(e)[:200]
+    return out
+
 def main():
     now = datetime.now(timezone.utc).isoformat()
     data = {}
@@ -118,6 +147,7 @@ def main():
         else: werr = 'Unexpected reply: ' + w[:300]
     except Exception as e: werr = str(e)[:200]
     data['_cams'] = cams()
+    data['_events'] = event_feeds()
     data['_status'] = {'ran': now, 'weatherError': werr}
     (OUT / 'resort-data.js').write_text('window.SG_RESORT=' + json.dumps(data, ensure_ascii=False) + ';', encoding='utf-8')
     print(json.dumps({k: [x for x in v if x != 'fetched'] if isinstance(v, dict) else v for k, v in data.items()})); print('cams without a time:', data['_cams'].get('missing')); print('big white cams:', data['_cams'].get('bigwhite'))

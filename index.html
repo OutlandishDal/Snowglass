@@ -383,7 +383,7 @@ body.wall:not(.portrait):not(.alt-chart) .chart{opacity:0;pointer-events:none}
 body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
 /* owner welcome screen at startup (TV links with ?c=): covers the page while data and pictures load */
 .welcome{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#1d3a5c 0%,#0c1a2c 55%,#060d18 100%);transition:opacity 1.2s ease}
-.welcome[hidden]{display:none}.welcome.out{opacity:0;pointer-events:none}
+.welcome[hidden]{display:none}.welcome.quiet>*{display:none}.welcome.out{opacity:0;pointer-events:none}
 .welcome::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 40% 20%,rgba(90,220,170,.18),transparent 70%),radial-gradient(ellipse 50% 25% at 65% 15%,rgba(120,160,255,.14),transparent 70%)}
 .wc-in{position:relative;text-align:center;opacity:0;transform:translateY(10px);animation:wcin 1.4s .3s ease forwards}
 .wc-in h1{margin:0 0 3vh;font:500 clamp(22px,5.2vh,56px)/1.1 Barlow,sans-serif;letter-spacing:.06em;color:#eaf3fb;text-shadow:0 2px 12px rgba(0,0,0,.5)}
@@ -459,7 +459,10 @@ body.wall:not(.portrait) .ptrack{opacity:.95}.ptrack .rider svg{filter:drop-shad
 </head>
 <body>
 <div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
-<script>/[?&]c=[a-z0-9-]/i.test(location.search)&&!/[?&]welcome=0/.test(location.search)&&(document.getElementById('welcome').hidden=false)</script>
+<script>(function(){var w=document.getElementById('welcome'),q=location.search,a=0;try{a=+localStorage.getItem('sgAlive')||0}catch(e){}
+/* a reload of a screen that was already running (remote refresh, update): plain navy cover until the scene is drawn, no welcome replay */
+if(/[?&]c=[a-z0-9-]/i.test(q)){if(Date.now()-a<5*60e3){w.classList.add('quiet');w.hidden=false}else if(!/[?&]welcome=0/.test(q))w.hidden=false}
+setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}},30e3)})()</script>
 <header>
   <div class="brand"><img class="sglogo" src="img/snowglass-logo.png" alt="Snowglass"></div>
   <div class="seg" role="group" aria-label="Province">
@@ -688,12 +691,39 @@ function parseEvents(h,id){if(!h)return null;const d=new DOMParser().parseFromSt
 function parseAlert(h){if(!h)return null;const d=new DOMParser().parseFromString(h,'text/html'),bar=d.querySelector('.notice_bar');if(!bar)return null;
   const t=bar.textContent.trim().replace(/\s+/g,' ');if(!t)return null;const c=[...bar.querySelectorAll('[class]')].map(e=>e.className).join(' ').match(/\b(Red|Orange|Pink|Blue|Green|Light_Blue|Lime)\b/);
   const a=bar.querySelector('a[href]');return{text:t,color:c?c[1]:'Red',link:a?a.href:''}}
+// events source per hill. Defaults below; an owner profile can override any hill with eventSources:{hillId:'https://…'} (false = no events).
+// 'resort' = the resort calendar saved by the data jobs. A URL may be a JSON list (Tourism Whistler format, or [{title,start,end,url,img,body}]) or an iCal (.ics) feed.
+// The page reads a URL directly when the site allows it; otherwise the data jobs save a copy (resort-data.js _events) that is used instead.
+const EVENT_SRC={bigwhite:'resort',whistler:'https://www.whistler.com/json/events/listing/'};
+const EVS={},EVT={};
+function evSrc(id){const C=window.SG_CUSTOMER||{},o=C.eventSources||{};return Object.prototype.hasOwnProperty.call(o,id)?o[id]:(EVENT_SRC[id]||'resort')}
+const pad2=n=>String(n).padStart(2,'0'),isoD=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const cut=t=>{t=String(t||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();if(/&[a-z#0-9]+;/i.test(t)){const x=document.createElement('textarea');x.innerHTML=t;t=x.value}return t.length>170?t.slice(0,165).replace(/\s\S*$/,'')+'…':t};
+function evTime(day,t){// '7 - 8:10 PM', '8:30 AM', '10 AM - 12 PM' -> start time on that day
+  const m=String(t||'').match(/(\d{1,2})(?::(\d\d))?\s*([AP]M)?/i);if(!m)return null;let ap=m[3]||((String(t).match(/[AP]M/i)||[])[0]);if(!ap)return null;let h=+m[1]%12+(/p/i.test(ap)?12:0);return day+'T'+pad2(h)+':'+(m[2]||'00')}
+function evNorm(list){const all=[],out=[],seen=new Set(),now=Date.now();for(const x of list||[]){let e;
+    if(x&&x.Name&&x.Date1){const md=s=>{const m=String(s).match(/(\d+)\/(\d+)\/(\d{4})/);return m?m[3]+'-'+pad2(m[1])+'-'+pad2(m[2]):''},d1=md(x.Date1),d2=md(x.Date2||x.Date1);
+      if(!d1)continue;if((Date.parse(d2)-Date.parse(d1))/864e5>21)continue;// skip season-long exhibits and programs
+      const st=d1===d2&&evTime(d1,x.Time);e={title:x.Name,start:st||d1+'T00:00',end:d2===d1?'':d2+'T23:00',done:st?Date.parse(st)+3*36e5:0,allDay:!st,url:x.Website||(x.URL?(/^https?:/.test(x.URL)?x.URL:'https://'+x.URL):'https://www.whistler.com/events/listing/?id='+x.ID),img:x.ExternalImage||'',body:cut(x.Desc)}}
+    else if(x&&(x.title||x.name)){e={title:x.title||x.name,start:x.start||x.date||'',end:x.end||'',url:x.url||x.link||'',img:x.img||x.image||'',body:cut(x.body||x.description||'')}}
+    if(!e||!e.title)continue;const en=Date.parse(e.end||e.start);if(!isNaN(en)&&en+864e5<now)continue;all.push(e)}
+  all.sort((a,b)=>(Date.parse(a.start)||0)-(Date.parse(b.start)||0));for(const e of all){const k=e.title.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(e)}// keep the next date of repeating events
+  return out.length?out:null}
+function evIcs(t){const un=t.replace(/\r?\n[ \t]/g,''),L=[];let cur=null;for(const ln of un.split(/\r?\n/)){if(ln==='BEGIN:VEVENT')cur={};else if(ln==='END:VEVENT'){if(cur)L.push(cur);cur=null}else if(cur){const i=ln.indexOf(':');if(i<0)continue;const k=ln.slice(0,i).split(';')[0],v=ln.slice(i+1).replace(/\\n/g,' ').replace(/\\([,;\\])/g,'$1');cur[k]=v}}
+  const dt=v=>{const m=String(v||'').match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?(Z?)/);if(!m)return'';if(m[6]){return new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])).toISOString()}return m[1]+'-'+m[2]+'-'+m[3]+'T'+(m[4]?m[4]+':'+m[5]:'00:00')};
+  return L.sort((a,b)=>dt(a.DTSTART)<dt(b.DTSTART)?-1:1).map(v=>({title:v.SUMMARY||'',start:dt(v.DTSTART),end:dt(v.DTEND),allDay:!/T/.test(v.DTSTART||''),url:v.URL||'',body:v.DESCRIPTION||'',img:''}))}
+function evParse(t){t=String(t||'').trim();if(!t)return null;if(/^BEGIN:VCALENDAR/.test(t))return evNorm(evIcs(t));try{const j=JSON.parse(t);return evNorm(Array.isArray(j)?j:(j.events||j.items||[]))}catch(e){return null}}
+// events for a hill: from its source (fetched at most every 30 min), else the data jobs' copy, else the resort calendar
+function hillEvents(id){const src=evSrc(id);if(src===false||src==='off')return null;if(!src||src==='resort'){const R=resort[id];return fresh(R)?R.events:null}
+  const kept=((window.SG_RESORT||{})._events||{})[src];if(!EVT[src]||Date.now()-EVT[src]>18e5){EVT[src]=Date.now();
+    fetch(src,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const E=evParse(t);if(E)EVS[src]=E}).catch(()=>{})}
+  return EVS[src]||(kept&&evParse(typeof kept==='string'?kept:JSON.stringify(kept)))||null}
 const evDate=s=>{const t=Date.parse(s);return isNaN(t)?null:new Date(t)};
 // events still to come or happening now, soonest first
-function upcoming(E){const now=Date.now(),ahead=now+(+(window.SG_CUSTOMER||{}).eventDays||21)*864e5;return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start),st=evDate(e.start);return(!en||en.getTime()+864e5>now)&&(!st||st.getTime()<=ahead)}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
+function upcoming(E){const now=Date.now(),ahead=now+(+(window.SG_CUSTOMER||{}).eventDays||21)*864e5;return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start),st=evDate(e.start);return(e.done?e.done>now:(!en||en.getTime()+864e5>now))&&(!st||st.getTime()<=ahead)}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
 function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}),tm=d=>d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace(/\./g,'').replace(':00','');
   const a=evDate(e.start),b=evDate(e.end);if(!a)return e.start;const now=new Date();
-  if(b&&b.toDateString()!==a.toDateString())return(a<now?'Now':f(a))+' – '+f(b);return(a.toDateString()===now.toDateString()?'Today':f(a))+' · '+tm(a)}
+  if(b&&b.toDateString()!==a.toDateString())return(a<now?'Now':f(a))+' – '+f(b);const day=a.toDateString()===now.toDateString()?'Today':f(a);return e.allDay?day:day+' · '+tm(a)}
 const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0'};
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
@@ -709,7 +739,7 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
   ride(){const t=$('#ptrack');if(!t)return;const r=$('#rider'),k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];r.className='rider r-'+k;r.innerHTML='<svg viewBox="0 0 64 40">'+RIDER_SVG[k]+'</svg>';t.style.setProperty('--dur',this.ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}};
 const events={i:0,t:0,on:false,
-  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
+  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&h&&upcoming(hillEvents(h.id));if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     // owner options: eventCount (2 or 4 at a time, default 2), eventScroll (true: the card scrolls slowly through every upcoming event)
     const C=window.SG_CUSTOMER||{},por=document.body.classList.contains('portrait'),scroll=!por&&(qs.get('evscroll')?qs.get('evscroll')!=='0':C.eventScroll===true)&&E.length>2,
       cnt=Math.max(1,Math.min(6,+qs.get('evcount')||+C.eventCount||2)),n=por||scroll?E.length:cnt,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);if(!scroll)this.i=(this.i+pick.length)%E.length;
@@ -1106,10 +1136,10 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 // them); if that can't be reached, from customers/<id>/config.js in this repo. A script (not JSON), so it
 // also works from file:// on a PC. ?cfg=0 skips the owner site.
 // welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
-function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
+function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w.classList.contains('quiet');if(!quiet&&(!C||C.welcome===false)){w.hidden=true;return}
   $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src=F(C.logo);$('#wcLogo').alt=C.name||''}
   // stay up until the scene is painted (background art drawn a few frames, report rendered, webcam picture loaded), then fade; give up waiting after 25 s more
-  const left=Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now()),t0=performance.now()+left;
+  const left=quiet?300:Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now()),t0=performance.now()+left;
   const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
   const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}

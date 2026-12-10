@@ -21,6 +21,9 @@ welcome screen off) and `welcomeSeconds` (default 15).
 `hillLogos`: optional pictures shown in place of a hill's name, e.g. `{ bigwhite: 'bigwhite-logo.png' }` (files in the
 owner's folder). Hills without one show their name and province, e.g. "Big White BC".
 
+`adEvery`: on TVs the owner block (logo + QR code) takes the forecast spot once every this many beats instead of
+staying on screen (default 3; `0` keeps it always on screen). `camEvery`: seconds per webcam (default 8).
+
 `swapEvery`: one beat, in seconds, for the panels that take turns (default 18). On each beat the conditions tiles and the
 events card swap, and so do the forecast cards and the 7-day snowfall chart; a small snowboarder rides along the bottom as the countdown.
 

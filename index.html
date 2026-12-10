@@ -392,6 +392,7 @@ body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
 @keyframes wcin{to{opacity:1;transform:none}}
 /* wall: just the hill name up top; the report text lives in the tiles and forecast cards (user: waste of space) */
 body.wall .top .sub,body.wall .top .fcl{display:none!important}
+.hill .prov{opacity:.85;font-size:.85em}
 </style>
 </head>
 <body>
@@ -764,7 +765,7 @@ function render(){
       <div class="nm">${esc(h.name)}<small>${esc(h.area)}, ${h.reg}</small></div>
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
-  $('#hName').textContent=h.name;$('#wName').textContent=h.name;
+  $('#hName').textContent=h.name;if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;$('#hName').append(pv)}$('#wName').textContent=h.name;
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;

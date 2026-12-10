@@ -30,6 +30,7 @@ import android.widget.TextView;
  */
 public class MainActivity extends Activity {
     static final String URL = "https://outlandishdal.github.io/Snowglass/tv.html";
+    static final int NAVY = 0xFF0C1A2C;  // matches the page's welcome screen
     private FrameLayout root;
     private WebView web;
     private TextView hint;
@@ -58,9 +59,9 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        getWindow().getDecorView().setBackgroundColor(Color.BLACK);
+        getWindow().getDecorView().setBackgroundColor(NAVY);
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(NAVY);
         hint = new TextView(this);
         hint.setText("Press HOME on the remote for TV and apps");
         hint.setTextColor(0xEEFFFFFF);
@@ -82,7 +83,7 @@ public class MainActivity extends Activity {
 
     private void makeWeb() {
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
+        web.setBackgroundColor(NAVY);
         web.setVisibility(View.INVISIBLE); // shown on first paint: no white flash
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);

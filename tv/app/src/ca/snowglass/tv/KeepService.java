@@ -63,7 +63,10 @@ public class KeepService extends Service {
 
     /** Every 10 minutes: read the settings file from home; update the app when Snowglass isn't on screen. */
     private final Runnable tick = new Runnable() {
-        public void run() { syncSoon(false); handler.postDelayed(this, 10 * 60 * 1000); }
+        public void run() {
+            if (!MainActivity.onScreen) Saver.release(KeepService.this);  // screensaver back on if we crashed
+            syncSoon(false); handler.postDelayed(this, 10 * 60 * 1000);
+        }
     };
 
     private void syncSoon(final boolean screenOff) {

@@ -92,17 +92,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'map') {
+            // add a map to a hill (upload or https link), or edit/move/remove one: maps[hill][index]
             $id = (string)($_POST['hill'] ?? '');
             if (!isset(SG_HILLS[$id])) throw new RuntimeException('Pick a hill.');
-            $mp = hill_logos($o, 'maps');
-            if (!empty($_POST['remove'])) { remove_file($o, $mp[$id] ?? null); unset($mp[$id]); }
-            elseif (!empty($_FILES['map']['tmp_name']) && is_uploaded_file($_FILES['map']['tmp_name'])) {
-                $new = save_image($o, (string)file_get_contents($_FILES['map']['tmp_name']), 'map', 3840, 2160, true);
-                remove_file($o, $mp[$id] ?? null); $mp[$id] = $new;
-            } elseif (!empty($_FILES['map']['error']) && $_FILES['map']['error'] !== UPLOAD_ERR_NO_FILE) {
-                throw new RuntimeException('The map didn\'t upload. Please try a smaller image (under 20 MB).');
-            } else throw new RuntimeException('Choose a trail map picture to upload.');
-            $pdo->prepare('UPDATE owners SET maps=?, updated_at=? WHERE id=?')->execute([json_encode($mp ?: new stdClass()), time(), $oid]);
+            $mp = owner_maps($o);
+            $list = $mp[$id] ?? [];
+            $k = isset($_POST['i']) ? (int)$_POST['i'] : -1;
+            $op = (string)($_POST['op'] ?? 'add');
+            $label = mb_substr(trim((string)($_POST['label'] ?? '')), 0, 40) ?: 'Trail map';
+            if ($op === 'add') {
+                $link = trim((string)($_POST['link'] ?? ''));
+                if (!empty($_FILES['map']['tmp_name']) && is_uploaded_file($_FILES['map']['tmp_name'])) {
+                    $file = save_image($o, (string)file_get_contents($_FILES['map']['tmp_name']), 'map', 3840, 2160, true);
+                } elseif (!empty($_FILES['map']['error']) && $_FILES['map']['error'] !== UPLOAD_ERR_NO_FILE) {
+                    throw new RuntimeException('The map didn\'t upload. Please try a smaller image (under 20 MB).');
+                } elseif ($link !== '') {
+                    if (!preg_match('~^https://\S+\.(jpe?g|png|webp)(\?\S*)?$~i', $link)) throw new RuntimeException('A map link must be an https address of a JPG, PNG or WebP picture.');
+                    $file = $link;
+                } else throw new RuntimeException('Choose a map picture to upload, or paste a link to one.');
+                $list[] = ['file' => $file, 'label' => $label];
+            } elseif (isset($list[$k])) {
+                if ($op === 'remove') { if (!preg_match('~^https://~', $list[$k]['file'])) remove_file($o, $list[$k]['file']); array_splice($list, $k, 1); }
+                elseif ($op === 'label') $list[$k]['label'] = $label;
+                elseif ($op === 'up' && $k > 0) [$list[$k - 1], $list[$k]] = [$list[$k], $list[$k - 1]];
+                elseif ($op === 'down' && $k < count($list) - 1) [$list[$k + 1], $list[$k]] = [$list[$k], $list[$k + 1]];
+            }
+            if ($list) $mp[$id] = $list; else unset($mp[$id]);
+            $pdo->prepare('UPDATE owners SET maps=?, updated_at=? WHERE id=?')->execute([json_encode($mp ?: new stdClass(), JSON_UNESCAPED_SLASHES), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'mapset') {
@@ -377,19 +393,28 @@ page_head($o['name'] ?: 'Your TVs', $u);
 </section>
 
 <section class="card">
-  <h2>Trail maps</h2>
-  <p class="muted small">Now and then the TV shows the hill's trail map full screen, with your logo in the corner. Upload a map for each hill you want it on (JPG or PNG, landscape works best).</p>
-  <?php foreach (hill_logos($o, 'maps') as $id => $f): ?>
-    <form method="post" class="row" style="align-items:center;margin-bottom:.6rem"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="map"><input type="hidden" name="hill" value="<?= h($id) ?>">
-      <span style="min-width:10rem"><?= h(SG_HILLS[$id]) ?></span>
-      <a href="<?= h(file_url($o, $f)) ?>" target="_blank" rel="noopener"><img src="<?= h(file_url($o, $f)) ?>" alt="" style="height:56px;border-radius:6px"></a>
-      <button name="remove" value="1" class="link">Remove</button>
-    </form>
+  <h2>Maps</h2>
+  <p class="muted small">Now and then the TV shows a map full screen, with your logo in the corner. A hill can have several maps (trail map, village map, Nordic trails…): they take turns, one each time. Upload a picture (JPG or PNG, landscape works best) or paste a link to one.</p>
+  <?php foreach (owner_maps($o) as $id => $list): ?>
+    <h3 class="small" style="margin:.8rem 0 .4rem"><?= h(SG_HILLS[$id]) ?></h3>
+    <?php foreach ($list as $k => $m): $u = map_url($o, $m['file']); ?>
+      <form method="post" class="row" style="align-items:center;margin-bottom:.5rem"><?= csrf_field() . $ou() ?>
+        <input type="hidden" name="action" value="map"><input type="hidden" name="hill" value="<?= h($id) ?>"><input type="hidden" name="i" value="<?= $k ?>">
+        <a href="<?= h($u) ?>" target="_blank" rel="noopener"><img src="<?= h($u) ?>" alt="" style="height:52px;width:92px;object-fit:cover;border-radius:6px"></a>
+        <label style="flex:2 1 200px">Heading<input name="label" value="<?= h($m['label']) ?>" maxlength="40"></label>
+        <button name="op" value="label" class="ghost">Save</button>
+        <button name="op" value="up" class="link" <?= $k === 0 ? 'disabled' : '' ?> title="Show earlier">▲</button>
+        <button name="op" value="down" class="link" <?= $k === count($list) - 1 ? 'disabled' : '' ?> title="Show later">▼</button>
+        <button name="op" value="remove" class="link">Remove</button>
+      </form>
+    <?php endforeach; ?>
   <?php endforeach; ?>
-  <form method="post" enctype="multipart/form-data" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="map">
+  <form method="post" enctype="multipart/form-data" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="map"><input type="hidden" name="op" value="add">
     <label>Hill<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '">', h($nm), '</option>'; ?></select></label>
-    <label>Trail map<input type="file" name="map" accept="image/png,image/jpeg,image/webp" required></label>
-    <button>Upload</button>
+    <label>Heading<input name="label" placeholder="Trail map" maxlength="40"></label>
+    <label>Picture<input type="file" name="map" accept="image/png,image/jpeg,image/webp"></label>
+    <label>or link<input name="link" placeholder="https://…/map.jpg"></label>
+    <button>Add map</button>
   </form>
   <form method="post" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="mapset">
     <label>Show the map every <small>(minutes)</small><input type="number" name="map_every" min="0.5" max="60" step="0.5" value="<?= h(rtrim(rtrim(number_format($o['map_every'] / 60, 1), '0'), '.')) ?>"></label>

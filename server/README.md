@@ -28,6 +28,16 @@ Owner emails, passwords and uploads live only on the host, never in this reposit
    *Add TV* at snowglass.ca. From then on the site sends the TV its mode, on/off, page address and reload counter.
    If the site is down, the TV keeps its last settings.
 
+## Guests, resets and the booking calendar
+
+- On the TV, anyone can hold OK for 3 s: *Pause Snowglass until checkout and go to TV* (it then never opens by
+  itself until the next checkout, or 7 days without a calendar), *Reload Snowglass*, and *Owner: manage this TV*
+  (pairing code; the auto-start choice only for TVs not added at snowglass.ca). HOME always leaves Snowglass.
+- **Reset TV** on the dashboard (and every checkout in the owner's iCal calendar, if connected) puts the TV back
+  to normal: Snowglass on, guest pause cleared, owner's mode, page reloaded with its saved hill/view forgotten.
+- The calendar (Airbnb/VRBO/Booking.com .ics export) is re-read at most every 30 minutes when a TV checks in.
+  Only stay dates are kept (`inc/calendar.php`); guest names in the feed are never stored.
+
 ## Deploying
 
 `.github/workflows/owner-site.yml` uploads `server/` over SFTP when it changes on `main`.

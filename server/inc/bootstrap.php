@@ -13,6 +13,7 @@ if (is_file(__DIR__ . '/config.php')) {
     $over = require __DIR__ . '/config.php';
     if (is_array($over)) $CFG = array_merge($CFG, $over);
 }
+require_once __DIR__ . '/calendar.php';
 
 const SG_HILLS = [
     'bigwhite' => 'Big White', 'whistler' => 'Whistler Blackcomb', 'sunpeaks' => 'Sun Peaks',
@@ -130,6 +131,23 @@ function migrate(PDO $pdo): void {
         $pdo->exec("ALTER TABLE owners ADD COLUMN ad_every INTEGER NOT NULL DEFAULT 3;
             ALTER TABLE owners ADD COLUMN cam_every INTEGER NOT NULL DEFAULT 8; PRAGMA user_version = 6;");
     }
+    if ($v < 7) {
+        // booking calendar (iCal) for automatic resets at checkout; guest pause and remote reset per TV
+        $pdo->exec("
+        ALTER TABLE owners ADD COLUMN ical_url TEXT NOT NULL DEFAULT '';
+        ALTER TABLE owners ADD COLUMN checkout_time TEXT NOT NULL DEFAULT '11:00';
+        ALTER TABLE owners ADD COLUMN tz TEXT NOT NULL DEFAULT 'America/Vancouver';
+        ALTER TABLE owners ADD COLUMN auto_reset INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE owners ADD COLUMN ical_stays TEXT NOT NULL DEFAULT '[]';
+        ALTER TABLE owners ADD COLUMN ical_fetched INTEGER;
+        ALTER TABLE owners ADD COLUMN ical_error TEXT NOT NULL DEFAULT '';
+        ALTER TABLE tvs ADD COLUMN reset INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE tvs ADD COLUMN reset_at INTEGER;
+        ALTER TABLE tvs ADD COLUMN reset_why TEXT NOT NULL DEFAULT '';
+        ALTER TABLE tvs ADD COLUMN last_auto_reset INTEGER;
+        ALTER TABLE tvs ADD COLUMN guest_until INTEGER;
+        PRAGMA user_version = 7;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -226,6 +244,16 @@ function file_url(array $o, ?string $f): ?string {
 }
 /** The page a TV of this owner shows (unless the TV has its own address). */
 function tv_url(array $o): string { return cfg('tv_page') . '?c=' . rawurlencode($o['slug']); }
+/** Ask a TV to go back to normal: Snowglass on, guest pause cleared, owner's settings, page reloaded. */
+function reset_tv(int $id, string $why): void {
+    db()->prepare('UPDATE tvs SET reset = reset + 1, reload = reload + 1, enabled = 1, guest_until = NULL, reset_at = ?, reset_why = ? WHERE id = ?')
+        ->execute([time(), $why, $id]);
+}
+function when(?int $t, string $tz = 'America/Vancouver'): string {
+    if (!$t) return '';
+    $d = (new DateTime('@' . $t))->setTimezone(new DateTimeZone($tz));
+    return $d->format('D M j, g:i a');
+}
 function ago(?int $t): string {
     if (!$t) return 'never';
     $s = time() - $t;

@@ -1,8 +1,13 @@
 <?php
 // The Snowglass TV app checks in here every 10 minutes:
 //   GET api/tv.php?id=<the app's own random id>&code=<pairing code it shows>&v=<app version>
+//   (&guest=<unix time> while a guest has paused Snowglass on the TV until then, 0 when not)
 // Answers {"paired":false,"code":...} until an owner adds the TV with that code, then the TV's settings:
-//   {"paired":true,"mode":"wake|boot|off","enabled":true,"url":"https://...","reload":3,"name":"..."}
+//   {"paired":true,"mode":"wake|boot|off","enabled":true,"url":"https://...","reload":3,"reset":1,
+//    "pauseUntil":1765000000,"name":"..."}
+// reset: when it changes, the TV goes back to normal (Snowglass on, guest pause cleared, owner's mode,
+// page reloaded with fresh settings). It changes when the owner presses Reset, and at each checkout in
+// the owner's booking calendar. pauseUntil: how long a guest's "pause" on the TV lasts (next checkout).
 require dirname(__DIR__) . '/inc/bootstrap.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -25,9 +30,24 @@ if (!$t) {
         ->execute([$id, $code, $ver, $now, $now]);
     exit(json_encode(['paired' => false, 'code' => $code]));
 }
-$pdo->prepare('UPDATE tvs SET last_seen = ?, app_version = ?, pair_code = ? WHERE id = ?')->execute([$now, $ver, $code, $t['id']]);
+$guest = isset($_GET['guest']) ? (int)$_GET['guest'] : null;
+$pdo->prepare('UPDATE tvs SET last_seen = ?, app_version = ?, pair_code = ?, guest_until = ? WHERE id = ?')
+    ->execute([$now, $ver, $code, $guest === null ? $t['guest_until'] : ($guest > $now ? $guest : null), $t['id']]);
 $o = $t['owner_id'] ? owner((int)$t['owner_id']) : null;
 if (!$o) exit(json_encode(['paired' => false, 'code' => $code]));
+// booking calendar: after each checkout, put the TV back to normal once
+$pause = 0;
+if ($o['ical_url']) {
+    $o = calendar_refresh($o);
+    $cal = owner_calendar($o, $now);
+    $pause = (int)($cal['next'] ?? 0);
+    if ($o['auto_reset'] && $cal['last'] && $cal['last'] > (int)$t['last_auto_reset'] && $cal['last'] > (int)$t['created_at']) {
+        reset_tv((int)$t['id'], 'checkout');
+        $pdo->prepare('UPDATE tvs SET last_auto_reset = ? WHERE id = ?')->execute([$cal['last'], $t['id']]);
+    }
+    $st->execute([$id]);
+    $t = $st->fetch();
+}
 echo json_encode([
     'paired' => true,
     'name' => $t['name'],
@@ -35,4 +55,6 @@ echo json_encode([
     'enabled' => (bool)$t['enabled'],
     'url' => $t['url'] ?: tv_url($o),
     'reload' => (int)$t['reload'],
+    'reset' => (int)$t['reset'],
+    'pauseUntil' => $pause,
 ], JSON_UNESCAPED_SLASHES);

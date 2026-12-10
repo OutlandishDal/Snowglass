@@ -117,6 +117,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $t = my_tv($oid, (int)$_POST['id']);
             $pdo->prepare('UPDATE tvs SET enabled=? WHERE id=?')->execute([$a === 'enable' ? 1 : 0, $t['id']]);
             flash($a === 'enable' ? 'Snowglass is back on for “' . $t['name'] . '”.' : 'Snowglass is off on “' . $t['name'] . '”. It stays out of the way until you turn it back on.');
+        } elseif ($a === 'reset') {
+            $t = my_tv($oid, (int)$_POST['id']);
+            reset_tv((int)$t['id'], 'owner');
+            flash('“' . $t['name'] . '” will go back to normal within 10 minutes: Snowglass on, guest pause cleared, your settings.');
+        } elseif ($a === 'resetall') {
+            $st = $pdo->prepare('SELECT id FROM tvs WHERE owner_id = ?'); $st->execute([$oid]);
+            foreach ($st->fetchAll() as $t) reset_tv((int)$t['id'], 'owner');
+            flash('All your TVs will go back to normal within 10 minutes.');
+        } elseif ($a === 'calendar') {
+            $url = trim((string)($_POST['ical_url'] ?? ''));
+            if ($url !== '' && !preg_match('~^https://~i', $url)) {
+                if (preg_match('~^(webcal|http)://~i', $url)) $url = preg_replace('~^(webcal|http)://~i', 'https://', $url);
+                else throw new RuntimeException('The calendar link must start with https://');
+            }
+            $time = preg_match('/^([01]?\d|2[0-3]):[0-5]\d$/', (string)($_POST['checkout_time'] ?? '')) ? $_POST['checkout_time'] : '11:00';
+            $tz = in_array($_POST['tz'] ?? '', ['America/Vancouver', 'America/Edmonton', 'America/Toronto'], true) ? $_POST['tz'] : 'America/Vancouver';
+            $pdo->prepare('UPDATE owners SET ical_url=?, checkout_time=?, tz=?, auto_reset=?, ical_fetched=NULL, updated_at=? WHERE id=?')
+                ->execute([$url, $time, $tz, empty($_POST['auto_reset']) ? 0 : 1, time(), $oid]);
+            if ($url !== '') {
+                $o2 = calendar_refresh(owner($oid), 0, true);
+                if ($o2['ical_error']) throw new RuntimeException('Saved, but the calendar could not be read: ' . $o2['ical_error']);
+                $n = count(json_decode($o2['ical_stays'], true) ?: []);
+                // start counting checkouts from now, so saving doesn't reset the TVs straight away
+                $cal = owner_calendar($o2);
+                if ($cal['last']) $pdo->prepare('UPDATE tvs SET last_auto_reset = MAX(COALESCE(last_auto_reset, 0), ?) WHERE owner_id = ?')->execute([$cal['last'], $oid]);
+                flash("Calendar connected: found $n stays. Your TVs go back to normal after each checkout.");
+            } else flash('Calendar removed.');
+        } elseif ($a === 'calsync') {
+            $o2 = calendar_refresh($o, 0, true);
+            if ($o2['ical_error']) throw new RuntimeException('The calendar could not be read: ' . $o2['ical_error']);
+            flash('Calendar checked: ' . count(json_decode($o2['ical_stays'], true) ?: []) . ' stays.');
         } elseif ($a === 'reload') {
             $t = my_tv($oid, (int)$_POST['id']);
             $pdo->prepare('UPDATE tvs SET reload=reload+1 WHERE id=?')->execute([$t['id']]);
@@ -157,8 +188,11 @@ page_head($o['name'] ?: 'Your TVs', $u);
         <span class="dot <?= $online ? 'on' : '' ?>" title="<?= $online ? 'Online' : 'Not heard from lately' ?>"></span>
         <strong><?= h($t['name']) ?></strong>
         <span class="muted small">checked in <?= h(ago($t['last_seen'] ? (int)$t['last_seen'] : null)) ?><?= $t['app_version'] ? ' · app ' . h($t['app_version']) : '' ?></span>
-        <span class="pill <?= $t['enabled'] ? 'ok' : 'stop' ?>"><?= $t['enabled'] ? 'Showing Snowglass' : 'Turned off' ?></span>
+        <?php $paused = $t['guest_until'] && $t['guest_until'] > time(); ?>
+        <span class="pill <?= !$t['enabled'] ? 'stop' : ($paused ? 'warn' : 'ok') ?>"><?= !$t['enabled'] ? 'Turned off' : ($paused ? 'Paused by guest' : 'Showing Snowglass') ?></span>
       </div>
+      <?php if ($paused): ?><p class="small muted">A guest paused Snowglass on this TV until <?= h(when((int)$t['guest_until'], $o['tz'])) ?>. <b>Reset TV</b> turns it back on now.</p><?php endif; ?>
+      <?php if ($t['reset_at']): ?><p class="small muted">Last reset <?= h(when((int)$t['reset_at'], $o['tz'])) ?> (<?= $t['reset_why'] === 'checkout' ? 'after checkout' : 'by you' ?>).</p><?php endif; ?>
       <form method="post" class="row"><?= csrf_field() . $ou() ?>
         <input type="hidden" name="action" value="tv"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
         <label>Name<input name="name" value="<?= h($t['name']) ?>" maxlength="60"></label>
@@ -172,6 +206,7 @@ page_head($o['name'] ?: 'Your TVs', $u);
       </form>
       <div class="actions">
         <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
+          <button name="action" value="reset" title="Snowglass on, guest pause cleared, your settings, page reloaded">Reset TV</button>
           <button name="action" value="reload" class="ghost">Reload page</button></form>
         <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
           <?php if ($t['enabled']): ?>
@@ -189,7 +224,32 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <label>Name<input name="name" placeholder="Living room TV" maxlength="60"></label>
     <button>Add TV</button>
   </form>
-  <p class="muted small">To see a TV's code, open Snowglass on it and hold OK on the remote for 3 seconds. Changes reach the TV within 10 minutes.</p>
+  <p class="muted small">To see a TV's code, open Snowglass on it, hold OK on the remote for 3 seconds and choose <i>Owner: manage this TV</i>. Changes reach the TV within 10 minutes.</p>
+  <?php if (count($tvs) > 1): ?><form method="post"><?= csrf_field() . $ou() ?><button name="action" value="resetall" class="ghost">Reset all TVs</button></form><?php endif; ?>
+</section>
+
+<section class="card">
+  <h2>Booking calendar</h2>
+  <p class="muted small">Paste your calendar export link from Airbnb (Calendar → Availability → Connect calendars → Export) or VRBO (Calendar → Import/Export → Export). After every checkout your TVs go back to normal by themselves: Snowglass on, any guest pause cleared, your settings. Only the dates are used; guest names are never saved.</p>
+  <form method="post" class="row"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="calendar">
+    <label class="wide">Calendar link (.ics)<input name="ical_url" value="<?= h($o['ical_url']) ?>" placeholder="https://www.airbnb.ca/calendar/ical/....ics"></label>
+    <label>Checkout time<input type="time" name="checkout_time" value="<?= h($o['checkout_time']) ?>"></label>
+    <label>Time zone<select name="tz"><?php foreach (['America/Vancouver' => 'British Columbia', 'America/Edmonton' => 'Alberta', 'America/Toronto' => 'Eastern'] as $k => $v) echo '<option value="', $k, '"', $k === $o['tz'] ? ' selected' : '', '>', $v, '</option>'; ?></select></label>
+    <label class="check"><input type="checkbox" name="auto_reset" value="1" <?= $o['auto_reset'] ? 'checked' : '' ?>> Reset TVs after each checkout</label>
+    <button>Save calendar</button>
+  </form>
+  <?php if ($o['ical_url']):
+    $cal = owner_calendar($o); $stays = json_decode($o['ical_stays'] ?: '[]', true) ?: [];
+    $up = array_values(array_filter($stays, fn($x) => checkout_at($x['out'], $o['checkout_time'], $o['tz']) > time())); ?>
+    <div class="cal">
+      <?php if ($o['ical_error']): ?><p class="flash err">Last check failed: <?= h($o['ical_error']) ?></p><?php endif; ?>
+      <p class="small"><?= $cal['current'] ? 'Guests are in now, checking out ' . h(when(checkout_at($cal['current']['out'], $o['checkout_time'], $o['tz']), $o['tz'])) . '.' : 'No guests in right now.' ?>
+        <?= $cal['next'] && !$cal['current'] ? 'Next checkout ' . h(when($cal['next'], $o['tz'])) . '.' : '' ?>
+        <span class="muted">Checked <?= h(ago($o['ical_fetched'] ? (int)$o['ical_fetched'] : null)) ?>.</span></p>
+      <?php if ($up): ?><p class="small muted">Coming up: <?php echo h(implode(' · ', array_map(fn($x) => date('M j', strtotime($x['in'])) . '–' . date('M j', strtotime($x['out'])), array_slice($up, 0, 6)))); ?></p><?php endif; ?>
+      <form method="post"><?= csrf_field() . $ou() ?><button name="action" value="calsync" class="ghost">Check calendar now</button></form>
+    </div>
+  <?php endif; ?>
 </section>
 
 <section class="card">

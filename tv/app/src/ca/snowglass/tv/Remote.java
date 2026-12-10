@@ -61,6 +61,24 @@ public class Remote {
         return code;
     }
     static String pairCodeShown(Context c) { String k = pairCode(c); return k.substring(0, 3) + "-" + k.substring(3); }
+    /** A guest chose "Pause Snowglass until checkout": it doesn't open by itself until then. */
+    static boolean guestPaused(Context c) { return prefs(c).getLong("guestUntil", 0) > System.currentTimeMillis(); }
+    static long guestUntil(Context c) { return prefs(c).getLong("guestUntil", 0); }
+    /** Pause until the next checkout from the owner's booking calendar, or 7 days if there is none. */
+    static long pauseGuest(Context c) {
+        long now = System.currentTimeMillis(), co = prefs(c).getLong("checkout", 0);
+        long until = co > now && co < now + 30L * 86400000 ? co : now + 7L * 86400000;
+        prefs(c).edit().putLong("guestUntil", until).apply();
+        return until;
+    }
+    static void resumeGuest(Context c) { prefs(c).edit().remove("guestUntil").apply(); }
+    /** Set by a reset from home: the page should forget what guests changed (hill, view) when it reloads. */
+    static boolean takeClearPage(Context c) {
+        boolean b = prefs(c).getBoolean("clearPage", false);
+        if (b) prefs(c).edit().remove("clearPage").apply();
+        return b;
+    }
+
     static boolean paired(Context c) { return prefs(c).getBoolean("paired", false); }
     static String tvName(Context c) { return prefs(c).getString("tvName", ""); }
 
@@ -88,7 +106,7 @@ public class Remote {
         try {
             String v = "";
             try { v = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception ignored) { }
-            JSONObject j = new JSONObject(get(SITE + "?id=" + deviceId(c) + "&code=" + pairCode(c) + "&v=" + java.net.URLEncoder.encode(v, "UTF-8")));
+            JSONObject j = new JSONObject(get(SITE + "?id=" + deviceId(c) + "&code=" + pairCode(c) + "&v=" + java.net.URLEncoder.encode(v, "UTF-8") + "&guest=" + (guestPaused(c) ? guestUntil(c) / 1000 : 0)));
             p.edit().putLong("siteSeen", System.currentTimeMillis()).apply();
             if (j.optBoolean("paired", false)) {
                 p.edit().putBoolean("paired", true).putBoolean("everPaired", true).putString("tvName", j.optString("name", "")).apply();
@@ -125,6 +143,19 @@ public class Remote {
         String r = String.valueOf(j.opt("reload"));
         if (!r.equals(p.getString("reloadToken", r))) reload = true;
         e.putString("reloadToken", r);
+        long co = j.optLong("pauseUntil", 0);
+        e.putLong("checkout", co > 0 ? co * 1000 : 0);
+        // Reset from home (owner's button, or a checkout in the booking calendar): back to normal.
+        if (j.has("reset")) {
+            String rs = String.valueOf(j.opt("reset"));
+            if (!rs.equals(p.getString("resetToken", rs))) {
+                e.remove("guestUntil");
+                if ("wake".equals(m) || "boot".equals(m) || "off".equals(m)) e.putString(KeepService.EXTRA_MODE, m);
+                e.putBoolean("clearPage", true);
+                reload = true;
+            }
+            e.putString("resetToken", rs);
+        }
         e.putLong("configSeen", System.currentTimeMillis());
         e.apply();
         return reload;

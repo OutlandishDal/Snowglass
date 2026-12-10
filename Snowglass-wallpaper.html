@@ -399,6 +399,25 @@ body.wall .top .sub,body.wall .top .fcl{display:none!important}
 body.wall .wlogo{pointer-events:auto;box-sizing:content-box;height:clamp(22px,5.6vh,64px);padding:.9vh 1.1vw;border-radius:clamp(8px,1.4vh,16px);background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.18);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);filter:none}
 body.wall.portrait .wlogo{height:auto;width:min(56vw,280px)}
 .wlink{display:contents}.wlink:focus-visible .wlogo{outline:2px solid #8fd8ff;outline-offset:2px}
+/* countdown to the next panel switch: a snowboarder riding the bottom edge with a fading spray of snow */
+.ptrack{display:none}
+body.wall:not(.portrait) .ptrack{display:block;position:absolute;left:55vw;right:2.6vw;bottom:calc(var(--tb) + 46px - 2.6vh);height:2.2vh;pointer-events:none;z-index:3;opacity:.75}
+body.wall.has-qr:not(.portrait) .ptrack{bottom:calc(var(--tb) + 13vh - 2.6vh)}
+.ptrack::before{content:'';position:absolute;left:0;right:0;bottom:.25vh;height:1px;background:linear-gradient(90deg,rgba(220,238,255,.05),rgba(220,238,255,.22),rgba(220,238,255,.05))}
+.ptrack{overflow:hidden}
+.ptrack .ride{position:absolute;inset:0;transform:translateX(-100%);will-change:transform}
+.ptrack .ride::before{content:'';position:absolute;left:0;right:1.2vh;bottom:.1vh;height:.55vh;border-radius:99px;background:linear-gradient(90deg,rgba(230,244,255,0) 40%,rgba(230,244,255,.6))}
+.ptrack .rider{position:absolute;bottom:0;right:0;width:2.4vh;height:2.4vh;fill:#eef6ff;stroke:#eef6ff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ptrack .rider path{fill:none}.ptrack .rider .bd{stroke:#8fd8ff;stroke-width:2.2}
+.ptrack.go .ride{animation:pride var(--dur,18s) linear forwards}
+@keyframes pride{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+/* small gold headings over the panels that take turns (same style as LIFTS) */
+body.wall:not(.portrait) .stats::before,body.wall:not(.portrait) .fcm::before,body.wall:not(.portrait) .chart::before{position:absolute;left:.2vw;bottom:100%;margin-bottom:.7vh;font:700 clamp(11px,2.1vh,20px)/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+body.wall:not(.portrait) .stats::before{content:'Current conditions'}
+body.wall:not(.portrait) .fcm::before{content:'Forecast'}
+body.wall:not(.portrait) .chart::before{content:'Snowfall · past 7 days and forecast'}
+body.wall:not(.portrait) .evcard h3{font-size:clamp(11px,2.1vh,20px);letter-spacing:.14em;color:#e9c46a}
+.ptrack .rider{width:3vh!important;height:3vh!important}
 </style>
 </head>
 <body>
@@ -436,7 +455,7 @@ body.wall.portrait .wlogo{height:auto;width:min(56vw,280px)}
       </div>
       <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
       <div class="liftboard" id="lifts" hidden></div>
-      <div class="evcard" id="evcard" aria-live="polite"></div>
+      <div class="evcard" id="evcard" aria-live="polite"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><svg class="rider" viewBox="0 0 24 24"><circle cx="13.5" cy="4" r="2.2"/><path d="M13 6.6 10.6 11.8l3.6 2.4-1.2 4.6M10.6 11.8 6.8 13.4M13 8.4l4.2 1.6"/><path class="bd" d="M4 20.2 20.5 17.6"/></svg></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
     </div>
   </section>
@@ -640,22 +659,23 @@ function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'n
 const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0'};
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
-var swap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{},ms=(+qs.get('swapsec')||+C.swapEvery||18)*1000;
-  const go=()=>{const b=document.body,f=$('#fcMini'),c=$('#bars');if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')};
-  clearTimeout(this.t);this.t=setTimeout(()=>{go();this.iv=setInterval(go,ms)},ms/2)}};
+// one beat (swapEvery, default 18 s) switches both pairs together: conditions tiles <-> events card, forecast cards <-> 7-day chart.
+// A small snowboarder rides along the bottom of the panel area as the countdown to the next switch.
+var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};this.ms=(+qs.get('swapsec')||+qs.get('eventsec')||+C.swapEvery||+C.eventEvery||18)*1000;
+  this.iv=setInterval(()=>this.tick(),this.ms);this.ride()},
+  tick(){const b=document.body;if(b.classList.contains('portrait'))return;const f=$('#fcMini'),c=$('#bars');
+    if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart');
+    if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
+  ride(){const t=$('#ptrack');if(!t)return;t.style.setProperty('--dur',this.ms+'ms');t.classList.remove('go');void t.offsetWidth;t.classList.add('go')}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     const n=document.body.classList.contains('portrait')?E.length:2,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);this.i=(this.i+pick.length)%E.length;
-    const el=$('#evcard');el.innerHTML=`<h3>What's on at ${esc(h.name)}</h3>`+pick.map(e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`).join('');
+    const el=$('#evcard');el.innerHTML=`<h3>${document.body.classList.contains('portrait')?"What's on at "+esc(h.name):'Events'}</h3>`+pick.map(e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`).join('');
     if(!document.body.classList.contains('portrait'))this.place();document.body.classList.add('show-events')},
   place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
     Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
   hide(){document.body.classList.remove('show-events')},
-  // landscape: the events card takes the conditions tiles' place and the two swap every eventEvery / eventSeconds (default 18 s each)
-  start(){clearTimeout(this.cy);const C=window.SG_CUSTOMER||{},on=(+qs.get('eventsec')||+C.eventEvery||18)*1000,ev=(+qs.get('eventsec')||+C.eventSeconds||18)*1000;
-    const cyc=()=>{if(document.body.classList.contains('portrait')){this.cy=setTimeout(cyc,on);return}
-      if(document.body.classList.contains('show-events')){this.hide();this.cy=setTimeout(cyc,on)}else{this.show();this.cy=setTimeout(cyc,document.body.classList.contains('show-events')?ev:on)}};
-    this.cy=setTimeout(cyc,on)}};
+  start(){}};
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;

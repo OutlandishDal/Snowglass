@@ -526,6 +526,11 @@ body.wall.portrait .sgmenu{position:relative;left:auto;top:auto;justify-content:
 .ptrack .fp.fp-lane{height:1.1vh;bottom:.05vh;background:linear-gradient(rgba(200,225,245,.45),rgba(150,180,210,.55));border-top:2px solid rgba(240,248,255,.85)}
 .ptrack .fp.fp-tread{height:.7vh;bottom:.1vh;background:repeating-linear-gradient(90deg,rgba(235,246,255,.7) 0 2px,transparent 2px 4px)}
 .ptrack .fp.fp-paw{width:.45vh;height:.45vh;border-radius:50%;background:rgba(235,246,255,.7);bottom:.15vh}.ptrack .fp.fp-paw.fp-up{bottom:.55vh}
+/* condition colours (tiles): yellow / orange / red warnings, green for a good snowfall */
+body .stat.st-y{border-color:rgba(255,214,80,.85);box-shadow:0 0 12px rgba(255,214,80,.35),inset 0 0 18px rgba(255,214,80,.12)}body .stat.st-y b{color:#ffe07a}
+body .stat.st-o{border-color:rgba(255,150,50,.9);box-shadow:0 0 12px rgba(255,150,50,.45),inset 0 0 18px rgba(255,150,50,.16)}body .stat.st-o b{color:#ffb15c}
+body .stat.st-r{border-color:rgba(255,72,72,.95);box-shadow:0 0 14px rgba(255,72,72,.55),inset 0 0 20px rgba(255,72,72,.2)}body .stat.st-r b{color:#ff8a80}
+body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,230,150,.35),inset 0 0 18px rgba(110,230,150,.12)}body .stat.st-g b{color:#a8f5c0}
 </style>
 </head>
 <body>
@@ -969,7 +974,10 @@ function render(){
     ['cal',x.next7==null?'–':cm(x.next7)+' cm','7-day forecast','(Model)'],['mtn',rp.base!=null?rp.base+' cm':'–',rp.baseLabel||'Alpine base','(Resort)'],['lift',rp.runs!=null?rp.runs+' runs':'–',(RR.lifts?RR.lifts.filter(l=>liftState(l,h)==='open').length+' of '+RR.lifts.length+' lifts running':rp.lifts!=null?rp.lifts+' lifts':'Runs open'),(rp.groomed!=null?rp.groomed+' groomed':'')]]
    :[['temp',f0(x.temp)+'°C','Temperature',WMO[x.code]||''],['wind',f0(x.wind)+' km/h','Wind '+compass(x.dir),'gusts '+f0(x.gust)],['flake',cm(x.past7)+' cm','Last 7 days','(Model)'],
     ['cal',cm(x.next7)+' cm','7-day forecast','(Model)'],['mtn',x.depth==null?'–':Math.round(x.depth*100)+' cm','Snowpack','(Model est.)'],['fl',x.fl==null?'–':(Math.round(x.fl/50)*50).toLocaleString()+' m','Freezing level','(Model)']];
-  $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('');
+  // colour code: wind over 20 / 30 / 50 km/h = yellow / orange / red; cold at or below -12 / -18 / -25 °C, and soft snow from +3 °C = yellow / orange / red; 25 cm+ of snow = green
+  const lvl=(k,v)=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(isNaN(n))return'';if(k==='wind')return n>50?' st-r':n>30?' st-o':n>20?' st-y':'';
+    if(k==='temp')return n<=-25?' st-r':n<=-18?' st-o':n<=-12||n>=3?' st-y':'';if(k==='flake'||k==='cal')return n>=25?' st-g':'';return''};
+  $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat${lvl(k,v)}">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('');
   const days=x.days,max=Math.max(5,...days.map(q=>q.cm));
   $('#bars').innerHTML=days.map(q=>`<div class="bar ${q.today?'t':q.past?'':'f'}" title="${q.t}: ${q.cm.toFixed(1)} cm"><em>${q.cm>=0.5?Math.round(q.cm):''}</em><i style="height:${(q.cm/max*78).toFixed(1)}%"></i></div>`).join('');
   $('#days').innerHTML=days.map(q=>`<span>${q.today?'Today':new Date(q.t+'T12:00').toLocaleDateString([], {weekday:'short'}).slice(0,2)}</span>`).join('');

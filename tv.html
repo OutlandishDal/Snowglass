@@ -463,6 +463,7 @@ body.wall.os:not(.portrait) .liftboard:not([hidden]){top:13vh;left:3.2vw;width:4
 .lb em{padding-left:.6vw}
 /* lift board: the time column never shrinks; long lift names get the ellipsis instead */
 .lb span{flex:1 1 auto;min-width:0}.lb em{flex:none}
+.ring.zero{display:none!important}
 </style>
 </head>
 <body>
@@ -553,7 +554,7 @@ const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('sg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sg.'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search);
-let state={data:store.get('data',null),sel:qs.get('hill')||store.get('sel','whistler'),reg:store.get('reg','all'),sort:store.get('sort','new'),favs:store.get('favs',[]),cycling:false,timer:null,view:qs.get('view')||store.get('view','scene'),camI:0};
+let state={data:store.get('data',null),sel:qs.get('hill')||store.get('sel','whistler'),reg:store.get('reg','all'),sort:store.get('sort','new'),favs:store.get('favs',[]),cycling:false,timer:null,view:qs.get('view')||(START_MODE==='wallpaper'?'cam':store.get('view','scene')),camI:0};
 if(!HILLS.some(h=>h.id===state.sel))state.sel='whistler';
 
 // ---------- data ----------
@@ -880,13 +881,14 @@ function render(){
    if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(window.SG_RES||(f=>'customers/'+CU+'/'+f))(lg);hn.textContent='';hn.append(im)}
    else if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;hn.append(pv)}}$('#wName').textContent=h.name;
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
-  if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
+  if(!x){document.querySelector('.ring').classList.add('zero');$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
   const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
   $('#hSub').textContent=rp?`${[rp.skies&&'Skies '+rp.skies.toLowerCase(),rp.vis&&'visibility '+rp.vis.toLowerCase(),rp.cond].filter(Boolean).join(' · ')||WMO[x.code]||''} · resort report${rp.updated?' '+rp.updated:''}`
     :`${WMO[x.code]||'—'} · ${h.area}, ${h.reg==='BC'?'BC':'Alberta'} · at ${h.elev.toLocaleString()} m · updated ${upd}`;
   const n24=rp?rp.n24:x.new24;
   $('#hNew').innerHTML=`${cm(n24)}<small>CM / 24 H</small>`;$('#ringSrc').textContent='NEW SNOW · '+(rp?'RESORT REPORT':'WEATHER MODEL');
+  document.querySelector('.ring').classList.toggle('zero',!(Math.round(+n24||0)>=1));// no new snow: hide the ring
   const frac=Math.min(1,(n24||0)/40);$('#arc').setAttribute('stroke-dasharray',`${(frac*276.5).toFixed(1)} 999`);
   const sky0=rp?[rp.skies,rp.cond&&/snow|flurr/i.test(rp.cond)?'Snow':null].filter(Boolean).join(' / ')||WMO[x.code]:WMO[x.code];
   const stats=rp?[['temp',f0(rp.temp??x.temp)+'°C','Temperature',sky0||''],['wind',x.wind==null?(rp.wind||'–'):f0(x.wind)+' km/h',x.wind==null?'Wind (resort)':'Wind '+compass(x.dir),x.wind==null?'':rp.wind?'Resort: '+rp.wind.toLowerCase():'gusts '+f0(x.gust)],['flake',cm(rp.n7??x.past7)+' cm','Last 7 days',rp.n7!=null?'(Resort)':'(Model)'],

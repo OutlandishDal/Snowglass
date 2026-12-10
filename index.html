@@ -375,11 +375,26 @@ body.look-frame .globe:not(.nogl) .plq span{color:#4a3317;font-size:1.25cqw;text
 body.look-frame .globe:not(.nogl) .gnav{top:auto;bottom:.9cqw;color:#f3e2b4;font-size:1.8cqw}
 body.look-frame #gPrev{left:31%}body.look-frame #gNext{right:31%}
 body.look-frame .globe:not(.nogl) .camtime{left:auto;right:4.5cqw;top:4.5cqw;bottom:auto;transform:none}
-body.wall.look-frame:not(.portrait) .chart{display:none}
 body.wall.look-frame.portrait .stage.camview .globe:not(.nogl){width:min(92vw,460px)!important}
+/* landscape wall: the 7-day chart and the forecast cards share one spot and take turns (body.alt-chart = chart showing) */
+body.wall:not(.portrait) .chart{left:55vw;bottom:calc(var(--tb) + 46px)}
+body.wall.has-qr:not(.portrait) .chart{bottom:calc(var(--tb) + 13vh)}
+body.wall:not(.portrait):not(.alt-chart) .chart{opacity:0;pointer-events:none}
+body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
+/* owner welcome screen at startup (TV links with ?c=): covers the page while data and pictures load */
+.welcome{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#1d3a5c 0%,#0c1a2c 55%,#060d18 100%);transition:opacity 1.2s ease}
+.welcome[hidden]{display:none}.welcome.out{opacity:0;pointer-events:none}
+.welcome::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 30% at 40% 20%,rgba(90,220,170,.18),transparent 70%),radial-gradient(ellipse 50% 25% at 65% 15%,rgba(120,160,255,.14),transparent 70%)}
+.wc-in{position:relative;text-align:center;opacity:0;transform:translateY(10px);animation:wcin 1.4s .3s ease forwards}
+.wc-in h1{margin:0 0 3vh;font:500 clamp(22px,5.2vh,56px)/1.1 Barlow,sans-serif;letter-spacing:.06em;color:#eaf3fb;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.wc-in img{display:block;margin:0 auto;width:min(70vw,900px);max-height:30vh;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}.wc-in img:not([src]){display:none}
+.wc-sg{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);height:clamp(18px,4.5vh,44px);opacity:.55}
+@keyframes wcin{to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
+<script>/[?&]c=[a-z0-9-]/i.test(location.search)&&!/[?&]welcome=0/.test(location.search)&&(document.getElementById('welcome').hidden=false)</script>
 <header>
   <div class="brand"><img class="sglogo" src="img/snowglass-logo.png" alt="Snowglass"></div>
   <div class="seg" role="group" aria-label="Province">
@@ -616,6 +631,9 @@ function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'n
 const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0'};
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
+var swap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{},ms=(+qs.get('swapsec')||+C.swapEvery||18)*1000;
+  const go=()=>{const b=document.body,f=$('#fcMini'),c=$('#bars');if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')};
+  clearTimeout(this.t);this.t=setTimeout(()=>{go();this.iv=setInterval(go,ms)},ms/2)}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     const n=document.body.classList.contains('portrait')?E.length:2,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);this.i=(this.i+pick.length)%E.length;
@@ -688,12 +706,12 @@ const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||
 const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,shake=0,k={snow:0,rain:0,ice:false,fog:false,wind:0,frost:0};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){const r=c.getBoundingClientRect();W=r.width;c.width=W*1.5;c.height=W*1.5;g.setTransform(1.5,0,0,1.5,0,0)}
-  function mk(top,kind){return{kind,x:Math.random()*W,y:top?-8:Math.random()*W,r:kind==='rain'?1:.8+Math.random()*2.2,vx:0,vy:kind==='rain'?4+Math.random()*3:.25+Math.random()*.5,ph:Math.random()*6}}
+  function mk(top,kind){return{kind,x:Math.random()*W,y:top?-8:Math.random()*W,r:kind==='rain'?1:.6+Math.random()*1.4,vx:0,vy:kind==='rain'?4+Math.random()*3:.25+Math.random()*.5,ph:Math.random()*6}}
   function set(x){if(!W)size();
     const rate=x?Math.max(x.snowNow||0,[71,73,75,77,85,86].includes(x.code)?.3:0):0,wet=x&&(x.rain>0||[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(x.code));
     k={snow:rate,rain:wet?Math.max(.3,x.rain||0):0,ice:!!x&&wet&&(x.temp<=0.5||[56,57,66,67].includes(x.code)),fog:!!x&&([45,48].includes(x.code)||!!x.fog),
        wind:x?-Math.sin(x.dir*Math.PI/180)*x.wind:0,frost:x?Math.max(0,Math.min(1,(-x.temp-5)/15)):0};
-    const nSnow=Math.round(rate>0?60+Math.min(260,rate*180):18),nRain=k.rain?Math.round(40+Math.min(140,k.rain*80)):0;
+    const nSnow=Math.round(rate>0?22+Math.min(60,rate*50):8),nRain=k.rain?Math.round(16+Math.min(50,k.rain*30)):0;
     P=[...Array.from({length:nSnow},()=>mk(false,'snow')),...Array.from({length:nRain},()=>mk(false,'rain'))];
     const lab=[rate>0?'Snowing':'',k.ice?'Freezing rain':k.rain?'Rain':'',k.fog?'Fog':'',Math.abs(k.wind)>30?'Windy':'',k.frost>.3?'Bitter cold':''].filter(Boolean);
     window.sgCondLab=lab;const gn=$('#gNew');gn.textContent=[gn.dataset.base,...lab].filter(Boolean).join(' · ');fitPlaque();
@@ -703,9 +721,9 @@ const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,sh
     if(false&&k.fog){for(let i=0;i<3;i++){const y=W*(.35+i*.2)+Math.sin(t/3000+i)*8,xo=((t/(60+i*25))%(W*2))-W;const fg=g.createRadialGradient(W/2+xo*.3,y,0,W/2+xo*.3,y,W*.7);fg.addColorStop(0,'rgba(235,240,245,.38)');fg.addColorStop(1,'rgba(235,240,245,0)');g.fillStyle=fg;g.fillRect(0,0,W,W)}}
     for(const p of P){
       if(shake>0&&p.kind==='snow'){p.vx+=(Math.random()-.5)*.9;p.vy-=Math.random()*.5}
-      if(p.kind==='rain'){p.x+=drift*6;p.y+=p.vy;g.strokeStyle=k.ice?'rgba(200,235,255,.85)':'rgba(220,235,250,.6)';g.lineWidth=k.ice?1.4:1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-drift*6,p.y-(k.ice?6:10));g.stroke();
+      if(p.kind==='rain'){p.x+=drift*6;p.y+=p.vy;g.strokeStyle=k.ice?'rgba(200,235,255,.6)':'rgba(220,235,250,.35)';g.lineWidth=k.ice?1.4:1;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-drift*6,p.y-(k.ice?6:10));g.stroke();
         if(k.ice&&p.y>W*.8){g.fillStyle='rgba(235,250,255,.9)';g.fillRect(p.x-1,p.y-1,2,2)}}
-      else{p.vx=p.vx*.96+drift*gust*.04;p.vy=p.vy*.97+.018;p.x+=p.vx+(reduce?0:Math.sin(t/900+p.ph)*.25);p.y+=p.vy;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+      else{p.vx=p.vx*.96+drift*gust*.04;p.vy=p.vy*.97+.018;p.x+=p.vx+(reduce?0:Math.sin(t/900+p.ph)*.25);p.y+=p.vy;g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
       if(p.y>W*.86)Object.assign(p,mk(true,p.kind));if(p.x<-4)p.x+=W+8;if(p.x>W+4)p.x-=W+8;if(p.y<-12)p.y=-12}
     if(k.ice||k.frost>0){const a=k.ice?.55:k.frost*.5;const fr=g.createRadialGradient(W/2,W/2,W*.32,W/2,W/2,W*.5);fr.addColorStop(0,'rgba(220,240,255,0)');fr.addColorStop(1,`rgba(225,242,255,${a})`);g.fillStyle=fr;g.fillRect(0,0,W,W);
       g.strokeStyle=`rgba(255,255,255,${a*.8})`;g.lineWidth=.8;const R=rand(3);for(let i=0;i<26;i++){const ang=R()*Math.PI*2,r0=W*.5,len=W*(.04+R()*.07),cx=W/2+Math.cos(ang)*r0,cy=W/2+Math.sin(ang)*r0;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx-Math.cos(ang)*len,cy-Math.sin(ang)*len);g.stroke()}}
@@ -1006,15 +1024,19 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=>HILLS.some(h=>h.id===id));
 // Owner branding for TVs in rentals: ?c=<id> loads customers/<id>/config.js, which sets window.SG_CUSTOMER =
 // {name, logo, link, hill, hills, tour}. A script file (not JSON) so it also works from file:// on a PC.
+// welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
+function welcome(C){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
+  $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src='customers/'+CUST+'/'+C.logo;$('#wcLogo').alt=C.name||''}
+  const left=Math.max(1500,(+C.welcomeSeconds||8)*1000-performance.now());setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)},left)}
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 if(CUST){const sc=document.createElement('script');sc.src='customers/'+CUST+'/config.js?'+Math.floor(Date.now()/36e5);
-  sc.onload=()=>{const C=window.SG_CUSTOMER||{};const b=$('#brand');
+  sc.onload=()=>{const C=window.SG_CUSTOMER||{};const b=$('#brand');welcome(C);
     if(C.qr){$('#brandQr').src='customers/'+CUST+'/'+C.qr;$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src='customers/'+CUST+'/'+C.logo;$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      events.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
-  document.head.append(sc)}
+      events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
+  sc.onerror=()=>{$('#welcome').hidden=true};document.head.append(sc)}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
   start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚':'▶';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
@@ -1023,9 +1045,10 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start();applyLook()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
+// chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap
 function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
   if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
   const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;

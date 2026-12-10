@@ -15,6 +15,11 @@ Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel
 `look`: how the webcam is shown, `'globe'` (snow globe, the default) or `'frame'` (picture frame, calmer). A TV link can
 override it with `&look=globe` or `&look=frame`.
 
+`welcome`: text shown above the logo on a welcome screen when the TV starts (default `'Welcome to'`; `false` turns the
+welcome screen off) and `welcomeSeconds` (default 8).
+
+`swapEvery`: seconds between the 7-day chart and the forecast cards taking turns (default 18).
+
 Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false: the resort's events card
 takes the place of the conditions tiles and the two swap back and forth), `eventEvery` (seconds the tiles show, default 18),
 `eventSeconds` (seconds the events show, default 18) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift

@@ -394,6 +394,7 @@ body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
 body.wall .top .sub,body.wall .top .fcl{display:none!important}
 .hill .prov{opacity:.85;font-size:.85em}
 .hill .hlogo{display:block;margin-left:auto;height:clamp(40px,13vh,140px);width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.globe:not(.nogl) .camtime{display:none!important}
 </style>
 </head>
 <body>
@@ -683,6 +684,8 @@ function loadResort(){const old=document.getElementById('rd');if(old)old.remove(
 const fresh=R=>R&&R.fetched&&Date.now()-new Date(R.fetched).getTime()<12*3600e3;
 const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
 // shrink plaque text until it fits inside the red plate
+// the plaque's second line is the cam picture's date and time (user); the floating time pill is hidden where there is a plaque
+function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').textContent;fitPlaque()}
 function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Scene':'Webcams';
@@ -692,7 +695,7 @@ function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stag
     const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src===src){img.src=src}};pre.src=src}$('#camName').textContent=c.name+' webcam: '+it[1];
   $('#gTop').textContent=c.name.toUpperCase()+' · '+it[1].toUpperCase();$('#gName').textContent=it[1].toUpperCase();
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
-  const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');gn.textContent=[gn.dataset.base,...(window.sgCondLab||(fog?['Fog']:[]))].filter(Boolean).join(' · ');fitPlaque();
+  const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');plaqueLine();
   $('#gDots').innerHTML=$('#gDots2').innerHTML=c.list.length>1&&c.list.length<=14?c.list.map((_,k)=>`<i${k===((state.camI%c.list.length)+c.list.length)%c.list.length?' class="on"':''}></i>`).join(''):'';globe.start()}
 function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=RESORT_SRC[h.id];
   if(!src){el.hidden=true;$('#fcLine').textContent='';$('#fcMini').innerHTML='';return}
@@ -718,7 +721,7 @@ const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,sh
     const nSnow=Math.round(rate>0?22+Math.min(60,rate*50):8),nRain=k.rain?Math.round(16+Math.min(50,k.rain*30)):0;
     P=[...Array.from({length:nSnow},()=>mk(false,'snow')),...Array.from({length:nRain},()=>mk(false,'rain'))];
     const lab=[rate>0?'Snowing':'',k.ice?'Freezing rain':k.rain?'Rain':'',k.fog?'Fog':'',Math.abs(k.wind)>30?'Windy':'',k.frost>.3?'Bitter cold':''].filter(Boolean);
-    window.sgCondLab=lab;const gn=$('#gNew');gn.textContent=[gn.dataset.base,...lab].filter(Boolean).join(' · ');fitPlaque();
+    window.sgCondLab=lab;plaqueLine();
   }
   function tick(t){if(!$('#stage').classList.contains('camview')||document.hidden){raf=0;return}
     if(!W)size();g.clearRect(0,0,W,W);const drift=k.wind*.012,gust=1+Math.sin(t/1400)*.35;
@@ -1074,7 +1077,7 @@ function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=H
   const rec=()=>{const T=(window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.times)||{},v=T[camKey(src)];return v?new Date(v):null};
   if(src in camTimes)return show(camTimes[src]||rec());
   fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');camTimes[src]=lm&&!isNaN(Date.parse(lm))?new Date(lm):null;show(camTimes[src]||rec())}).catch(()=>{camTimes[src]=null;show(rec())})}
-$('#cam').addEventListener('load',camStamp);if($('#cam').complete&&$('#cam').naturalWidth)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
+new MutationObserver(()=>plaqueLine()).observe($('#camTime'),{childList:true,characterData:true,subtree:true});$('#cam').addEventListener('load',camStamp);if($('#cam').complete&&$('#cam').naturalWidth)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
 // Big White renames its cam files now and then; use the names the data job found on its webcam page
 function bwCams(){const N=window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.bigwhite;if(!Array.isArray(N)||!N.length)return;const c=CAMS.bigwhite,lab={};c.list.forEach(([f,l])=>lab[f.replace(/_\d+$/,'')]=l);
   const ord=Object.keys(lab);c.list=N.map(n=>[n,lab[n.replace(/_\d+$/,'')]||n.replace(/_\d+$/,'').replace(/^./,x=>x.toUpperCase())]).sort((a,b)=>{const i=ord.indexOf(a[0].replace(/_\d+$/,'')),j=ord.indexOf(b[0].replace(/_\d+$/,''));return(i<0?99:i)-(j<0?99:j)})}

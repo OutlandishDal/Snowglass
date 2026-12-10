@@ -1,0 +1,47 @@
+# Uploads the owner site (server/) to the snowglass.ca web hosting at IONOS over SFTP,
+# whenever server/ changes on main (or when started by hand from the Actions tab).
+# Needs repository secrets IONOS_SFTP_HOST, IONOS_SFTP_USER, IONOS_SFTP_PASSWORD and, if
+# snowglass.ca points to a folder rather than the top of the webspace, IONOS_SITE_DIR (e.g. /snowglass).
+# The database (data/), uploaded logos (files/<owner>/) and inc/config.php on the host are never touched.
+name: Deploy owner site
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/owner-site.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: owner-site
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the PHP
+        run: for f in $(find server -name '*.php'); do php -l "$f" >/dev/null || exit 1; done
+      - name: Upload to IONOS
+        env:
+          HOST: ${{ secrets.IONOS_SFTP_HOST }}
+          SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
+          DIR: ${{ secrets.IONOS_SITE_DIR }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$SFTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "::warning::IONOS secrets are not set yet; nothing uploaded."; exit 0; fi
+          sudo apt-get install -y -qq lftp >/dev/null
+          DIR="${DIR:-/}"
+          lftp --env-password -u "$SFTP_USER" "sftp://$HOST" <<LFTP
+          set sftp:auto-confirm yes
+          set net:max-retries 3
+          set net:timeout 30
+          mkdir -pf "$DIR"
+          mirror -R --verbose --no-perms \
+            --exclude-glob 'data/*' --include-glob 'data/.htaccess' \
+            --exclude-glob 'inc/config.php' \
+            --exclude-glob 'files/*/' --exclude-glob 'files/*/*' \
+            --exclude-glob 'README.md' \
+            server/ "$DIR"
+          bye
+          LFTP

@@ -839,7 +839,7 @@ function render(){
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
   {const hn=$('#hName'),CU=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),HL=CU&&(window.SG_CUSTOMER||{}).hillLogos,lg=START_MODE==='wallpaper'&&HL&&HL[h.id];hn.textContent=h.name;hn.classList.toggle('haslogo',!!lg);
-   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src='customers/'+CU+'/'+lg;hn.textContent='';hn.append(im)}
+   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(window.SG_RES||(f=>'customers/'+CU+'/'+f))(lg);hn.textContent='';hn.append(im)}
    else if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;hn.append(pv)}}$('#wName').textContent=h.name;
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
@@ -1101,11 +1101,13 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))retu
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&START_MODE==='app')document.body.classList.remove('glance')});
 // Wallpaper: tour a few hills (default Big White and Whistler), a new hill every 30 s, webcams every 5 s
 const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=>HILLS.some(h=>h.id===id));
-// Owner branding for TVs in rentals: ?c=<id> loads customers/<id>/config.js, which sets window.SG_CUSTOMER =
-// {name, logo, link, hill, hills, tour}. A script file (not JSON) so it also works from file:// on a PC.
+// Owner branding for TVs in rentals: ?c=<id> loads the owner's settings, which set window.SG_CUSTOMER =
+// {name, logo, link, hill, hills, tour, qr, ...}. They come from the owner site (snowglass.ca, where owners edit
+// them); if that can't be reached, from customers/<id>/config.js in this repo. A script (not JSON), so it
+// also works from file:// on a PC. ?cfg=0 skips the owner site.
 // welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
-function welcome(C){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
-  $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src='customers/'+CUST+'/'+C.logo;$('#wcLogo').alt=C.name||''}
+function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
+  $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src=F(C.logo);$('#wcLogo').alt=C.name||''}
   // stay up until the scene is painted (background art drawn a few frames, report rendered, webcam picture loaded), then fade; give up waiting after 25 s more
   const left=Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now()),t0=performance.now()+left;
   const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
@@ -1131,14 +1133,18 @@ const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if
   hide(){const v=$('#mapview');v.classList.remove('on');v.setAttribute('aria-hidden','true')}};
 $('#mapview').addEventListener('click',()=>trailMap.hide());addEventListener('keydown',()=>{if($('#mapview').classList.contains('on'))trailMap.hide()},true);
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
-if(CUST){const sc=document.createElement('script');sc.src='customers/'+CUST+'/config.js?'+Math.floor(Date.now()/36e5);
-  sc.onload=()=>{const C=window.SG_CUSTOMER||{};const b=$('#brand');welcome(C);
-    if(C.qr){$('#brandQr').src='customers/'+CUST+'/'+C.qr;$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
-    if(C.logo){$('#brandLogo').src='customers/'+CUST+'/'+C.logo;$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
+const SG_SITE='https://snowglass.ca/';
+function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;
+  sc.onerror=()=>{sc.remove();if(fallback)fallback();else $('#welcome').hidden=true};
+  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
+    if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
+    if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
-  sc.onerror=()=>{$('#welcome').hidden=true};document.head.append(sc)}
+  document.head.append(sc)}
+if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
+  if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
   start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚':'▶';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};

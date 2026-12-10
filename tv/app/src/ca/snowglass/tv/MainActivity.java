@@ -44,7 +44,16 @@ public class MainActivity extends Activity {
         MainActivity a = current;
         if (a == null) return;
         if (!Remote.enabled(a)) { a.moveTaskToBack(true); return; }
-        if (a.web != null && (reload || !Remote.url(a).equals(a.loadedUrl))) { a.loadedUrl = Remote.url(a); a.web.loadUrl(a.loadedUrl); }
+        if (a.web != null && (reload || !Remote.url(a).equals(a.loadedUrl))) {
+            a.loadedUrl = Remote.url(a);
+            final WebView w = a.web;
+            final String u = a.loadedUrl;
+            if (Remote.takeClearPage(a)) // reset: forget the hill/view guests picked, then start fresh
+                w.evaluateJavascript("try{localStorage.clear()}catch(e){}", new ValueCallback<String>() {
+                    public void onReceiveValue(String v) { w.loadUrl(u); }
+                });
+            else w.loadUrl(u);
+        }
     }
     private final Handler handler = new Handler();
     private final Runnable retry = new Runnable() {
@@ -63,7 +72,7 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(NAVY);
         hint = new TextView(this);
-        hint.setText("Press HOME on the remote for TV and apps");
+        hint.setText("Press HOME on the remote for TV and apps  \u00b7  hold OK for options");
         hint.setTextColor(0xEEFFFFFF);
         hint.setTextSize(16);
         hint.setPadding(36, 14, 36, 14);
@@ -100,7 +109,8 @@ public class MainActivity extends Activity {
                 // Stay on Snowglass: a link to another site (e.g. the booking page behind the owner's
                 // logo) is not opened on the TV, where a guest could get stuck. Show the address instead.
                 String host = r.getUrl().getHost();
-                if (host != null && host.endsWith("outlandishdal.github.io")) return false;
+                String home = android.net.Uri.parse(loadedUrl == null ? URL : loadedUrl).getHost();
+                if (host != null && (host.endsWith("outlandishdal.github.io") || host.equals(home))) return false;
                 Toast.makeText(MainActivity.this, "Open on your phone: " + r.getUrl(), Toast.LENGTH_LONG).show();
                 return true;
             }
@@ -128,8 +138,53 @@ public class MainActivity extends Activity {
 
     private boolean settingsOpen;
 
-    /** Owner settings (hold OK 3 s): when Snowglass shows itself. */
+    /**
+     * Hold OK 3 s: options anyone can use. Guests can pause Snowglass until checkout (it then never
+     * opens by itself; the owner's calendar or Reset turns it back on) or reload it if it looks wrong.
+     * When Snowglass auto-starts is the owner's choice, made at snowglass.ca (or here for a TV not
+     * added there yet).
+     */
     private void showSettings() {
+        settingsOpen = true;
+        final boolean paused = Remote.guestPaused(this);
+        String[] items = {
+            paused ? "Show Snowglass again when the TV turns on" : "Pause Snowglass until checkout and go to TV",
+            "Reload Snowglass (if it looks wrong)",
+            "Owner: manage this TV"};
+        AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("Snowglass")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dlg, int which) {
+                        if (which == 0) {
+                            if (paused) {
+                                Remote.resumeGuest(MainActivity.this);
+                                Toast.makeText(MainActivity.this, "Snowglass will show when the TV turns on", Toast.LENGTH_LONG).show();
+                            } else {
+                                long until = Remote.pauseGuest(MainActivity.this);
+                                String day = new java.text.SimpleDateFormat("EEEE MMM d", java.util.Locale.CANADA).format(new java.util.Date(until));
+                                Toast.makeText(MainActivity.this, "Snowglass won't open by itself until " + day
+                                        + ". Open it from Apps any time.", Toast.LENGTH_LONG).show();
+                                moveTaskToBack(true);
+                            }
+                        } else if (which == 1) {
+                            if (web != null) { loaded = false; loadedUrl = Remote.url(MainActivity.this); web.loadUrl(loadedUrl); }
+                        } else {
+                            handler.post(new Runnable() { public void run() {
+                                if (Remote.paired(MainActivity.this)) showPairing(); else showModes();
+                            } });
+                        }
+                    }
+                })
+                .setNegativeButton("Close", null)
+                .create();
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface dlg) { settingsOpen = false; if (web != null) web.requestFocus(); }
+        });
+        d.show();
+    }
+
+    /** Owner, TV not added at snowglass.ca yet: when Snowglass shows itself, set here. */
+    private void showModes() {
         settingsOpen = true;
         final String[] modes = {"wake", "boot", "off"};
         String[] labels = {
@@ -140,7 +195,7 @@ public class MainActivity extends Activity {
         int sel = 0;
         for (int k = 0; k < modes.length; k++) if (modes[k].equals(cur)) sel = k;
         AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Snowglass settings")
+                .setTitle("Owner settings")
                 .setSingleChoiceItems(labels, sel, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dlg, int which) {
                         KeepService.setMode(MainActivity.this, modes[which]);
@@ -148,12 +203,71 @@ public class MainActivity extends Activity {
                         dlg.dismiss();
                     }
                 })
+                .setNeutralButton("Manage from a phone or PC", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dlg, int which) { handler.post(new Runnable() { public void run() { showPairing(); } }); }
+                })
                 .setNegativeButton("Close", null)
                 .create();
         d.setOnDismissListener(new DialogInterface.OnDismissListener() {
             public void onDismiss(DialogInterface dlg) { settingsOpen = false; if (web != null) web.requestFocus(); }
         });
         d.show();
+    }
+
+    /**
+     * Owner menu, second page: the code an owner types at snowglass.ca to add this TV.
+     * While it is open the app checks in every 10 s, so the TV confirms as soon as it is added.
+     */
+    private void showPairing() {
+        settingsOpen = true;
+        final TextView msg = new TextView(this);
+        msg.setPadding(60, 30, 60, 10);
+        msg.setTextSize(20);
+        msg.setTextColor(Color.WHITE);
+        msg.setLineSpacing(0, 1.2f);
+        final AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+                .setTitle("Manage this TV at snowglass.ca")
+                .setView(msg)
+                .setNegativeButton("Close", null)
+                .create();
+        final Runnable[] poll = new Runnable[1];
+        final Runnable render = new Runnable() {
+            public void run() {
+                String name = Remote.tvName(MainActivity.this);
+                msg.setText(Remote.paired(MainActivity.this)
+                        ? "This TV is managed at snowglass.ca" + (name.isEmpty() ? "" : " as \u201c" + name + "\u201d") + ".\n\n"
+                          + "Sign in there to change when Snowglass turns on, reset it, or connect your booking calendar. "
+                          + "To move it to another account, remove it there first. Its code is " + Remote.pairCodeShown(MainActivity.this) + "."
+                        : "On your phone or computer, sign in at snowglass.ca, choose Add TV and enter this code:\n\n"
+                          + "        " + Remote.pairCodeShown(MainActivity.this) + "\n\nThis box confirms here once it's added.");
+            }
+        };
+        render.run();
+        poll[0] = new Runnable() {
+            public void run() {
+                if (!d.isShowing()) return;
+                final boolean was = Remote.paired(MainActivity.this);
+                new Thread(new Runnable() {
+                    public void run() {
+                        final boolean reload = Remote.syncConfig(MainActivity.this);
+                        handler.post(new Runnable() {
+                            public void run() {
+                                render.run();
+                                if (!was && Remote.paired(MainActivity.this))
+                                    Toast.makeText(MainActivity.this, "Added at snowglass.ca", Toast.LENGTH_LONG).show();
+                                if (reload) remoteChanged(true);
+                                if (d.isShowing()) handler.postDelayed(poll[0], 10000);
+                            }
+                        });
+                    }
+                }).start();
+            }
+        };
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface dlg) { settingsOpen = false; handler.removeCallbacks(poll[0]); if (web != null) web.requestFocus(); }
+        });
+        d.show();
+        handler.post(poll[0]);
     }
 
     private void showHint() {

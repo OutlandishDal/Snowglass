@@ -19,7 +19,11 @@ import java.net.URL;
 
 /**
  * Remote management from home, with no inbound connection to the box:
- * - settings: tv-config.json in the GitHub repo (edit it on github.com),
+ * - settings: the owner site (snowglass.ca). The app checks in with its own random id and the
+ *   pairing code it shows in the owner menu; once an owner adds the TV with that code, the site
+ *   answers with this TV's settings. A TV not added to anyone still follows tv-config.json in the
+ *   GitHub repo (how TVs were run before the owner site), and an added TV keeps its last settings
+ *   when the site can't be reached.
  * - updates: tv/latest.json + tv/SnowglassTV.apk in the repo; installed silently
  *   (Android 12 self-update, REQUEST_INSTALL_PACKAGES granted over adb once).
  */
@@ -28,11 +32,60 @@ public class Remote {
     static final String BASE = "https://raw.githubusercontent.com/OutlandishDal/Snowglass/main/";
     static final String CONFIG = BASE + "tv-config.json";
     static final String LATEST = BASE + "tv/latest.json";
+    static final String SITE = "https://snowglass.ca/api/tv.php";
+    static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I
+
+    /** This TV's own random id (made once, kept). */
+    static synchronized String deviceId(Context c) {
+        String id = prefs(c).getString("deviceId", null);
+        if (id == null) {
+            java.security.SecureRandom r = new java.security.SecureRandom();
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 32; i++) b.append(Character.forDigit(r.nextInt(16), 16));
+            id = b.toString();
+            prefs(c).edit().putString("deviceId", id).apply();
+        }
+        return id;
+    }
+
+    /** The code an owner types at snowglass.ca to add this TV, e.g. "K7P2QX" (shown as K7P-2QX). */
+    static synchronized String pairCode(Context c) {
+        String code = prefs(c).getString("pairCode", null);
+        if (code == null) {
+            java.security.SecureRandom r = new java.security.SecureRandom();
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 6; i++) b.append(CODE_CHARS.charAt(r.nextInt(CODE_CHARS.length())));
+            code = b.toString();
+            prefs(c).edit().putString("pairCode", code).apply();
+        }
+        return code;
+    }
+    static String pairCodeShown(Context c) { String k = pairCode(c); return k.substring(0, 3) + "-" + k.substring(3); }
+    /** A guest chose "Pause Snowglass until checkout": it doesn't open by itself until then. */
+    static boolean guestPaused(Context c) { return prefs(c).getLong("guestUntil", 0) > System.currentTimeMillis(); }
+    static long guestUntil(Context c) { return prefs(c).getLong("guestUntil", 0); }
+    /** Pause until the next checkout from the owner's booking calendar, or 7 days if there is none. */
+    static long pauseGuest(Context c) {
+        long now = System.currentTimeMillis(), co = prefs(c).getLong("checkout", 0);
+        long until = co > now && co < now + 30L * 86400000 ? co : now + 7L * 86400000;
+        prefs(c).edit().putLong("guestUntil", until).apply();
+        return until;
+    }
+    static void resumeGuest(Context c) { prefs(c).edit().remove("guestUntil").apply(); }
+    /** Set by a reset from home: the page should forget what guests changed (hill, view) when it reloads. */
+    static boolean takeClearPage(Context c) {
+        boolean b = prefs(c).getBoolean("clearPage", false);
+        if (b) prefs(c).edit().remove("clearPage").apply();
+        return b;
+    }
+
+    static boolean paired(Context c) { return prefs(c).getBoolean("paired", false); }
+    static String tvName(Context c) { return prefs(c).getString("tvName", ""); }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("snowglass", Context.MODE_PRIVATE); }
 
     static String get(String url) throws Exception {
-        HttpURLConnection h = (HttpURLConnection) new URL(url + "?t=" + (System.currentTimeMillis() / 60000)).openConnection();
+        HttpURLConnection h = (HttpURLConnection) new URL(url + (url.indexOf('?') < 0 ? "?t=" : "&t=") + (System.currentTimeMillis() / 60000)).openConnection();
         h.setConnectTimeout(15000);
         h.setReadTimeout(30000);
         h.setUseCaches(false);
@@ -47,32 +100,65 @@ public class Remote {
         } finally { h.disconnect(); }
     }
 
-    /** Reads tv-config.json and stores what changed. Returns true if the page should reload. */
+    /** Checks in with the owner site (or, for a TV no owner has added, tv-config.json). Returns true if the page should reload. */
     static boolean syncConfig(Context c) {
+        SharedPreferences p = prefs(c);
         try {
-            JSONObject j = new JSONObject(get(CONFIG));
-            SharedPreferences p = prefs(c);
-            SharedPreferences.Editor e = p.edit();
-            boolean reload = false;
-            // Mode from home wins when it is changed there; the on-TV menu can still change it locally.
-            String m = j.optString("mode", "");
-            if (!m.isEmpty() && !m.equals(p.getString("remoteMode", ""))) {
-                e.putString("remoteMode", m);
-                if ("wake".equals(m) || "boot".equals(m) || "off".equals(m)) e.putString(KeepService.EXTRA_MODE, m);
+            String v = "";
+            try { v = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (Exception ignored) { }
+            JSONObject j = new JSONObject(get(SITE + "?id=" + deviceId(c) + "&code=" + pairCode(c) + "&v=" + java.net.URLEncoder.encode(v, "UTF-8") + "&guest=" + (guestPaused(c) ? guestUntil(c) / 1000 : 0)));
+            p.edit().putLong("siteSeen", System.currentTimeMillis()).apply();
+            if (j.optBoolean("paired", false)) {
+                p.edit().putBoolean("paired", true).putBoolean("everPaired", true).putString("tvName", j.optString("name", "")).apply();
+                return apply(c, j);
             }
-            e.putBoolean("enabled", j.optBoolean("enabled", true));
-            String url = j.optString("url", "");
-            if (url.startsWith("https://") && !url.equals(p.getString("url", MainActivity.URL))) { e.putString("url", url); reload = true; }
-            String r = String.valueOf(j.opt("reload"));
-            if (!r.equals(p.getString("reloadToken", r))) reload = true;
-            e.putString("reloadToken", r);
-            e.putLong("configSeen", System.currentTimeMillis());
-            e.apply();
-            return reload;
+            p.edit().putBoolean("paired", false).apply();
+            if (p.getBoolean("everPaired", false)) return false; // removed from its account: keep its last settings
+        } catch (Exception ex) {
+            Log.w(TAG, "site: " + ex);
+            if (p.getBoolean("everPaired", false)) return false; // the site is down: keep this TV's last settings
+        }
+        try {
+            return apply(c, new JSONObject(get(CONFIG)));
         } catch (Exception ex) {
             Log.w(TAG, "config: " + ex);
             return false;
         }
+    }
+
+    /** Stores settings (mode, enabled, url, reload) and says whether the page should reload. */
+    static boolean apply(Context c, JSONObject j) {
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit();
+        boolean reload = false;
+        // Mode from home wins when it is changed there; the on-TV menu can still change it locally.
+        String m = j.optString("mode", "");
+        if (!m.isEmpty() && !m.equals(p.getString("remoteMode", ""))) {
+            e.putString("remoteMode", m);
+            if ("wake".equals(m) || "boot".equals(m) || "off".equals(m)) e.putString(KeepService.EXTRA_MODE, m);
+        }
+        e.putBoolean("enabled", j.optBoolean("enabled", true));
+        String url = j.optString("url", "");
+        if (url.startsWith("https://") && !url.equals(p.getString("url", MainActivity.URL))) { e.putString("url", url); reload = true; }
+        String r = String.valueOf(j.opt("reload"));
+        if (!r.equals(p.getString("reloadToken", r))) reload = true;
+        e.putString("reloadToken", r);
+        long co = j.optLong("pauseUntil", 0);
+        e.putLong("checkout", co > 0 ? co * 1000 : 0);
+        // Reset from home (owner's button, or a checkout in the booking calendar): back to normal.
+        if (j.has("reset")) {
+            String rs = String.valueOf(j.opt("reset"));
+            if (!rs.equals(p.getString("resetToken", rs))) {
+                e.remove("guestUntil");
+                if ("wake".equals(m) || "boot".equals(m) || "off".equals(m)) e.putString(KeepService.EXTRA_MODE, m);
+                e.putBoolean("clearPage", true);
+                reload = true;
+            }
+            e.putString("resetToken", rs);
+        }
+        e.putLong("configSeen", System.currentTimeMillis());
+        e.apply();
+        return reload;
     }
 
     static boolean enabled(Context c) { return prefs(c).getBoolean("enabled", true); }

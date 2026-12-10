@@ -52,7 +52,7 @@ public class KeepService extends Service {
             @Override
             public void onReceive(Context c, Intent i) {
                 if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { syncSoon(true); return; }
-                if ("wake".equals(mode(c)) && Remote.enabled(c)) showSoon(2500);
+                if ("wake".equals(mode(c)) && Remote.enabled(c) && !Remote.guestPaused(c)) showSoon(2500);
             }
         };
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
@@ -83,7 +83,7 @@ public class KeepService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && intent.getBooleanExtra(EXTRA_SHOW, false) && !"off".equals(mode(this)) && Remote.enabled(this)) showSoon(6000);
+        if (intent != null && intent.getBooleanExtra(EXTRA_SHOW, false) && !"off".equals(mode(this)) && Remote.enabled(this) && !Remote.guestPaused(this)) showSoon(6000);
         return START_STICKY;
     }
 

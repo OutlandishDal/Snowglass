@@ -160,6 +160,10 @@ function migrate(PDO $pdo): void {
             ALTER TABLE owners ADD COLUMN map_seconds INTEGER NOT NULL DEFAULT 20;
             ALTER TABLE owners ADD COLUMN map_logos TEXT NOT NULL DEFAULT 'owner'; PRAGMA user_version = 9;");
     }
+    if ($v < 10) {
+        // events source per hill: {"whistler":"https://...","bigwhite":"resort","apex":false}; missing = default
+        $pdo->exec("ALTER TABLE owners ADD COLUMN event_sources TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version = 10;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -318,6 +322,8 @@ function customer_config(array $o): array {
     $hl = [];
     foreach (hill_logos($o) as $id => $f) $hl[$id] = file_url($o, $f);
     if ($hl) $c['hillLogos'] = $hl;
+    $es = json_decode($o['event_sources'] ?? '{}', true);
+    if (is_array($es) && $es) $c['eventSources'] = $es;
     $mp = [];
     foreach (hill_logos($o, 'maps') as $id => $f) $mp[$id] = file_url($o, $f);
     if ($mp) $c['maps'] = $mp;

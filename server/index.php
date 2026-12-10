@@ -111,6 +111,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ($_POST['map_logos'] ?? '') === 'both' ? 'both' : 'owner', time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
+        } elseif ($a === 'evsrc') {
+            $es = [];
+            foreach ((array)($_POST['src'] ?? []) as $id => $kind) {
+                if (!isset(SG_HILLS[$id])) continue;
+                if ($kind === 'off') $es[$id] = false;
+                elseif ($kind === 'resort') $es[$id] = 'resort';
+                elseif ($kind === 'url') {
+                    $u = trim((string)($_POST['src_url'][$id] ?? ''));
+                    if (preg_match('~^webcal://~i', $u)) $u = preg_replace('~^webcal://~i', 'https://', $u);
+                    if (!preg_match('~^https://\S+$~i', $u)) throw new RuntimeException('The events link for ' . SG_HILLS[$id] . ' must start with https://');
+                    $es[$id] = $u;
+                }
+            }
+            $pdo->prepare('UPDATE owners SET event_sources=?, updated_at=? WHERE id=?')->execute([json_encode($es ?: new stdClass(), JSON_UNESCAPED_SLASHES), time(), $oid]);
+            bump_reload($oid);
+            flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'pair') {
             $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['code'] ?? '')));
             $key = 'pair:' . $u['id'];
@@ -324,6 +340,25 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <button>Save hills and news</button>
   </form>
 </section>
+<section class="card">
+  <h2>Events for each hill</h2>
+  <p class="muted small">Where the events card gets its events. <i>Default</i> uses Snowglass's source for that hill (Big White: the resort's calendar; Whistler: Tourism Whistler). You can paste your own link instead: a calendar (.ics) or a JSON events list.</p>
+  <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="evsrc">
+    <?php $es = json_decode($o['event_sources'] ?: '{}', true) ?: [];
+    foreach ($hills as $id):
+      $v = array_key_exists($id, $es) ? $es[$id] : null;
+      $kind = $v === null ? 'default' : ($v === false ? 'off' : ($v === 'resort' ? 'resort' : 'url')); ?>
+      <div class="row" style="margin-bottom:.6rem">
+        <label><?= h(SG_HILLS[$id]) ?><select name="src[<?= $id ?>]">
+          <?php foreach (['default' => 'Default', 'resort' => 'Resort calendar', 'url' => 'My own link', 'off' => 'No events'] as $k => $lab) echo '<option value="', $k, '"', $k === $kind ? ' selected' : '', '>', $lab, '</option>'; ?>
+        </select></label>
+        <label class="wide" style="flex:3 1 320px">Link <small>(for “My own link”)</small><input name="src_url[<?= $id ?>]" value="<?= $kind === 'url' ? h($v) : '' ?>" placeholder="https://.../events.ics"></label>
+      </div>
+    <?php endforeach; ?>
+    <button>Save event sources</button>
+  </form>
+</section>
+
 <section class="card">
   <h2>Hill logos</h2>
   <p class="muted small">Optional: a picture shown in place of a hill's name (for example the resort's logo, light artwork on a transparent background). Hills without one show the name, like “Big White BC”.</p>

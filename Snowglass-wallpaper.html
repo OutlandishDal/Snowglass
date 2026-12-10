@@ -774,7 +774,7 @@ function render(){
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
   {const hn=$('#hName'),CU=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),HL=CU&&(window.SG_CUSTOMER||{}).hillLogos,lg=START_MODE==='wallpaper'&&HL&&HL[h.id];hn.textContent=h.name;hn.classList.toggle('haslogo',!!lg);
-   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(/^https:\/\//.test(lg)?lg:'customers/'+CU+'/'+lg);hn.textContent='';hn.append(im)}
+   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(window.SG_RES||(f=>'customers/'+CU+'/'+f))(lg);hn.textContent='';hn.append(im)}
    else if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;hn.append(pv)}}$('#wName').textContent=h.name;
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
@@ -1047,7 +1047,7 @@ const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const SG_SITE='https://snowglass.ca/';
 function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;
   sc.onerror=()=>{sc.remove();if(fallback)fallback();else $('#welcome').hidden=true};
-  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;welcome(C,F);
+  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}

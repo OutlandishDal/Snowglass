@@ -65,19 +65,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($hill, $hills, true)) $hill = $hills[0];
             // the start hill goes first, the rest keep the list order
             $hills = array_values(array_unique(array_merge([$hill], $hills)));
-            $every = max(5, min(600, (int)($_POST['event_every'] ?? 18)));
-            $secs = max(5, min(120, (int)($_POST['event_seconds'] ?? 18)));
             $days = max(1, min(365, (int)($_POST['event_days'] ?? 21)));
-            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, events=?, event_every=?, event_seconds=?, event_days=?, alerts=?, updated_at=? WHERE id=?')
-                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $every, $secs, $days,
+            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, events=?, event_days=?, alerts=?, updated_at=? WHERE id=?')
+                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $days,
                     empty($_POST['alerts']) ? 0 : 1, time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'screen') {
-            $pdo->prepare('UPDATE owners SET look=?, welcome=?, welcome_text=?, welcome_seconds=?, swap_every=?, updated_at=? WHERE id=?')
+            $pdo->prepare('UPDATE owners SET look=?, welcome=?, welcome_text=?, welcome_seconds=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
                 ->execute([($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', empty($_POST['welcome']) ? 0 : 1,
                     mb_substr(trim((string)($_POST['welcome_text'] ?? '')), 0, 40) ?: 'Welcome to',
-                    max(2, min(60, (int)($_POST['welcome_seconds'] ?? 15))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))), time(), $oid]);
+                    max(2, min(60, (int)($_POST['welcome_seconds'] ?? 15))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
+                    max(0, min(20, (int)($_POST['ad_every'] ?? 3))), max(3, min(120, (int)($_POST['cam_every'] ?? 8))), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'hilllogo') {
@@ -238,8 +237,6 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <label class="check"><input type="checkbox" name="alerts" value="1" <?= $o['alerts'] ? 'checked' : '' ?>> Show the resort's alert bar (for example lift closures) across the top of the screen</label>
     <div class="row">
       <label class="check"><input type="checkbox" name="events" value="1" <?= $o['events'] ? 'checked' : '' ?>> Show the resort's upcoming events, taking turns with the conditions tiles</label>
-      <label>Tiles show for <small>(seconds)</small><input type="number" name="event_every" min="5" max="600" value="<?= (int)$o['event_every'] ?>"></label>
-      <label>Events show for <small>(seconds)</small><input type="number" name="event_seconds" min="5" max="120" value="<?= (int)$o['event_seconds'] ?>"></label>
       <label>Events starting within <small>(days)</small><input type="number" name="event_days" min="1" max="365" value="<?= (int)$o['event_days'] ?>"></label>
     </div>
     <button>Save hills and news</button>
@@ -269,7 +266,9 @@ page_head($o['name'] ?: 'Your TVs', $u);
       <label>Webcam look<select name="look">
         <option value="globe" <?= $o['look'] !== 'frame' ? 'selected' : '' ?>>Snow globe</option>
         <option value="frame" <?= $o['look'] === 'frame' ? 'selected' : '' ?>>Picture frame (calmer)</option></select></label>
-      <label>Chart and forecast take turns every <small>(seconds)</small><input type="number" name="swap_every" min="5" max="300" value="<?= (int)$o['swap_every'] ?>"></label>
+      <label>Panels take turns every <small>(seconds)</small><input type="number" name="swap_every" min="5" max="300" value="<?= (int)$o['swap_every'] ?>"></label>
+      <label>Each webcam shows for <small>(seconds)</small><input type="number" name="cam_every" min="3" max="120" value="<?= (int)$o['cam_every'] ?>"></label>
+      <label>Your logo and QR card <small>(every Nth turn; 0 = always on screen)</small><input type="number" name="ad_every" min="0" max="20" value="<?= (int)$o['ad_every'] ?>"></label>
     </div>
     <h2 style="margin-top:1.2rem">Welcome screen</h2>
     <label class="check"><input type="checkbox" name="welcome" value="1" <?= $o['welcome'] ? 'checked' : '' ?>> When the TV starts, show a welcome screen with your logo</label>

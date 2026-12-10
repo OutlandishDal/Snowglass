@@ -125,6 +125,11 @@ function migrate(PDO $pdo): void {
         // events card: only events starting within this many days
         $pdo->exec("ALTER TABLE owners ADD COLUMN event_days INTEGER NOT NULL DEFAULT 21; PRAGMA user_version = 5;");
     }
+    if ($v < 6) {
+        // owner's logo/QR card takes the forecast spot every Nth beat (0 = always on screen); seconds per webcam
+        $pdo->exec("ALTER TABLE owners ADD COLUMN ad_every INTEGER NOT NULL DEFAULT 3;
+            ALTER TABLE owners ADD COLUMN cam_every INTEGER NOT NULL DEFAULT 8; PRAGMA user_version = 6;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -263,7 +268,8 @@ function remove_file(array $o, ?string $f): void {
 function customer_config(array $o): array {
     $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
         'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour'],
-        'events' => (bool)$o['events'], 'eventEvery' => (int)$o['event_every'], 'eventSeconds' => (int)$o['event_seconds'], 'eventDays' => (int)$o['event_days'],
+        'events' => (bool)$o['events'], 'eventDays' => (int)$o['event_days'],
+        'adEvery' => (int)$o['ad_every'], 'camEvery' => (int)$o['cam_every'],
         'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
         'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],
         'swapEvery' => (int)$o['swap_every']];

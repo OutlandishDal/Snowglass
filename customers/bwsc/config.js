@@ -11,6 +11,8 @@ window.SG_CUSTOMER = {
   welcome: 'Welcome to',                                     // startup screen text above the logo (false = no welcome screen)
   welcomeSeconds: 15,
   hillLogos: { bigwhite: 'bigwhite-logo.png' },             // optional logo shown instead of a hill's name (file in this folder)
+  adEvery: 3,                                                // show the logo + QR card every 3rd panel change (0 = always on screen)
+  camEvery: 8,                                               // seconds per webcam
   look: 'frame',                                             // how the webcam is shown: 'frame' (picture frame) or 'globe' (snow globe)
   tour: false,                                               // true = change hill every 30 s on its own
   events: true,                                              // resort events card now and then

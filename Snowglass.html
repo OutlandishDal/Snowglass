@@ -1153,9 +1153,12 @@ function adSetup(C){const ae=C.adEvery==null?3:+C.adEvery,q=$('#brandQr'),l=$('#
   a.append(t);el.append(a);document.body.classList.remove('has-qr');document.body.classList.add('ad-rot')}
 // trail map rotation: SG_CUSTOMER.maps {hillId: file in the owner's folder or https URL}, mapEvery (s, default 180), mapSeconds (s, default 20), mapLogos ('owner' default, or 'both' to add Snowglass)
 const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if(!C.maps||START_MODE!=='wallpaper')return;const ev=(+qs.get('mapsec')||+C.mapEvery||180)*1000;this.iv=setInterval(()=>this.show(),ev)},
-  src(){const C=window.SG_CUSTOMER||{},f=C.maps&&C.maps[state.sel];if(!f)return'';const cu=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');return /^https?:/.test(f)?f:(window.SG_RES||(x=>'customers/'+cu+'/'+x))(f)},
+  // maps: {hillId: 'file.jpg'} or {hillId: ['a.jpg', {file:'b.jpg', label:'Village map'}, ...]}: a list takes turns, one per showing
+  pick(){const C=window.SG_CUSTOMER||{},m=C.maps&&C.maps[state.sel];if(!m)return null;const L=(Array.isArray(m)?m:[m]).map(x=>typeof x==='string'?{file:x}:x).filter(x=>x&&x.file);if(!L.length)return null;
+    this.n=this.n||{};const i=(this.n[state.sel]||0)%L.length;return L[i]},
+  src(){const it=this.pick();if(!it)return'';const f=it.file,cu=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');return /^https?:/.test(f)?f:(window.SG_RES||(x=>'customers/'+cu+'/'+x))(f)},
   show(){const u=this.src(),v=$('#mapview');if(!u||document.body.classList.contains('portrait')||$('#bigcam').classList.contains('on'))return;const im=$('#mapImg');
-    const go=()=>{const h=HILLS.find(x=>x.id===state.sel);$('#mapLab').textContent='Trail map'+(h?' · '+h.name:'');
+    const it=this.pick(),sel=state.sel;this.n[sel]=(this.n[sel]||0)+1;const go=()=>{const h=HILLS.find(x=>x.id===sel);$('#mapLab').textContent=(it.label||'Trail map')+(h?' · '+h.name:'');
       const L=$('#mapLogos');L.innerHTML='';const ol=$('#brandLogo');if(ol&&ol.getAttribute('src')){const i=new Image();i.src=ol.src;i.alt=ol.alt;L.append(i)}
       if((window.SG_CUSTOMER||{}).mapLogos==='both'){const i=new Image();i.src='img/snowglass-logo.png';i.alt='Snowglass';L.append(i)}v.classList.add('on');v.setAttribute('aria-hidden','false');clearTimeout(this.t);
       this.t=setTimeout(()=>this.hide(),(+((window.SG_CUSTOMER||{}).mapSeconds)||20)*1000)};

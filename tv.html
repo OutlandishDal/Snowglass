@@ -395,6 +395,10 @@ body.wall .top .sub,body.wall .top .fcl{display:none!important}
 .hill .prov{opacity:.85;font-size:.85em}
 .hill .hlogo{display:block;margin-left:auto;height:clamp(40px,13vh,140px);width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
 .globe:not(.nogl) .camtime{display:none!important}
+/* Snowglass logo in a navy box, links to snowglass.ca */
+body.wall .wlogo{pointer-events:auto;box-sizing:content-box;height:clamp(22px,5.6vh,64px);padding:.9vh 1.1vw;border-radius:clamp(8px,1.4vh,16px);background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.18);box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);filter:none}
+body.wall.portrait .wlogo{height:auto;width:min(56vw,280px)}
+.wlink{display:contents}.wlink:focus-visible .wlogo{outline:2px solid #8fd8ff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -414,7 +418,7 @@ body.wall .top .sub,body.wall .top .fcl{display:none!important}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass">
+    <a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>

@@ -113,13 +113,17 @@ function migrate(PDO $pdo): void {
         ALTER TABLE owners ADD COLUMN look TEXT NOT NULL DEFAULT 'globe';
         ALTER TABLE owners ADD COLUMN welcome INTEGER NOT NULL DEFAULT 1;
         ALTER TABLE owners ADD COLUMN welcome_text TEXT NOT NULL DEFAULT 'Welcome to';
-        ALTER TABLE owners ADD COLUMN welcome_seconds INTEGER NOT NULL DEFAULT 8;
+        ALTER TABLE owners ADD COLUMN welcome_seconds INTEGER NOT NULL DEFAULT 15;
         ALTER TABLE owners ADD COLUMN swap_every INTEGER NOT NULL DEFAULT 18;
         PRAGMA user_version = 3;");
     }
     if ($v < 4) {
         // pictures shown in place of hill names: {"bigwhite":"hill-....png"}
         $pdo->exec("ALTER TABLE owners ADD COLUMN hill_logos TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version = 4;");
+    }
+    if ($v < 5) {
+        // events card: only events starting within this many days
+        $pdo->exec("ALTER TABLE owners ADD COLUMN event_days INTEGER NOT NULL DEFAULT 21; PRAGMA user_version = 5;");
     }
 }
 
@@ -259,7 +263,7 @@ function remove_file(array $o, ?string $f): void {
 function customer_config(array $o): array {
     $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
         'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour'],
-        'events' => (bool)$o['events'], 'eventEvery' => (int)$o['event_every'], 'eventSeconds' => (int)$o['event_seconds'],
+        'events' => (bool)$o['events'], 'eventEvery' => (int)$o['event_every'], 'eventSeconds' => (int)$o['event_seconds'], 'eventDays' => (int)$o['event_days'],
         'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
         'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],
         'swapEvery' => (int)$o['swap_every']];

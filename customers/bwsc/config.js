@@ -15,6 +15,8 @@ window.SG_CUSTOMER = {
   camEvery: 8,                                               // seconds per webcam
   look: 'frame',                                             // how the webcam is shown: 'frame' (picture frame) or 'globe' (snow globe)
   tour: false,                                               // true = change hill every 30 s on its own
-  events: true,                                              // resort events card now and then
+  events: true,                                              // resort events card (takes turns with the conditions tiles)
+  eventCount: 2,                                             // events at a time: 2 or 4
+  eventScroll: false,                                        // true = scroll slowly through all upcoming events
   alerts: true                                               // resort alert bar (lift closures etc.)
 };

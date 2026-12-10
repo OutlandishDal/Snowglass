@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1a2c">
+<title>Snowglass remote</title>
+<link rel="icon" href="img/snowglass-app-icon.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#1d3a5c 0%,#0c1a2c 55%,#060d18 100%);color:#eaf3fb;font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:460px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 28px;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+header img{height:34px}
+.st{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px}
+.st i{width:9px;height:9px;border-radius:50%;background:#ffb020;box-shadow:0 0 6px #ffb020}.st.ok i{background:#36e06a;box-shadow:0 0 6px #36e06a}
+h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;font-weight:700}
+.card{padding:14px;border-radius:16px;background:linear-gradient(165deg,rgba(21,40,63,.9),rgba(10,21,36,.92));border:1px solid rgba(160,200,240,.2);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.hill{display:flex;align-items:center;gap:10px}
+.hill b{flex:1;text-align:center;font-size:26px;font-weight:700;letter-spacing:.02em}
+button{font:inherit;color:inherit;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:12px;min-height:52px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:active{background:rgba(92,196,255,.35)}
+button.on{background:rgba(92,196,255,.3);border-color:rgba(143,216,255,.6)}
+.arrow{width:56px;font-size:28px;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{min-height:40px;font-size:14px;border-radius:999px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:56px 1fr 56px;gap:10px}
+.wide{width:100%}
+.dis{opacity:.4;pointer-events:none}
+footer{text-align:center;font-size:12px;opacity:.55}
+.bad{padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<main id="app">
+  <header><img src="img/snowglass-logo.png" alt="Snowglass"><span class="st" id="st"><i></i><span>Connecting to the screen…</span></span></header>
+  <section class="card"><h2>Mountain</h2>
+    <div class="hill"><button class="arrow" data-c="prev" aria-label="Previous mountain">‹</button><b id="hill">…</b><button class="arrow" data-c="next" aria-label="Next mountain">›</button></div>
+    <div class="chips" id="chips"></div></section>
+  <section class="card"><h2>Show</h2>
+    <div class="row"><button data-c="cam" id="bCam">Webcams</button><button data-c="scene" id="bScene">Scene</button></div></section>
+  <section class="card"><h2>Webcam</h2>
+    <div class="row3"><button class="arrow" data-c="camprev" aria-label="Previous webcam">‹</button><span style="display:grid;place-items:center;opacity:.75;font-size:14px">Change webcam</span><button class="arrow" data-c="camnext" aria-label="Next webcam">›</button></div></section>
+  <section class="card"><div class="row"><button data-c="map" id="bMap">Trail map</button><button data-c="tour" id="bTour">Tour</button></div></section>
+  <footer id="ft">Snowglass phone remote</footer>
+</main>
+<script>
+(function(){
+  const topic=(location.hash.slice(1).match(/^sg-[a-z0-9]{20}$/)||[])[0],R='https://ntfy.sh/'+(topic||''),$=s=>document.querySelector(s);
+  if(!topic){$('#app').innerHTML='<div class="card bad"><img src="img/snowglass-logo.png" alt="Snowglass" style="height:34px"><p>Open this page by scanning the QR code on the TV (Options → Phone remote).</p></div>';return}
+  const st=(ok,t)=>{$('#st').className='st'+(ok?' ok':'');$('#st span').textContent=t};
+  const send=c=>fetch(R,{method:'POST',body:'c:'+c}).catch(()=>st(false,'Not sent, check your connection'));
+  document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b){send(b.dataset.c);if(navigator.vibrate)navigator.vibrate(15)}});
+  let seen=0;
+  const show=s=>{seen=Date.now();st(true,'Connected'+(s.owner?' · '+s.owner:''));$('#hill').textContent=s.hill||'';
+    $('#bCam').classList.toggle('on',s.view==='cam');$('#bScene').classList.toggle('on',s.view!=='cam');
+    $('#bMap').classList.toggle('dis',!s.map);$('#bTour').textContent=s.tour?'Pause tour':'Start tour';$('#bTour').classList.toggle('dis',!s.canTour);
+    const c=$('#chips');c.innerHTML='';(s.hills||[]).forEach(([id,n])=>{const b=document.createElement('button');b.dataset.c='hill:'+id;b.textContent=n;if(id===s.id)b.classList.add('on');c.append(b)})};
+  const es=new EventSource(R+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('s:'))show(JSON.parse(m.slice(2)))}catch(x){}};
+  es.onopen=()=>send('hello');
+  setTimeout(()=>{if(!seen)st(false,'No answer from the screen yet. Is the TV on?')},8000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)send('hello')});
+})();
+</script>
+</body>
+</html>

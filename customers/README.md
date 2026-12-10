@@ -15,6 +15,8 @@ The owner's TV opens `https://outlandishdal.github.io/Snowglass/tv.html?c=<id>`.
 Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel`, `hill` (start hill),
 `hills` (hills the arrows step through), `tour` (change hill on its own), `qr` (optional QR code image of the link, shown on TVs; make one with any QR generator) and `qrLabel`.
 
+`remote`: true/false (default true): Options → Phone remote shows a QR code; guests scan it to switch mountains, scene/webcams, webcams, the trail map and the tour from their phone (remote.html, relayed through the free public ntfy.sh service on a random code kept on that screen).
+
 `look`: how the webcam is shown, `'globe'` (snow globe, the default) or `'frame'` (picture frame, calmer). A TV link can
 override it with `&look=globe` or `&look=frame`.
 

@@ -507,6 +507,13 @@ body.wall .mpop button.wv:hover,body.wall .mpop button.wv:focus-visible{backgrou
 body.wall .mpop button[hidden]{display:none}
 body.wall .wallmenu{display:none!important}
 body.wall.portrait .sgmenu{position:relative;left:auto;top:auto;justify-content:center;margin:18px auto -6px}
+/* phone remote QR card */
+.remoteqr{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,13,24,.72);cursor:pointer}
+.remoteqr[hidden]{display:none}
+.rq-in{display:flex;flex-direction:column;align-items:center;gap:2vh;padding:4vh 4vw;border-radius:18px;background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.22);box-shadow:0 16px 40px rgba(0,0,0,.55);text-align:center}
+.rq-in b{font:600 clamp(16px,3.6vh,36px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#eaf3fb}
+.rq-in img{width:min(42vh,60vw);height:auto;aspect-ratio:1;border-radius:10px;background:#fff;padding:1.2vh;image-rendering:pixelated}
+.rq-in span{font-size:clamp(11px,1.9vh,18px);color:#cfd8e0;opacity:.8}
 </style>
 </head>
 <body>
@@ -529,7 +536,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>📱  Phone remote</button></div></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -552,7 +559,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera · tap anywhere to close</span></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -1208,6 +1215,29 @@ function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w
   const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
   const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
+// phone remote: the options menu shows a QR code; the phone page (remote.html) sends commands through ntfy.sh, a free
+// public relay, on a random topic kept on this screen (no account, no server of ours). Owner key remote:false turns it off.
+const REMOTE_PAGE='https://outlandishdal.github.io/Snowglass/remote.html',RELAY='https://ntfy.sh/';
+const remote={es:null,
+  topic(){let t='';try{t=localStorage.getItem('sgRemote')||''}catch(e){}if(!/^sg-[a-z0-9]{20}$/.test(t)){const a=new Uint8Array(20);crypto.getRandomValues(a);t='sg-'+[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem('sgRemote',t)}catch(e){}}return t},
+  link(){return REMOTE_PAGE+'#'+this.topic()},
+  on(){return START_MODE==='wallpaper'&&(window.SG_CUSTOMER||{}).remote!==false&&qs.get('remote')!=='0'&&typeof EventSource!=='undefined'},
+  start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
+  send(s){fetch(RELAY+this.topic(),{method:'POST',body:'s:'+JSON.stringify(s)}).catch(()=>{})},
+  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
+  cmd(c){const w=$('#welcome');if(w&&!w.hidden&&c!=='hello'){w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}
+    if(c==='hello'){this.hide();note('Phone remote connected')}
+    else if(c==='next'||c==='prev'){$(c==='next'?'#hillNext':'#hillPrev').click()}
+    else if(c.startsWith('hill:')){const id=c.slice(5);if(HILLS.some(h=>h.id===id)){select(id);store.set('wallsel',id)}}
+    else if(c==='cam'||c==='scene'){trailMap.hide();setView(c)}
+    else if(c==='camnext'||c==='camprev'){trailMap.hide();if(state.view!=='cam')setView('cam');state.camI+=c==='camnext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart()}
+    else if(c==='tour'){tour.on=!tour.on&&TOUR.length>1;tour.start()}
+    else if(c==='map'){if($('#mapview').classList.contains('on'))trailMap.hide();else trailMap.show()}
+    setTimeout(()=>this.state(),400)},
+  show(){const o=$('#remoteQr');if(!o)return;const go=()=>{const q=qrcode(0,'M');q.addData(this.link());q.make();$('#rqImg').src=q.createDataURL(8,2);o.hidden=false;clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),90000)};
+    if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}},
+  hide(){const o=$('#remoteQr');if(o)o.hidden=true}};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mRemote')){remote.show();return}if(e.target.closest&&e.target.closest('#remoteQr'))remote.hide()});
 // options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s
 const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menuBtn');if(b){menu.open($('#menuPop').hidden);return}if(e.target.closest&&e.target.closest('#menuPop button'))setTimeout(()=>menu.open(false),150);else if(!(e.target.closest&&e.target.closest('#menuPop')))menu.open(false)},true);
@@ -1263,7 +1293,7 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));tour.start();events.start();swap.start();applyLook()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap

@@ -153,6 +153,13 @@ function migrate(PDO $pdo): void {
         $pdo->exec("ALTER TABLE owners ADD COLUMN event_count INTEGER NOT NULL DEFAULT 2;
             ALTER TABLE owners ADD COLUMN event_scroll INTEGER NOT NULL DEFAULT 0; PRAGMA user_version = 8;");
     }
+    if ($v < 9) {
+        // full-screen trail map per hill now and then
+        $pdo->exec("ALTER TABLE owners ADD COLUMN maps TEXT NOT NULL DEFAULT '{}';
+            ALTER TABLE owners ADD COLUMN map_every INTEGER NOT NULL DEFAULT 180;
+            ALTER TABLE owners ADD COLUMN map_seconds INTEGER NOT NULL DEFAULT 20;
+            ALTER TABLE owners ADD COLUMN map_logos TEXT NOT NULL DEFAULT 'owner'; PRAGMA user_version = 9;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -240,8 +247,8 @@ function owner_hills(array $o): array {
     $l = json_decode($o['hills'] ?: '[]', true);
     return array_values(array_filter(is_array($l) ? $l : [], fn($x) => isset(SG_HILLS[$x])));
 }
-function hill_logos(array $o): array {
-    $l = json_decode($o['hill_logos'] ?? '{}', true);
+function hill_logos(array $o, string $col = 'hill_logos'): array {
+    $l = json_decode($o[$col] ?? '{}', true);
     return is_array($l) ? array_filter($l, fn($f, $id) => isset(SG_HILLS[$id]) && is_string($f), ARRAY_FILTER_USE_BOTH) : [];
 }
 function file_url(array $o, ?string $f): ?string {
@@ -269,14 +276,15 @@ function ago(?int $t): string {
 }
 
 /** Saves an uploaded or drawn image as a clean PNG in files/<slug>/. Returns the file name or throws. */
-function save_image(array $o, string $bytes, string $prefix, int $maxW = 1600, int $maxH = 600): string {
-    if (strlen($bytes) > 4 * 1024 * 1024) throw new RuntimeException('That image is over 4 MB.');
+function save_image(array $o, string $bytes, string $prefix, int $maxW = 1600, int $maxH = 600, bool $photo = false): string {
+    $maxMb = $photo ? 20 : 4;
+    if (strlen($bytes) > $maxMb * 1024 * 1024) throw new RuntimeException("That image is over $maxMb MB.");
     $info = @getimagesizefromstring($bytes);
     if (!$info || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true))
         throw new RuntimeException('Please use a PNG, JPG or WebP image.');
     $dir = cfg('files_dir') . '/' . $o['slug'];
     if (!is_dir($dir)) mkdir($dir, 0755, true);
-    $name = $prefix . '-' . substr(bin2hex(random_bytes(6)), 0, 10) . '.png';
+    $name = $prefix . '-' . substr(bin2hex(random_bytes(6)), 0, 10) . ($photo ? '.jpg' : '.png');
     if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($bytes))) {
         // Re-draw the picture: strips anything hidden in the file and keeps it a sensible size.
         $w = imagesx($im); $hh = imagesy($im);
@@ -286,15 +294,15 @@ function save_image(array $o, string $bytes, string $prefix, int $maxW = 1600, i
         imagealphablending($out, false); imagesavealpha($out, true);
         imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
         imagecopyresampled($out, $im, 0, 0, 0, 0, $nw, $nh, $w, $hh);
-        imagepng($out, "$dir/$name", 9);
+        if ($photo) imagejpeg($out, "$dir/$name", 86); else imagepng($out, "$dir/$name", 9);
     } else {
-        if ($info[2] !== IMAGETYPE_PNG) throw new RuntimeException('Please upload a PNG (this server cannot convert images).');
+        if ($info[2] !== ($photo ? IMAGETYPE_JPEG : IMAGETYPE_PNG)) throw new RuntimeException('Please upload a ' . ($photo ? 'JPG' : 'PNG') . ' (this server cannot convert images).');
         file_put_contents("$dir/$name", $bytes);
     }
     return $name;
 }
 function remove_file(array $o, ?string $f): void {
-    if ($f && preg_match('/^[a-z]+-[0-9a-f]+\.png$/', $f)) @unlink(cfg('files_dir') . '/' . $o['slug'] . '/' . $f);
+    if ($f && preg_match('/^[a-z]+-[0-9a-f]+\.(png|jpg)$/', $f)) @unlink(cfg('files_dir') . '/' . $o['slug'] . '/' . $f);
 }
 
 /** Customer settings in the shape tv.html reads (window.SG_CUSTOMER). */
@@ -310,6 +318,11 @@ function customer_config(array $o): array {
     $hl = [];
     foreach (hill_logos($o) as $id => $f) $hl[$id] = file_url($o, $f);
     if ($hl) $c['hillLogos'] = $hl;
+    $mp = [];
+    foreach (hill_logos($o, 'maps') as $id => $f) $mp[$id] = file_url($o, $f);
+    if ($mp) $c['maps'] = $mp;
+    $c['mapEvery'] = (int)$o['map_every']; $c['mapSeconds'] = (int)$o['map_seconds'];
+    $c['mapLogos'] = $o['map_logos'] === 'both' ? 'both' : 'owner';
     if ($o['logo']) $c['logo'] = file_url($o, $o['logo']);
     if ($o['qr'] && $o['show_qr'] && $o['link']) { $c['qr'] = file_url($o, $o['qr']); $c['qrLabel'] = $o['qr_label']; }
     return $c;

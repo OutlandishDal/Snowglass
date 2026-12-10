@@ -439,6 +439,12 @@ body.wall:not(.portrait) .evcard.compact .ev img,body.wall:not(.portrait) .evcar
 body.wall:not(.portrait) .evcard.scrolling .evwin{height:26vh;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
 body.wall.show-events:not(.portrait) .evcard.scrolling .evlist{animation:evscroll var(--d,18s) linear infinite}
 @keyframes evscroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+/* trail map: an owner-supplied map per hill (maps: {hillId: file}) shown full screen for mapSeconds every mapEvery seconds */
+.mapview{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#16304d,#07111d 75%);opacity:0;pointer-events:none;transition:opacity 1s ease}
+.mapview.on{opacity:1;pointer-events:auto;cursor:pointer}
+.mapview img{width:100vw;height:100vh;object-fit:contain}
+.maplogos{position:absolute;right:1.6vw;bottom:2vh;display:flex;align-items:center;gap:1.2vw;padding:1vh 1.2vw;border-radius:12px;background:rgba(10,21,36,.82);box-shadow:0 4px 14px rgba(0,0,0,.45)}.maplogos:empty{display:none}.maplogos img{width:auto;height:clamp(18px,4.6vh,48px);object-fit:contain}
+.maplab{position:absolute;left:1.6vw;top:2vh;padding:.8vh 1vw;border-radius:10px;background:rgba(10,21,36,.75);font:700 clamp(11px,2.1vh,20px)/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9c46a;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 </style>
 </head>
 <body>
@@ -481,6 +487,7 @@ body.wall.show-events:not(.portrait) .evcard.scrolling .evlist{animation:evscrol
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
+  <div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -1097,6 +1104,17 @@ function adSetup(C){const ae=C.adEvery==null?3:+C.adEvery,q=$('#brandQr'),l=$('#
   const t=document.createElement('div');t.className='adtx';if(l.src){const i=new Image();i.className='adlogo';i.src=l.src;i.alt=l.alt;t.append(i)}
   const h=document.createElement('b');h.textContent=C.qrLabel||C.linkLabel||'';if(h.textContent)t.append(h);if(C.qr){const m=document.createElement('em');m.textContent='Scan with your phone camera';t.append(m)}
   a.append(t);el.append(a);document.body.classList.remove('has-qr');document.body.classList.add('ad-rot')}
+// trail map rotation: SG_CUSTOMER.maps {hillId: file in the owner's folder or https URL}, mapEvery (s, default 180), mapSeconds (s, default 20), mapLogos ('owner' default, or 'both' to add Snowglass)
+const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if(!C.maps||START_MODE!=='wallpaper')return;const ev=(+qs.get('mapsec')||+C.mapEvery||180)*1000;this.iv=setInterval(()=>this.show(),ev)},
+  src(){const C=window.SG_CUSTOMER||{},f=C.maps&&C.maps[state.sel];if(!f)return'';const cu=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');return /^https?:/.test(f)?f:(window.SG_RES||(x=>'customers/'+cu+'/'+x))(f)},
+  show(){const u=this.src(),v=$('#mapview');if(!u||document.body.classList.contains('portrait')||$('#bigcam').classList.contains('on'))return;const im=$('#mapImg');
+    const go=()=>{const h=HILLS.find(x=>x.id===state.sel);$('#mapLab').textContent='Trail map'+(h?' · '+h.name:'');
+      const L=$('#mapLogos');L.innerHTML='';const ol=$('#brandLogo');if(ol&&ol.getAttribute('src')){const i=new Image();i.src=ol.src;i.alt=ol.alt;L.append(i)}
+      if((window.SG_CUSTOMER||{}).mapLogos==='both'){const i=new Image();i.src='img/snowglass-logo.png';i.alt='Snowglass';L.append(i)}v.classList.add('on');v.setAttribute('aria-hidden','false');clearTimeout(this.t);
+      this.t=setTimeout(()=>this.hide(),(+((window.SG_CUSTOMER||{}).mapSeconds)||20)*1000)};
+    if(im.getAttribute('src')===u&&im.complete)go();else{im.onload=go;im.src=u}},
+  hide(){const v=$('#mapview');v.classList.remove('on');v.setAttribute('aria-hidden','true')}};
+$('#mapview').addEventListener('click',()=>trailMap.hide());addEventListener('keydown',()=>{if($('#mapview').classList.contains('on'))trailMap.hide()},true);
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const SG_SITE='https://snowglass.ca/';
 function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;
@@ -1106,7 +1124,7 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      adSetup(C);camTimer.restart();events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
+      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}

@@ -13,6 +13,10 @@ window.SG_CUSTOMER = {
   hillLogos: { bigwhite: 'bigwhite-logo.png', sunpeaks: 'sunpeaks-logo.png', whistler: 'whistler-logo.png' },           // optional logo shown instead of a hill's name (file in this folder)
   adEvery: 3,                                                // show the logo + QR card every 3rd panel change (0 = always on screen)
   camEvery: 8,                                               // seconds per webcam
+  maps: { bigwhite: 'bigwhite-map.jpg' },                    // full-screen trail map per hill (file in this folder)
+  mapEvery: 180,                                             // seconds between trail map showings
+  mapSeconds: 20,                                            // seconds the map stays up
+  mapLogos: 'owner',                                         // logos on the map: 'owner' or 'both' (adds Snowglass)
   look: 'frame',                                             // how the webcam is shown: 'frame' (picture frame) or 'globe' (snow globe)
   tour: false,                                               // true = change hill every 30 s on its own
   events: true,                                              // resort events card (takes turns with the conditions tiles)

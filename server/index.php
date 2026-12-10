@@ -91,6 +91,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE owners SET hill_logos=?, updated_at=? WHERE id=?')->execute([json_encode($hl ?: new stdClass()), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
+        } elseif ($a === 'map') {
+            $id = (string)($_POST['hill'] ?? '');
+            if (!isset(SG_HILLS[$id])) throw new RuntimeException('Pick a hill.');
+            $mp = hill_logos($o, 'maps');
+            if (!empty($_POST['remove'])) { remove_file($o, $mp[$id] ?? null); unset($mp[$id]); }
+            elseif (!empty($_FILES['map']['tmp_name']) && is_uploaded_file($_FILES['map']['tmp_name'])) {
+                $new = save_image($o, (string)file_get_contents($_FILES['map']['tmp_name']), 'map', 3840, 2160, true);
+                remove_file($o, $mp[$id] ?? null); $mp[$id] = $new;
+            } elseif (!empty($_FILES['map']['error']) && $_FILES['map']['error'] !== UPLOAD_ERR_NO_FILE) {
+                throw new RuntimeException('The map didn\'t upload. Please try a smaller image (under 20 MB).');
+            } else throw new RuntimeException('Choose a trail map picture to upload.');
+            $pdo->prepare('UPDATE owners SET maps=?, updated_at=? WHERE id=?')->execute([json_encode($mp ?: new stdClass()), time(), $oid]);
+            bump_reload($oid);
+            flash('Saved. Your TVs will show it within 10 minutes.');
+        } elseif ($a === 'mapset') {
+            $pdo->prepare('UPDATE owners SET map_every=?, map_seconds=?, map_logos=?, updated_at=? WHERE id=?')
+                ->execute([max(30, min(3600, (int)round((float)($_POST['map_every'] ?? 3) * 60))), max(5, min(120, (int)($_POST['map_seconds'] ?? 20))),
+                    ($_POST['map_logos'] ?? '') === 'both' ? 'both' : 'owner', time(), $oid]);
+            bump_reload($oid);
+            flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'pair') {
             $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['code'] ?? '')));
             $key = 'pair:' . $u['id'];
@@ -318,6 +338,29 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <label>Hill<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '">', h($nm), '</option>'; ?></select></label>
     <label>Picture<input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required></label>
     <button>Upload</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Trail maps</h2>
+  <p class="muted small">Now and then the TV shows the hill's trail map full screen, with your logo in the corner. Upload a map for each hill you want it on (JPG or PNG, landscape works best).</p>
+  <?php foreach (hill_logos($o, 'maps') as $id => $f): ?>
+    <form method="post" class="row" style="align-items:center;margin-bottom:.6rem"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="map"><input type="hidden" name="hill" value="<?= h($id) ?>">
+      <span style="min-width:10rem"><?= h(SG_HILLS[$id]) ?></span>
+      <a href="<?= h(file_url($o, $f)) ?>" target="_blank" rel="noopener"><img src="<?= h(file_url($o, $f)) ?>" alt="" style="height:56px;border-radius:6px"></a>
+      <button name="remove" value="1" class="link">Remove</button>
+    </form>
+  <?php endforeach; ?>
+  <form method="post" enctype="multipart/form-data" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="map">
+    <label>Hill<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '">', h($nm), '</option>'; ?></select></label>
+    <label>Trail map<input type="file" name="map" accept="image/png,image/jpeg,image/webp" required></label>
+    <button>Upload</button>
+  </form>
+  <form method="post" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="mapset">
+    <label>Show the map every <small>(minutes)</small><input type="number" name="map_every" min="0.5" max="60" step="0.5" value="<?= h(rtrim(rtrim(number_format($o['map_every'] / 60, 1), '0'), '.')) ?>"></label>
+    <label>For <small>(seconds)</small><input type="number" name="map_seconds" min="5" max="120" value="<?= (int)$o['map_seconds'] ?>"></label>
+    <label>Logos on the map<select name="map_logos"><option value="owner" <?= $o['map_logos'] !== 'both' ? 'selected' : '' ?>>Just mine</option><option value="both" <?= $o['map_logos'] === 'both' ? 'selected' : '' ?>>Mine and Snowglass</option></select></label>
+    <button>Save maps</button>
   </form>
 </section>
 

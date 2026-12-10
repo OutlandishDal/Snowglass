@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('UPDATE owners SET look=?, welcome=?, welcome_text=?, welcome_seconds=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
                 ->execute([($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', empty($_POST['welcome']) ? 0 : 1,
                     mb_substr(trim((string)($_POST['welcome_text'] ?? '')), 0, 40) ?: 'Welcome to',
-                    max(2, min(60, (int)($_POST['welcome_seconds'] ?? 15))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
+                    max(2, min(60, (int)($_POST['welcome_seconds'] ?? 10))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
                     max(0, min(20, (int)($_POST['ad_every'] ?? 3))), max(3, min(120, (int)($_POST['cam_every'] ?? 8))), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');

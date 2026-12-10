@@ -48,6 +48,13 @@ A -s $S shell dumpsys deviceidle whitelist "+$Pkg" | Out-Null
 $ops = A -s $S shell appops get $Pkg SYSTEM_ALERT_WINDOW
 Say ("  " + $ops.Trim())
 
+# The Snowglass app replaces the TV Bro browser from the first setup. TV Bro left installed can pop up
+# "Can not link to WebView component" over Snowglass after the TV updates its WebView, so remove it.
+foreach ($old in @(A -s $S shell pm list packages | Select-String 'tvwebbrowser' | ForEach-Object { ($_ -replace '^package:', '').Trim() })) {
+  Say "Removing the old TV Bro browser ($old)..." Cyan
+  Say (A -s $S uninstall $old).Trim()
+}
+
 Say 'Opening Snowglass...' Cyan
 Say (A -s $S shell am start -n "$Pkg/.MainActivity").Trim()
 Say ''

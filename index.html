@@ -390,6 +390,8 @@ body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
 .wc-in img{display:block;margin:0 auto;width:min(70vw,900px);max-height:30vh;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}.wc-in img:not([src]){display:none}
 .wc-sg{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);height:clamp(18px,4.5vh,44px);opacity:.55}
 @keyframes wcin{to{opacity:1;transform:none}}
+/* wall: just the hill name up top; the report text lives in the tiles and forecast cards (user: waste of space) */
+body.wall .top .sub,body.wall .top .fcl{display:none!important}
 </style>
 </head>
 <body>

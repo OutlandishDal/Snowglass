@@ -368,12 +368,12 @@ body.look-frame .globe .gimg,body.look-frame #gsnow,body.look-frame .globe .moun
 body.wall.look-frame .stage.camview .globe:not(.nogl){aspect-ratio:3/2;width:min(41vw,calc((100vh - var(--tb) - 120px)*3/2));transform:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
 body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 3vh)}
 body.look-frame .globe:not(.nogl) .gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border-radius:2px;background:#eee8dd;border:2.2cqw solid;border-color:#5b3e23 #3d2916 #2b1c0f #4a3219;box-shadow:inset 0 2px 10px rgba(0,0,0,.3)}
-body.look-frame .globe:not(.nogl) .gl img{inset:3cqw;width:calc(100% - 6cqw);height:calc(100% - 6cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
-body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:.4cqw;transform:translateX(-50%);width:30%;height:auto;padding:.7cqw 1cqw;border-radius:3px;background:linear-gradient(180deg,#ecd58f,#c39a48 55%,#a9802f);box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,240,200,.6)}
+body.look-frame .globe:not(.nogl) .gl img{inset:3cqw 3cqw 9.5cqw;width:calc(100% - 6cqw);height:calc(100% - 12.5cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
+body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:3.7cqw;transform:translateX(-50%);width:32%;height:5.2cqw;box-sizing:border-box;padding:.3cqw 1cqw;border-radius:2px;background:linear-gradient(180deg,#ecd58f,#c39a48 55%,#a9802f);box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,240,200,.6)}
 body.look-frame .globe:not(.nogl) .plq b{color:#2f1f0e;font-size:2.3cqw;text-shadow:0 1px 0 rgba(255,240,200,.5)}
-body.look-frame .globe:not(.nogl) .plq span{color:#4a3317;font-size:1.25cqw;text-shadow:none}
-body.look-frame .globe:not(.nogl) .gnav{top:auto;bottom:.9cqw;color:#f3e2b4;font-size:1.8cqw}
-body.look-frame #gPrev{left:31%}body.look-frame #gNext{right:31%}
+body.look-frame .globe:not(.nogl) .plq span{color:#4a3317;font-size:1.5cqw;text-shadow:none}
+body.look-frame .globe:not(.nogl) .gnav{top:auto;bottom:4.5cqw;color:#8a6a3a;font-size:1.8cqw;text-shadow:none}
+body.look-frame #gPrev{left:29.5%}body.look-frame #gNext{right:29.5%}
 body.look-frame .globe:not(.nogl) .camtime{left:auto;right:4.5cqw;top:4.5cqw;bottom:auto;transform:none}
 body.wall.look-frame.portrait .stage.camview .globe:not(.nogl){width:min(92vw,460px)!important}
 /* landscape wall: the 7-day chart and the forecast cards share one spot and take turns (body.alt-chart = chart showing) */
@@ -516,7 +516,7 @@ function localWeather(){return new Promise(ok=>{document.getElementById('wd')?.r
 async function load(force){
   let ok=false;
   if(state.data&&Date.now()-state.data.at<25*60e3&&!force){render();return}
-  note('Updating…');
+  if(START_MODE!=='wallpaper')note('Updating…');
   try{const res=await fetch(url());if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now());ok=true}catch(e){}
   // the 24-hill request counts as 24 calls and can be rate-limited on shared mobile networks: retry with just the hills being shown
   if(!ok){try{const ids=new Set(START_MODE==='wallpaper'?[...TOUR,state.sel]:[state.sel]),L=HILLS.filter(h=>ids.has(h.id));const res=await fetch(url(L));if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now(),L);ok=true}catch(e){}}
@@ -1040,7 +1040,7 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 // welcome screen: 'Welcome to' + the owner's logo (or name) for welcomeSeconds (default 8) from page start; welcome:false turns it off
 function welcome(C){const w=$('#welcome');if(!w||w.hidden)return;if(!C||C.welcome===false){w.hidden=true;return}
   $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){$('#wcLogo').src='customers/'+CUST+'/'+C.logo;$('#wcLogo').alt=C.name||''}
-  const left=Math.max(1500,(+C.welcomeSeconds||8)*1000-performance.now());setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)},left)}
+  const left=Math.max(1500,(+C.welcomeSeconds||15)*1000-performance.now());setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)},left)}
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 if(CUST){const sc=document.createElement('script');sc.src='customers/'+CUST+'/config.js?'+Math.floor(Date.now()/36e5);
   sc.onload=()=>{const C=window.SG_CUSTOMER||{};const b=$('#brand');welcome(C);

@@ -16,7 +16,7 @@ Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel
 override it with `&look=globe` or `&look=frame`.
 
 `welcome`: text shown above the logo on a welcome screen when the TV starts (default `'Welcome to'`; `false` turns the
-welcome screen off) and `welcomeSeconds` (default 8).
+welcome screen off) and `welcomeSeconds` (default 15).
 
 `hillLogos`: optional pictures shown in place of a hill's name, e.g. `{ bigwhite: 'bigwhite-logo.png' }` (files in the
 owner's folder). Hills without one show their name and province, e.g. "Big White BC".

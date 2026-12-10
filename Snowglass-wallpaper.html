@@ -361,6 +361,21 @@ body.wall.portrait .wbar{position:fixed;left:50%;right:auto;bottom:12px;transfor
 body.wall.portrait .wbar .wm span{min-width:96px;font-size:14px}body.wall.portrait .wbar .wm button,body.wall.portrait .wbar button.wv{min-height:40px;min-width:40px;font-size:14px}
 body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;font-size:12px;text-align:center;z-index:6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* picture-frame look (owner option look:'frame' or ?look=frame): the cam in a plain wooden frame with a mat, calmer than the globe */
+body.wall .globe,body.wall .globe:focus{outline:none;-webkit-tap-highlight-color:transparent}
+body.look-frame .globe .gimg,body.look-frame #gsnow,body.look-frame .globe .mound,body.look-frame .globe .shine,body.look-frame .globe .gdots{display:none!important}
+body.wall.look-frame .stage.camview .globe:not(.nogl){aspect-ratio:3/2;width:min(41vw,calc((100vh - var(--tb) - 120px)*3/2));transform:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 3vh)}
+body.look-frame .globe:not(.nogl) .gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border-radius:2px;background:#eee8dd;border:2.2cqw solid;border-color:#5b3e23 #3d2916 #2b1c0f #4a3219;box-shadow:inset 0 2px 10px rgba(0,0,0,.3)}
+body.look-frame .globe:not(.nogl) .gl img{inset:3cqw;width:calc(100% - 6cqw);height:calc(100% - 6cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
+body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:.4cqw;transform:translateX(-50%);width:30%;height:auto;padding:.7cqw 1cqw;border-radius:3px;background:linear-gradient(180deg,#ecd58f,#c39a48 55%,#a9802f);box-shadow:0 2px 5px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,240,200,.6)}
+body.look-frame .globe:not(.nogl) .plq b{color:#2f1f0e;font-size:2.3cqw;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+body.look-frame .globe:not(.nogl) .plq span{color:#4a3317;font-size:1.25cqw;text-shadow:none}
+body.look-frame .globe:not(.nogl) .gnav{top:auto;bottom:.9cqw;color:#f3e2b4;font-size:1.8cqw}
+body.look-frame #gPrev{left:31%}body.look-frame #gNext{right:31%}
+body.look-frame .globe:not(.nogl) .camtime{left:auto;right:4.5cqw;top:4.5cqw;bottom:auto;transform:none}
+body.wall.look-frame:not(.portrait) .chart{display:none}
+body.wall.look-frame.portrait .stage.camview .globe:not(.nogl){width:min(92vw,460px)!important}
 </style>
 </head>
 <body>
@@ -991,7 +1006,7 @@ if(CUST){const sc=document.createElement('script');sc.src='customers/'+CUST+'/co
     if(C.logo){$('#brandLogo').src='customers/'+CUST+'/'+C.logo;$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      events.start();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
+      events.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
   document.head.append(sc)}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
@@ -1001,14 +1016,16 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'),$('.wallmenu'));$('#stage').append(bar);tour.start();events.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
   if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
   const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;
-  const glassTop=r.top+r.height*.07,room=r.bottom-(b.bottom+6);if(glassTop>=b.bottom+6||b.right<r.left||b.left>r.right)return;
-  g.style.width=Math.max(160,room/.93)+'px'}
+  const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?14:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;
+  g.style.width=Math.max(160,room/((1-top)*r.height/r.width))+'px'}
+// how the cam is shown: 'globe' (snow globe, default) or 'frame' (picture frame); owner config look:, or ?look=
+function applyLook(){const l=qs.get('look')||(window.SG_CUSTOMER||{}).look||'globe';document.body.classList.toggle('look-frame',l==='frame');$('#globe').title=l==='frame'?'Click for a bigger view':'Click to shake';fitGlobe()}
 addEventListener('resize',()=>requestAnimationFrame(fitGlobe));document.fonts&&document.fonts.ready.then(()=>fitGlobe());
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
 setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h){liftRender(h);fitGlobe()}},60*1000);

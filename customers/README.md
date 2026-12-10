@@ -12,6 +12,9 @@ The owner's TV opens `https://outlandishdal.github.io/Snowglass/tv.html?c=<id>`.
 Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel`, `hill` (start hill),
 `hills` (hills the arrows step through), `tour` (change hill on its own), `qr` (optional QR code image of the link, shown on TVs; make one with any QR generator) and `qrLabel`.
 
+`look`: how the webcam is shown, `'globe'` (snow globe, the default) or `'frame'` (picture frame, calmer). A TV link can
+override it with `&look=globe` or `&look=frame`.
+
 Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false, show the resort's
 events calendar now and then), `eventEvery` (seconds between showings, default 120), `eventSeconds` (how long it stays, default 14)
 and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift closures, across the top of the screen). Both default to on.

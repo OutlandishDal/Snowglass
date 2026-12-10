@@ -8,6 +8,7 @@ window.SG_CUSTOMER = {
   qrLabel: 'Book your stay',
   hill: 'bigwhite',                                          // hill shown at start
   hills: ['bigwhite', 'whistler', 'sunpeaks'],               // hills the arrows step through
+  look: 'frame',                                             // how the webcam is shown: 'frame' (picture frame) or 'globe' (snow globe)
   tour: false,                                               // true = change hill every 30 s on its own
   events: true,                                              // resort events card now and then
   alerts: true                                               // resort alert bar (lift closures etc.)

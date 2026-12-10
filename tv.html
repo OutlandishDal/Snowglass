@@ -319,7 +319,8 @@ body.wall.has-alert:not(.portrait) .stage.camview .globe:not(.nogl){width:min(40
 body.wall:not(.portrait) .evcard{display:block;position:absolute;left:55vw;right:2.6vw;bottom:calc(var(--tb) + 46px);padding:1.4vh 1.2vw;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.78),rgba(10,20,36,.88));border:1px solid rgba(230,242,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .6s,transform .6s}
 body.wall.has-qr:not(.portrait) .evcard{bottom:calc(var(--tb) + 13vh)}
 body.wall.show-events:not(.portrait) .evcard{opacity:1;transform:none}
-body.wall.show-events:not(.portrait) .chart,body.wall.show-events:not(.portrait) .fcm{opacity:0;transition:opacity .6s}
+body.wall:not(.portrait) .stats{transition:opacity .6s}body.wall.show-events:not(.portrait) .stats{opacity:0;pointer-events:none}
+body.wall:not(.portrait) .evcard{box-sizing:border-box}body.wall:not(.portrait) .evcard .ev img,body.wall:not(.portrait) .evcard .ev>i{width:22%;min-width:44px}
 body.wall .chart,body.wall .fcm{transition:opacity .6s}
 .evcard h3{margin:0 0 1vh;font:700 clamp(13px,2.6vh,24px)/1 "Barlow Condensed",sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#ffd27a}
 .ev{display:flex;gap:1vw;align-items:flex-start;padding:.9vh 0;border-top:1px solid rgba(255,255,255,.12)}.ev:first-of-type{border-top:0}
@@ -616,12 +617,18 @@ const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
 const events={i:0,t:0,on:false,
-  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper')return;
+  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&fresh(R)&&upcoming(R.events);if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     const n=document.body.classList.contains('portrait')?E.length:2,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);this.i=(this.i+pick.length)%E.length;
     const el=$('#evcard');el.innerHTML=`<h3>What's on at ${esc(h.name)}</h3>`+pick.map(e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`).join('');
-    document.body.classList.add('show-events');clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),(+((window.SG_CUSTOMER||{}).eventSeconds)||14)*1000)},
+    if(!document.body.classList.contains('portrait'))this.place();document.body.classList.add('show-events')},
+  place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
+    Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
   hide(){document.body.classList.remove('show-events')},
-  start(){clearInterval(this.iv);this.iv=setInterval(()=>{if(!document.body.classList.contains('portrait'))this.show()},(+qs.get('eventsec')||+((window.SG_CUSTOMER||{}).eventEvery)||120)*1000)}};
+  // landscape: the events card takes the conditions tiles' place and the two swap every eventEvery / eventSeconds (default 18 s each)
+  start(){clearTimeout(this.cy);const C=window.SG_CUSTOMER||{},on=(+qs.get('eventsec')||+C.eventEvery||18)*1000,ev=(+qs.get('eventsec')||+C.eventSeconds||18)*1000;
+    const cyc=()=>{if(document.body.classList.contains('portrait')){this.cy=setTimeout(cyc,on);return}
+      if(document.body.classList.contains('show-events')){this.hide();this.cy=setTimeout(cyc,on)}else{this.show();this.cy=setTimeout(cyc,document.body.classList.contains('show-events')?ev:on)}};
+    this.cy=setTimeout(cyc,on)}};
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
@@ -738,7 +745,7 @@ function render(){
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
   $('#hName').textContent=h.name;$('#wName').textContent=h.name;
-  camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait'))events.show();
+  camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
   const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
@@ -1026,7 +1033,7 @@ function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.widt
   g.style.width=Math.max(160,room/((1-top)*r.height/r.width))+'px'}
 // how the cam is shown: 'globe' (snow globe, default) or 'frame' (picture frame); owner config look:, or ?look=
 function applyLook(){const l=qs.get('look')||(window.SG_CUSTOMER||{}).look||'globe';document.body.classList.toggle('look-frame',l==='frame');$('#globe').title=l==='frame'?'Click for a bigger view':'Click to shake';fitGlobe()}
-addEventListener('resize',()=>requestAnimationFrame(fitGlobe));document.fonts&&document.fonts.ready.then(()=>fitGlobe());
+addEventListener('resize',()=>requestAnimationFrame(()=>{fitGlobe();if(document.body.classList.contains('show-events')&&!document.body.classList.contains('portrait'))events.place()}));document.fonts&&document.fonts.ready.then(()=>fitGlobe());
 const portrait=()=>{const p=innerWidth<640||(innerWidth<innerHeight&&innerWidth<1000);if(document.body.classList.contains('portrait')!==p){document.body.classList.toggle('portrait',p);dispatchEvent(new Event('resize'))}};portrait();addEventListener('resize',portrait);addEventListener('orientationchange',portrait);
 setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{const h=HILLS.find(x=>x.id===state.sel);if(h){liftRender(h);fitGlobe()}},60*1000);
 // when the cam still was taken: the cam server's Last-Modified, read here where the host allows it,

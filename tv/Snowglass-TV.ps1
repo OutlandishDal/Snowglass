@@ -1,8 +1,8 @@
 # Snowglass on an Android / Google TV, from a Windows PC, over network ADB.
 # - Downloads Google's Android platform-tools (adb) into this folder if missing (no admin rights).
 # - Connects to the TV (plain network debugging on :5555, or Android 11+ wireless-debugging pairing).
-# - Installs the TV Bro browser from its official GitHub releases (skips if already installed).
-# - Opens Snowglass in TV Bro.
+# - Opens the Snowglass TV app, installing it first (Install-Snowglass-App.ps1) if it isn't on the TV.
+#   (Earlier versions used the TV Bro browser; the Snowglass app replaces it.)
 # Usage: run Snowglass-TV.cmd (setup) or Open-Snowglass-on-TV.cmd (just reopen, -OpenOnly).
 
 param(
@@ -21,7 +21,7 @@ $Here    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Tools   = Join-Path $Here 'platform-tools'
 $Adb     = Join-Path $Tools 'adb.exe'
 $IpFile  = Join-Path $Here 'tv-ip.txt'
-$Pkg     = 'com.phlox.tvwebbrowser'   # TV Bro
+$Pkg     = 'ca.snowglass.tv'   # the Snowglass TV app
 try { Start-Transcript (Join-Path $Here 'last-run-log.txt') -Force | Out-Null } catch {}
 
 function Say($msg, $color = 'Gray') { Write-Host $msg -ForegroundColor $color }
@@ -86,91 +86,18 @@ if (-not (Connected)) {
 $S = Serial
 Say "Connected ($S)." Green
 
-# ---------- 3. TV Bro ----------
-# The package name differs between TV Bro builds, so look it up on the TV.
-function FindTvBro {
-  $list = AdbRun -s $S shell pm list packages
-  $m = [regex]::Matches($list, 'package:(\S*(tvbro|tvwebbrowser|phlox)\S*)', 'IgnoreCase')
-  if (-not $m.Count) { return $null }
-  # Prefer the build that uses the box's own Chrome WebView over the bundled Gecko engine.
-  $names = @($m | ForEach-Object { $_.Groups[1].Value.Trim() })
-  $plain = $names | Where-Object { $_ -notmatch '\.gecko$' } | Select-Object -First 1
-  if ($plain) { return $plain } else { return $names[0] }
-}
-$found = FindTvBro
-if ($found) { $Pkg = $found }
-$installed = [bool]$found
-# Gecko build installed only: on some boxes (e.g. TELUS TV) Gecko draws a blank page,
-# so in setup mode also install the WebView build if the release has one.
-$wantPlain = $installed -and ($found -match 'gecko') -and -not $OpenOnly
-if ((-not $installed -or $wantPlain) -and -not $OpenOnly) {
-  # TV Bro 2.1.6 'geckoExcluded' uses the box's own Chrome WebView. Newer TV Bro releases
-  # ship only the bundled Gecko engine, which draws a blank/flashing page on some boxes
-  # (e.g. TELUS TV). Asset name checked on github.com/truefedex/tv-bro/releases/tag/v2.1.6.
-  $pick = [pscustomobject]@{
-    name = 'tvbro-2.1.6-generic-geckoExcluded.apk'
-    browser_download_url = 'https://github.com/truefedex/tv-bro/releases/download/v2.1.6/tvbro-2.1.6-generic-geckoExcluded.apk'
-  }
-  Say "Downloading TV Bro 2.1.6 (uses the box's built-in Chrome engine) from github.com/truefedex/tv-bro..." Cyan
-  $apk = Join-Path $env:TEMP $pick.name
-  try { Invoke-WebRequest $pick.browser_download_url -OutFile $apk -UseBasicParsing -ErrorAction Stop } catch { Fail "Couldn't download TV Bro: $($_.Exception.Message)" }
-  Say 'Installing TV Bro on the TV (can take a minute)...' Cyan
-  $before = AdbRun -s $S shell pm list packages
-  $res = AdbRun -s $S install -r $apk
-  Say $res.Trim()
-  if ($res -match 'DOWNGRADE|UPDATE_INCOMPATIBLE' -and $found) {
-    Say "Removing the old $found first, then installing again..." Yellow
-    AdbRun -s $S uninstall $found | Out-Null
-    $res = AdbRun -s $S install $apk
-    Say $res.Trim()
-  }
-  if ($res -notmatch 'Success') { Fail 'Install did not report Success (see message above).' }
-  Remove-Item $apk -ErrorAction SilentlyContinue
-  $found = FindTvBro
-  if (-not $found) {
-    # Unknown name: take the package that appeared with this install.
-    $after = (AdbRun -s $S shell pm list packages) -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'package:*' }
-    $new = $after | Where-Object { $before -notmatch [regex]::Escape($_) + '(\r|\n|$)' } | Select-Object -First 1
-    if ($new) { $found = $new.Substring(8) }
-  }
-  if ($found) { $Pkg = $found }
-  if ($Pkg -notmatch '\.gecko$') {
-    $geckoPkg = [regex]::Match((AdbRun -s $S shell pm list packages), 'package:(\S+\.gecko)\b').Groups[1].Value
-    if ($geckoPkg) { Say "Removing the Gecko build ($geckoPkg), which can't draw on this box..."; AdbRun -s $S uninstall $geckoPkg | Out-Null }
-  }
-} elseif ($installed) {
-  Say 'TV Bro is already installed.' Green
-} else {
-  Fail 'TV Bro is not installed yet: run Snowglass-TV.cmd first.'
+# ---------- 3. Snowglass app ----------
+$has = (AdbRun -s $S shell pm list packages $Pkg) -match ('package:' + [regex]::Escape($Pkg) + '(\s|$)')
+if (-not $has -or -not $OpenOnly) {
+  Say 'Installing the Snowglass TV app...' Cyan
+  & (Join-Path $Here 'Install-Snowglass-App.ps1')
+  exit $LASTEXITCODE
 }
 
 # ---------- 4. open Snowglass ----------
-Say "Opening $Url in TV Bro..." Cyan
+Say 'Opening Snowglass on the TV...' Cyan
 & $Adb -s $S shell input keyevent KEYCODE_WAKEUP 2>&1 | Out-Null
-Say "(TV Bro package: $Pkg)"
-# Find TV Bro's own start screen and hand it the address.
-$comp = ''
-foreach ($cat in 'android.intent.category.LEANBACK_LAUNCHER', 'android.intent.category.LAUNCHER') {
-  $r = (AdbRun -s $S shell cmd package resolve-activity --brief -c $cat $Pkg).Trim() -split "`r?`n" | Select-Object -Last 1
-  if ($r -match '^\S+/\S+$') { $comp = $r.Trim(); break }
-}
-if (-not $comp) { $comp = "$Pkg/com.phlox.tvwebbrowser.activity.main.MainActivity" }
-$ok = $false
-if ($comp) {
-  $out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -n $comp
-  $ok = $out -notmatch 'Error'
-}
-if (-not $ok) {
-  $out = AdbRun -s $S shell am start -a android.intent.action.VIEW -d $Url -p $Pkg
-  $ok = $out -notmatch 'Error'
-}
-if (-not $ok) {
-  AdbRun -s $S shell monkey -p $Pkg 1 | Out-Null
-  Say 'TV Bro is open, but it would not take the address from here. Type it in TV Bro once and set it as the home page (below).' Yellow
-}
-Say ''
-Say 'Done. On the TV press OK once on the remote and Snowglass goes full screen.' Green
-Say 'Make it the start page (one time, on the TV): TV Bro menu > Settings > Home page > Custom, and enter:' Yellow
-Say "  $Url" White
-Say ''
-if (-not $OpenOnly) { Read-Host 'Press Enter to close' }
+$out = AdbRun -s $S shell am start -n "$Pkg/.MainActivity"
+Say $out.Trim()
+if ($out -match 'Error') { Fail "Couldn't open Snowglass (see above). Try Install-Snowglass-App.cmd." }
+Say 'Done.' Green

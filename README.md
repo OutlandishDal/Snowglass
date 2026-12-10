@@ -25,6 +25,18 @@ Keys: Left/Right change hill, Up/Down change webcam, Enter or Space pauses the t
 
 ## Putting it on a TV
 
+### Snowglass TV app: no PC needed (Fire TV with Fire OS, Android TV, Google TV)
+
+1. Install the free **Downloader** app (by AFTVnews) from the TV's app store.
+2. Allow it to install apps. On Android or Google TV: Settings > Apps > Security & restrictions > Unknown sources > Downloader. On Fire TV: Settings > My Fire TV > Developer options > Install unknown apps > Downloader. If Developer options is hidden, open Settings > My Fire TV > About and click the device name 7 times.
+3. In Downloader, type `snowglass.ca/tv` and choose Install.
+4. Open Snowglass. The first time, it asks to *open when the TV turns on*. Choose Allow and switch Snowglass on. Some TVs (most Google TV and Fire TV) hide that setting. On those, Snowglass opens from its tile, or the PC installer below can switch it on.
+5. Hold OK for 3 seconds, then choose *Owner: manage this TV* to get the code to add the TV at snowglass.ca.
+
+While Snowglass is on screen, the TV's screensaver stays off on every TV. Fire TV sticks running Vega OS (Fire TV Stick 4K Select, Fire TV Stick 4K 3rd gen, Fire TV Stick HD 2nd gen) can't install apps from outside the Amazon Appstore.
+
+### Other ways
+
 - **Smart TV browser** (LG, Samsung, Android/Google TV): open the browser, go to the `tv.html` address and bookmark it.
 - **Fire TV Stick:** install the *Silk Browser* or a kiosk app (for example *Fully Kiosk Browser*), set the `tv.html` address as its start page.
 - **Google TV / Android TV as the default on power-on:** a kiosk browser such as *Fully Kiosk Browser* can be set to start on boot with the `tv.html` address.

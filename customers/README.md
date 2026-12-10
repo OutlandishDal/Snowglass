@@ -25,7 +25,7 @@ owner's folder). Hills without one show their name and province, e.g. "Big White
 
 Resort news (only for hills whose resort publishes it; Big White so far): `events` (true/false: the resort's events card
 takes the place of the conditions tiles and the two swap back and forth), `eventEvery` (seconds the tiles show, default 18),
-`eventSeconds` (seconds the events show, default 18) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift
+`eventSeconds` (seconds the events show, default 18), `eventDays` (only events starting within this many days, default 21) and `alerts` (true/false, copy the resort's coloured alert bar, e.g. lift
 closures, across the top of the screen). Both default to on.
 The sources for each hill are set in `scripts/update.py` (`events` and `alert` entries of that resort).
 

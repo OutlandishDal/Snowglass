@@ -633,7 +633,7 @@ function parseAlert(h){if(!h)return null;const d=new DOMParser().parseFromString
   const a=bar.querySelector('a[href]');return{text:t,color:c?c[1]:'Red',link:a?a.href:''}}
 const evDate=s=>{const t=Date.parse(s);return isNaN(t)?null:new Date(t)};
 // events still to come or happening now, soonest first
-function upcoming(E){const now=Date.now();return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start);return!en||en.getTime()+864e5>now}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
+function upcoming(E){const now=Date.now(),ahead=now+(+(window.SG_CUSTOMER||{}).eventDays||21)*864e5;return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start),st=evDate(e.start);return(!en||en.getTime()+864e5>now)&&(!st||st.getTime()<=ahead)}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
 function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}),tm=d=>d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace(/\./g,'').replace(':00','');
   const a=evDate(e.start),b=evDate(e.end);if(!a)return e.start;const now=new Date();
   if(b&&b.toDateString()!==a.toDateString())return(a<now?'Now':f(a))+' – '+f(b);return(a.toDateString()===now.toDateString()?'Today':f(a))+' · '+tm(a)}

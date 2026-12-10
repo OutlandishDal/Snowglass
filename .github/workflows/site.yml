@@ -26,6 +26,7 @@ jobs:
           mkdir _site
           cp -r index.html tv.html Snowglass.html Snowglass-wallpaper.html resort-data.js img bg customers _site/
           [ -f weather-data.js ] && cp weather-data.js _site/ || true
+          cp tv/SnowglassTV.apk _site/tv.apk   # short install link for the Downloader app: outlandishdal.github.io/Snowglass/tv.apk
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:

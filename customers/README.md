@@ -24,6 +24,9 @@ owner's folder). Hills without one show their name and province, e.g. "Big White
 `adEvery`: on TVs the owner block (logo + QR code) takes the forecast spot once every this many beats instead of
 staying on screen (default 3; `0` keeps it always on screen). `camEvery`: seconds per webcam (default 8).
 
+`maps`: full-screen trail map per hill, e.g. `{ bigwhite: 'bigwhite-map.jpg' }`, shown for `mapSeconds` (default 20) every
+`mapEvery` seconds (default 180), with the owner's logo in the corner (`mapLogos: 'both'` adds the Snowglass logo).
+
 `swapEvery`: one beat, in seconds, for the panels that take turns (default 18). On each beat the conditions tiles and the
 events card swap, and so do the forecast cards and the 7-day snowfall chart; a small snowboarder rides along the bottom as the countdown.
 

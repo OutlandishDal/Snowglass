@@ -255,6 +255,23 @@ function hill_logos(array $o, string $col = 'hill_logos'): array {
     $l = json_decode($o[$col] ?? '{}', true);
     return is_array($l) ? array_filter($l, fn($f, $id) => isset(SG_HILLS[$id]) && is_string($f), ARRAY_FILTER_USE_BOTH) : [];
 }
+/** Maps per hill: {"bigwhite":[{"file":"map-1.jpg" or "https://...","label":"Trail map"}, ...]} (older: one file name). */
+function owner_maps(array $o): array {
+    $l = json_decode($o['maps'] ?? '{}', true);
+    $out = [];
+    foreach (is_array($l) ? $l : [] as $id => $v) {
+        if (!isset(SG_HILLS[$id])) continue;
+        $list = [];
+        foreach (is_array($v) ? $v : [$v] as $m) {
+            if (is_string($m)) $m = ['file' => $m];
+            if (!is_array($m) || empty($m['file'])) continue;
+            $list[] = ['file' => (string)$m['file'], 'label' => (string)($m['label'] ?? '') ?: 'Trail map'];
+        }
+        if ($list) $out[$id] = $list;
+    }
+    return $out;
+}
+function map_url(array $o, string $f): string { return preg_match('~^https://~', $f) ? $f : file_url($o, $f); }
 function file_url(array $o, ?string $f): ?string {
     return $f ? cfg('site_url') . '/files/' . rawurlencode($o['slug']) . '/' . rawurlencode($f) : null;
 }
@@ -325,7 +342,8 @@ function customer_config(array $o): array {
     $es = json_decode($o['event_sources'] ?? '{}', true);
     if (is_array($es) && $es) $c['eventSources'] = $es;
     $mp = [];
-    foreach (hill_logos($o, 'maps') as $id => $f) $mp[$id] = file_url($o, $f);
+    foreach (owner_maps($o) as $id => $list)
+        if ($list) $mp[$id] = array_map(fn($m) => ['file' => map_url($o, $m['file']), 'label' => $m['label']], $list);
     if ($mp) $c['maps'] = $mp;
     $c['mapEvery'] = (int)$o['map_every']; $c['mapSeconds'] = (int)$o['map_seconds'];
     $c['mapLogos'] = $o['map_logos'] === 'both' ? 'both' : 'owner';

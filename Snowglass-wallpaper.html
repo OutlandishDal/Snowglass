@@ -484,6 +484,13 @@ body.wall.os:not(.portrait) .liftboard:not([hidden]){top:13vh;left:3.2vw;width:4
 #mapview .mtrack::before{content:'';position:absolute;left:0;right:0;bottom:.25vh;height:1px;background:linear-gradient(90deg,rgba(220,238,255,.05),rgba(220,238,255,.35),rgba(220,238,255,.05))}
 #mapview .mtrack .rider svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 #mapview .mtrack .fp{filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+/* mountain arrows either side of the hill name / logo (wall mode); the bottom bar keeps only the name */
+.hrow{display:contents}.harr{display:none}
+body.wall .hrow{display:flex;align-items:center;justify-content:flex-end;gap:1vw}
+body.wall .harr{display:grid;place-items:center;flex:none;width:clamp(26px,5vh,52px);height:clamp(26px,5vh,52px);padding:0 0 .3vh;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(10,21,36,.45);color:#eaf3fb;font:600 clamp(18px,3.6vh,38px)/1 "Barlow Condensed",sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:.8;transition:opacity .2s,background .2s}
+body.wall .harr:hover,body.wall .harr:focus-visible{opacity:1;background:rgba(92,196,255,.35);outline:none}
+body.wall.portrait .hrow{justify-content:center}
+body.wall .wbar #wPrev,body.wall .wbar #wNext{display:none}
 </style>
 </head>
 <body>
@@ -514,7 +521,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     <div class="wallmenu"><div class="wm"><button id="wPrev" aria-label="Previous hill">‹</button><span id="wName"></span><button id="wNext" aria-label="Next hill">›</button></div><button class="wm wv" id="wView"></button><button class="wm wv" id="wTour" aria-label="Pause or resume the hill tour"></button></div>
     <div class="hud">
       <div class="top">
-        <div><h1 class="hill" id="hName">Loading snow report…</h1><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
+        <div><div class="hrow"><button class="harr" id="hillPrev" aria-label="Previous mountain">‹</button><h1 class="hill" id="hName">Loading snow report…</h1><button class="harr" id="hillNext" aria-label="Next mountain">›</button></div><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
       </div>
       <div class="mid">
         <div class="globe" id="globe" title="Click to shake"><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
@@ -1155,7 +1162,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.c
   if(t.dataset.sort){state.sort=t.dataset.sort;store.set('sort',state.sort);render();return}
   if(t.classList.contains('row')){select(t.dataset.id);return}
   if(t.id==='camBtn')setView(state.view==='cam'?'scene':'cam');if(t.id==='camNext'||t.id==='camPrev'||t.id==='gNext'||t.id==='gPrev'){state.camI+=/Next/.test(t.id)?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart()}
-  if(t.id==='wPrev'||t.id==='wNext'){const P=TOUR.length>1?TOUR:HILLS.map(h=>h.id),i=P.indexOf(state.sel),n=P[(i+(t.id==='wNext'?1:-1)+P.length)%P.length];select(n);store.set('wallsel',n);tour.start()}
+  if(t.id==='wPrev'||t.id==='wNext'||t.id==='hillPrev'||t.id==='hillNext'){const P=TOUR.length>1?TOUR:HILLS.map(h=>h.id),i=P.indexOf(state.sel),n=P[(i+(/Next/.test(t.id)?1:-1)+P.length)%P.length];select(n);store.set('wallsel',n);tour.start()}
   if(t.id==='wTour'){tour.on=!tour.on;tour.start()}
   if(t.id==='wView')setView(state.view==='cam'?'scene':'cam');
   if(t.id==='cycle')cyc(!state.cycling);if(t.id==='glance')glance(true);if(t.id==='exit')glance(false);if(t.id==='refresh')load(true)});

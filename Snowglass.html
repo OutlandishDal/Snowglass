@@ -390,6 +390,10 @@ body.wall.alt-chart:not(.portrait) .fcm{opacity:0;pointer-events:none}
 .wc-in img{display:block;margin:0 auto;width:min(70vw,900px);max-height:30vh;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}.wc-in img:not([src]){display:none}
 .wc-sg{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);height:clamp(18px,4.5vh,44px);opacity:.55}
 @keyframes wcin{to{opacity:1;transform:none}}
+/* wall: just the hill name up top; the report text lives in the tiles and forecast cards (user: waste of space) */
+body.wall .top .sub,body.wall .top .fcl{display:none!important}
+.hill .prov{opacity:.85;font-size:.85em}
+.hill .hlogo{display:block;margin-left:auto;height:clamp(40px,13vh,140px);width:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
 </style>
 </head>
 <body>
@@ -762,7 +766,9 @@ function render(){
       <div class="nm">${esc(h.name)}<small>${esc(h.area)}, ${h.reg}</small></div>
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
-  $('#hName').textContent=h.name;$('#wName').textContent=h.name;
+  {const hn=$('#hName'),CU=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),HL=CU&&(window.SG_CUSTOMER||{}).hillLogos,lg=START_MODE==='wallpaper'&&HL&&HL[h.id];hn.textContent=h.name;hn.classList.toggle('haslogo',!!lg);
+   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(/^https:\/\//.test(lg)?lg:'customers/'+CU+'/'+lg);hn.textContent='';hn.append(im)}
+   else if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;hn.append(pv)}}$('#wName').textContent=h.name;
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
@@ -1039,7 +1045,7 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else{const h=HILLS.find(x=>x.id===state.sel);if(h)alertRender(h)}}};
+      events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}

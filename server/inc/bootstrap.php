@@ -117,6 +117,10 @@ function migrate(PDO $pdo): void {
         ALTER TABLE owners ADD COLUMN swap_every INTEGER NOT NULL DEFAULT 18;
         PRAGMA user_version = 3;");
     }
+    if ($v < 4) {
+        // pictures shown in place of hill names: {"bigwhite":"hill-....png"}
+        $pdo->exec("ALTER TABLE owners ADD COLUMN hill_logos TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version = 4;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -204,6 +208,10 @@ function owner_hills(array $o): array {
     $l = json_decode($o['hills'] ?: '[]', true);
     return array_values(array_filter(is_array($l) ? $l : [], fn($x) => isset(SG_HILLS[$x])));
 }
+function hill_logos(array $o): array {
+    $l = json_decode($o['hill_logos'] ?? '{}', true);
+    return is_array($l) ? array_filter($l, fn($f, $id) => isset(SG_HILLS[$id]) && is_string($f), ARRAY_FILTER_USE_BOTH) : [];
+}
 function file_url(array $o, ?string $f): ?string {
     return $f ? cfg('site_url') . '/files/' . rawurlencode($o['slug']) . '/' . rawurlencode($f) : null;
 }
@@ -255,6 +263,9 @@ function customer_config(array $o): array {
         'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
         'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],
         'swapEvery' => (int)$o['swap_every']];
+    $hl = [];
+    foreach (hill_logos($o) as $id => $f) $hl[$id] = file_url($o, $f);
+    if ($hl) $c['hillLogos'] = $hl;
     if ($o['logo']) $c['logo'] = file_url($o, $o['logo']);
     if ($o['qr'] && $o['show_qr'] && $o['link']) { $c['qr'] = file_url($o, $o['qr']); $c['qrLabel'] = $o['qr_label']; }
     return $c;

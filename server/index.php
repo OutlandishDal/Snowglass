@@ -79,6 +79,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     max(2, min(60, (int)($_POST['welcome_seconds'] ?? 8))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
+        } elseif ($a === 'hilllogo') {
+            $id = (string)($_POST['hill'] ?? '');
+            if (!isset(SG_HILLS[$id])) throw new RuntimeException('Pick a hill.');
+            $hl = hill_logos($o);
+            if (!empty($_POST['remove'])) { remove_file($o, $hl[$id] ?? null); unset($hl[$id]); }
+            elseif (!empty($_FILES['logo']['tmp_name']) && is_uploaded_file($_FILES['logo']['tmp_name'])) {
+                $new = save_image($o, (string)file_get_contents($_FILES['logo']['tmp_name']), 'hill', 1200, 400);
+                remove_file($o, $hl[$id] ?? null); $hl[$id] = $new;
+            } else throw new RuntimeException('Choose a picture to upload.');
+            $pdo->prepare('UPDATE owners SET hill_logos=?, updated_at=? WHERE id=?')->execute([json_encode($hl ?: new stdClass()), time(), $oid]);
+            bump_reload($oid);
+            flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'pair') {
             $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['code'] ?? '')));
             $key = 'pair:' . $u['id'];
@@ -231,6 +243,23 @@ page_head($o['name'] ?: 'Your TVs', $u);
     <button>Save hills and news</button>
   </form>
 </section>
+<section class="card">
+  <h2>Hill logos</h2>
+  <p class="muted small">Optional: a picture shown in place of a hill's name (for example the resort's logo, light artwork on a transparent background). Hills without one show the name, like “Big White BC”.</p>
+  <?php foreach (hill_logos($o) as $id => $f): ?>
+    <form method="post" class="row" style="align-items:center;margin-bottom:.6rem"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="hilllogo"><input type="hidden" name="hill" value="<?= h($id) ?>">
+      <span style="min-width:10rem"><?= h(SG_HILLS[$id]) ?></span>
+      <span class="pv-bar" style="min-height:0;padding:.4rem .8rem"><img src="<?= h(file_url($o, $f)) ?>" alt="" style="max-height:40px"></span>
+      <button name="remove" value="1" class="link">Remove</button>
+    </form>
+  <?php endforeach; ?>
+  <form method="post" enctype="multipart/form-data" class="row add"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="hilllogo">
+    <label>Hill<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '">', h($nm), '</option>'; ?></select></label>
+    <label>Picture<input type="file" name="logo" accept="image/png,image/jpeg,image/webp" required></label>
+    <button>Upload</button>
+  </form>
+</section>
+
 <section class="card">
   <h2>Screen</h2>
   <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="screen">

@@ -543,6 +543,37 @@ body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.6vw;right:2.6vw;bottom:calc(var(--tb0) + .5vh)}body.wall.os:not(.portrait) .ptrack{left:3.4vw;right:3.4vw}
 /* panels sit on the frame's bottom line and use the room above it: a little bigger, growing up and left */
 body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard{scale:1.1;transform-origin:100% 100%}
+/* ===== Layout "live": big webcam on the left, ring + lifts, events and booking card stacked on the right ===== */
+.lvpill,.lvcam,.lvcol{display:none}
+body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .stats,body.wall.lay-live:not(.portrait) .chart,body.wall.lay-live:not(.portrait) .fcm,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
+body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:50%;top:calc(var(--lvt,4.2vh) + .4vh);transform:translateX(-50%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
+body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:15vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
+body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
+.lvcam img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .8s}
+.lvlive{position:absolute;left:1.2vw;top:1.6vh;display:flex;align-items:center;gap:.4vw;padding:.45vh .7vw;border-radius:8px;background:rgba(10,21,36,.7);color:#fff;font:700 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.1em}
+.lvlive i{width:1vh;height:1vh;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:lvblink 2s ease-in-out infinite}@keyframes lvblink{50%{opacity:.35}}
+.lvcur:not(:empty){position:absolute;right:1.2vw;top:1.6vh;padding:.5vh .9vw;border-radius:99px;background:rgba(10,21,36,.72);color:#eaf3fb;font:600 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
+.lvarr{position:absolute;top:50%;translate:0 -50%;width:clamp(26px,6vh,54px);height:clamp(26px,6vh,54px);border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(10,21,36,.5);color:#fff;font:600 clamp(18px,4vh,36px)/1 "Barlow Condensed",sans-serif;cursor:pointer;opacity:.55}
+.lvarr:hover,.lvarr.kf{opacity:1}#lvPrev{left:1vw}#lvNext{right:1vw}
+.lvdots{position:absolute;left:50%;bottom:1.4vh;translate:-50% 0;display:flex;gap:.5vw}.lvdots i{width:.9vh;height:.9vh;border-radius:50%;background:rgba(255,255,255,.4)}.lvdots i.on{background:#fff}
+body.wall.lay-live:not(.portrait) .lvcol{display:flex;flex-direction:column;gap:1.6vh;position:absolute;left:calc(var(--lvx,2.6vw) + 60.4vw);right:var(--lvx,2.6vw);top:19vh;bottom:calc(var(--tb0) + 8.6vh);z-index:4}
+.lvc,body.wall.lay-live .lvcol>.evcard,body.wall.lay-live .lvcol>.adcard .adin{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+body.wall.lay-live .lvcol>*{position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;max-height:none!important;transform:none!important;scale:none!important;translate:none!important;margin:0!important;opacity:1!important;pointer-events:auto!important;flex:none}
+.lvc1{display:flex;align-items:center;gap:1vw;padding:1.4vh 1vw}
+body.wall.lay-live .lvc1 .ring{position:relative!important;left:auto!important;top:auto!important;width:14vh!important;max-width:none!important;flex:none;margin:0 .6vw 4.2vh}
+body.wall.lay-live .lvc1 .ring.zero{display:block!important}
+body.wall.lay-live .lvc1 .ring .src{font-size:clamp(8px,1.3vh,12px)!important;white-space:normal!important;width:17vh;text-align:center;line-height:1.15}
+body.wall.lay-live .lvc1 .liftboard:not([hidden]){display:block;position:relative!important;inset:auto!important;width:auto!important;flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;background:none!important;max-height:23vh;overflow:hidden}
+body.wall.lay-live .lvc1 .lbg{grid-template-columns:1fr;gap:.1vh}
+body.wall.lay-live .lvc1 .lb{font-size:clamp(9px,1.7vh,16px)!important;line-height:1.25!important}
+body.wall.lay-live .lvc1 .lbh span{display:none}
+body.wall.lay-live .lvcol>.evcard{flex:1 1 auto;overflow:hidden;padding:1.2vh 1vw!important}
+body.wall.lay-live .lvcol>.evcard:empty{display:none!important}
+body.wall.lay-live .lvcol>.adcard{display:block!important}body.wall.lay-live .lvcol>.adcard:empty{display:none!important}
+body.wall.lay-live .lvcol>.adcard .adin{padding:1vh 1vw;gap:1vw}body.wall.lay-live .lvcol>.adcard .adqr{height:11vh}
+body.wall.lay-live .lvcol>.adcard .adtx b{font-size:clamp(11px,2.3vh,24px)}body.wall.lay-live .lvcol>.adcard .adlogo{max-height:4.4vh}
+.lvpill,.lvcam,.lvcol{display:none}
 .cornerqr{display:none}
 body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) + .5vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
@@ -594,7 +625,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>📱  Phone remote</button></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>📱  Phone remote</button><button class="wv" id="wLayout">▦  Layout: classic</button></div></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -614,6 +645,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
@@ -1387,8 +1419,28 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
+      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
+// Layouts: 'classic' (scene, globe/frame, tiles) or 'live' (big webcam left, ring + lifts, events, booking card right).
+// Choice: ?layout= on the link, then the options menu (remembered on this screen), then the owner's layout: setting.
+const layout={cur:'classic',slots:[],
+  want(){const q=qs.get('layout');if(q)return q;const s=store.get('layout',null);if(s)return s;return (window.SG_CUSTOMER||{}).layout||'classic'},
+  set(l){if(START_MODE!=='wallpaper')return;l=l==='live'?'live':'classic';const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
+    const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
+    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#evcard'),col);move($('#adcard'),col);if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
+    else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
+    this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='▦  Layout: '+(l==='live'?'live webcam':'classic');
+    this.sync();if(l==='classic')fitGlobe();else B.classList.remove('palign');if(typeof events!=='undefined')events.show()},
+  sync(){if(this.cur!=='live')return;const cam=$('#cam'),img=$('#lvImg'),u=cam&&cam.dataset.src;
+    if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
+    const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML=CAMS[state.sel]?'<i></i>Live webcam · '+esc(name)+(when?' · '+esc(when):''):'';
+    const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
+    $('#lvCur').textContent=[t?'Current: '+t.textContent:'',n&&n!=='–'?n+' cm new snow':''].filter(Boolean).join('  |  ');
+    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}}};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
+  if(t.id==='wLayout'){const n=layout.cur==='live'?'classic':'live';store.set('layout',n);layout.set(n)}
+  else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});
+setInterval(()=>layout.sync(),1000);
 // startup: the UI stays hidden over the painting until the owner settings, data, fonts, painting and first webcam are in, then fades in once (max 6 s)
 (function boot(){const R=document.documentElement;if(!R.classList.contains('boot'))return;const t0=Date.now();let cust0=0;
   const tick=()=>{const now=Date.now(),cOK=!CUST||window.SG_CUST_DONE;if(cOK&&!cust0)cust0=now;const cam=$('#cam'),cs=cam&&cam.dataset.src;
@@ -1404,7 +1456,7 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));layout.set(layout.want());setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap

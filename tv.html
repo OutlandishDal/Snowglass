@@ -548,7 +548,7 @@ body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body
 body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
 body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:calc(var(--lvx,2.6vw) + 29.5vw);top:calc(19vh - 1.1vh);transform:translate(-50%,-100%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
-body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:19vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
+body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:19vh;width:59vw;bottom:calc(var(--tb0) + 10.5vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
 body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
 .lvcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
 .lvcam #lvBg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}/* whole webcam picture shown (logos and labels intact); a soft blurred copy fills any spare edges */
@@ -558,12 +558,12 @@ body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
 .lvarr{position:absolute;top:50%;translate:0 -50%;width:clamp(26px,6vh,54px);height:clamp(26px,6vh,54px);border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(10,21,36,.5);color:#fff;font:600 clamp(18px,4vh,36px)/1 "Barlow Condensed",sans-serif;cursor:pointer;opacity:.55}
 .lvarr:hover,.lvarr.kf{opacity:1}#lvPrev{left:1vw}#lvNext{right:1vw}
 .lvdots{position:absolute;left:50%;bottom:1.4vh;-webkit-transform:translateX(-50%);transform:translateX(-50%);display:flex;align-items:center;gap:.5vw;padding:.6vh 1vw;border-radius:99px;background:rgba(10,21,36,.62);border:1px solid rgba(200,225,255,.18)}.lvdots:empty{display:none}.lvdots b{margin-right:.5vw;color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;white-space:nowrap}.lvdots i{width:.9vh;height:.9vh;border-radius:50%;background:rgba(255,255,255,.4)}.lvdots i.on{background:#fff}
-body.wall.lay-live:not(.portrait) .lvcol{display:flex;flex-direction:column;gap:1.6vh;position:absolute;left:calc(var(--lvx,2.6vw) + 60.4vw);right:var(--lvx,2.6vw);top:19vh;bottom:calc(var(--tb0) + 8.6vh);z-index:4}
+body.wall.lay-live:not(.portrait) .lvcol{display:flex;flex-direction:column;gap:1.6vh;position:absolute;left:calc(var(--lvx,2.6vw) + 60.4vw);right:var(--lvx,2.6vw);top:19vh;bottom:calc(var(--tb0) + 10.5vh);z-index:4}
 .lvc,body.wall.lay-live .lvcol>.evcard,body.wall.lay-live .lvcol>.adcard .adin{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45)}
 body.wall.lay-live .lvcol>*{position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;max-height:none!important;transform:none!important;scale:none!important;translate:none!important;margin:0!important;opacity:1!important;pointer-events:auto!important;flex:none}
 .lvc1{display:flex;align-items:center;gap:1vw;padding:1.4vh 1vw}
 body.wall.lay-live .lvc1 .ring{position:relative!important;left:auto!important;top:auto!important;flex:none;zoom:.68;margin:0 1vw 5.5vh}
-body.wall.lay-live .lvc1 .ring.zero{display:block!important}
+body.wall.lay-live .lvc1 .ring.zero{display:none!important}body.wall.lay-live .lvc1.st .stats{display:grid!important}body.wall.lay-live .lvc1.nr .lbg{grid-template-columns:1fr 1fr;column-gap:1.6vw}
 body.wall.lay-live .lvc1 .ring .src{white-space:normal!important;width:24vh;text-align:center;line-height:1.15}
 body.wall.lay-live .lvc1 .liftboard:not([hidden]){display:block;position:relative!important;inset:auto!important;width:auto!important;flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;background:none!important;max-height:23vh;overflow:hidden}
 body.wall.lay-live .lvc1 .lbg{grid-template-columns:1fr;gap:.1vh}
@@ -1480,7 +1480,7 @@ const layout={cur:'classic',slots:[],
     if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;$('#lvBg').src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML='';
     const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
-    $('#lvCur').textContent='';
+    $('#lvCur').textContent='';const rg=document.querySelector('#lvC1 .ring');const nr=!!rg&&rg.classList.contains('zero'),lb=$('#lifts');$('#lvC1').classList.toggle('nr',nr);$('#lvC1').classList.toggle('st',nr&&(!lb||lb.hidden||!lb.querySelector('.lb')));
     const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;d.innerHTML=(when?'<b>'+esc(when)+'</b>':'')+c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
   if(t.id==='wLayout'){const n=layout.cur==='live'?'classic':'live';store.set('layout',n);layout.set(n)}

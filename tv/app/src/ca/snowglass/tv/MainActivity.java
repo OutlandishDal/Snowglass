@@ -69,9 +69,8 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        getWindow().getDecorView().setBackgroundColor(NAVY);
+        getWindow().getDecorView().setBackgroundColor(0xFF000000); // plain black until the page fades in
         root = new FrameLayout(this);
-        root.setBackgroundColor(NAVY);
         hint = new TextView(this);
         hint.setText("Press HOME on the remote for TV and apps  \u00b7  hold OK for options");
         hint.setTextColor(0xEEFFFFFF);
@@ -93,7 +92,7 @@ public class MainActivity extends Activity {
 
     private void makeWeb() {
         web = new WebView(this);
-        web.setBackgroundColor(NAVY);
+        web.setBackgroundColor(0); // see-through: the painting behind shows until the page paints
         web.setVisibility(View.INVISIBLE); // shown on first paint: no white flash
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);

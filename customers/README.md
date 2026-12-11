@@ -48,3 +48,5 @@ Alert sources are set in `scripts/update.py` (`alert` entry of that resort).
 
 This repository is public: put no email addresses, phone numbers or other personal details here.
 Keep the list of which owner has which id somewhere private.
+
+`layout`: `'classic'` (default: scene, globe or frame, condition tiles) or `'live'` (big webcam on the left; new-snow ring + lifts, events and the booking card stacked on the right). The screen's options menu can switch it (remembered on that screen), and `?layout=live` on the link overrides both.

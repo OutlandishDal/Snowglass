@@ -245,7 +245,7 @@ body.wall .liftboard:not([hidden]){display:block;position:absolute;left:27vw;top
 .globe:not(.nogl) .gdots{display:flex;position:absolute;z-index:4;left:50%;top:84.6%;transform:translateX(-50%);gap:.7cqw}
 .gdots i{width:.9cqw;height:.9cqw;border-radius:50%;background:rgba(243,212,138,.35)}.gdots i.on{background:#ffe2a2;box-shadow:0 0 4px #ffe2a2}
 body.wall .camcap{display:none!important}
-body.wall{--tb0:48px;--tb:calc(var(--tb0) + var(--strip,0px))}body.wall:not(.portrait){--strip:8vh}
+body.wall{--tb0:48px;--tb:calc(var(--tb0) + var(--strip,0px))}body.wall:not(.portrait){--strip:11vh}
 .wbar{position:absolute;right:1.2vw;bottom:calc(var(--tb) + 6px);z-index:5;display:flex}
 body.wall .wbar .wallmenu{position:static;display:flex;gap:2px;align-items:center;padding:3px;border-radius:999px;background:rgba(10,18,28,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}
 body.wall .wbar .wm{background:none;border:0;min-height:26px;padding:0;backdrop-filter:none;font-size:12px}
@@ -366,7 +366,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
 body.wall .globe,body.wall .globe:focus{outline:none;-webkit-tap-highlight-color:transparent}
 body.look-frame .globe .gimg,body.look-frame #gsnow,body.look-frame .globe .mound,body.look-frame .globe .shine,body.look-frame .globe .gdots{display:none!important}
 body.wall.look-frame .stage.camview .globe:not(.nogl){aspect-ratio:3/2;width:min(41vw,calc((100vh - var(--tb) - 120px)*3/2));transform:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
-body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 3vh)}
+body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb0) + 10vh)}
 body.look-frame .globe:not(.nogl) .gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border-radius:2px;background:#eee8dd;border:2.2cqw solid;border-color:#5b3e23 #3d2916 #2b1c0f #4a3219;box-shadow:inset 0 2px 10px rgba(0,0,0,.3)}
 body.look-frame .globe:not(.nogl) .gl img{inset:3cqw 3cqw 9.5cqw;width:calc(100% - 6cqw);height:calc(100% - 12.5cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
 body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:3.7cqw;transform:translateX(-50%);width:32%;height:5.2cqw;box-sizing:border-box;padding:.3cqw 1cqw;border-radius:2px;background:linear-gradient(180deg,#4f3620,#3a2716 60%,#2e1f11);box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,230,200,.12)}
@@ -536,10 +536,50 @@ body .stat.st-y{border-color:rgba(255,214,80,.85);box-shadow:0 0 12px rgba(255,2
 body .stat.st-o{border-color:rgba(255,150,50,.9);box-shadow:0 0 12px rgba(255,150,50,.45),inset 0 0 18px rgba(255,150,50,.16)}body .stat.st-o b{color:#ffb15c}
 body .stat.st-r{border-color:rgba(255,72,72,.95);box-shadow:0 0 14px rgba(255,72,72,.55),inset 0 0 20px rgba(255,72,72,.2)}body .stat.st-r b{color:#ff8a80}
 body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,230,150,.35),inset 0 0 18px rgba(110,230,150,.12)}body .stat.st-g b{color:#a8f5c0}
+.st-w{border-color:rgba(255,120,170,.9);box-shadow:0 0 12px rgba(255,120,170,.4),inset 0 0 18px rgba(255,120,170,.14)}.st-w b{color:#ffb3cf}
 /* no new snow: events card sits where the new-snow ring was, alongside the condition tiles */
 body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 /* entrances and exits: props at both ends of the countdown track; the rider waits behind the entrance while its door opens, then sets off and disappears into the exit */
 body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.6vw;right:2.6vw;bottom:calc(var(--tb0) + .5vh)}body.wall.os:not(.portrait) .ptrack{left:3.4vw;right:3.4vw}
+/* panels sit on the frame's bottom line and use the room above it: a little bigger, growing up and left */
+body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard{scale:1.1;transform-origin:100% 100%}
+/* ===== Layout "live": big webcam on the left, ring + lifts, events and booking card stacked on the right ===== */
+.lvpill,.lvcam,.lvcol{display:none}
+body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .stats,body.wall.lay-live:not(.portrait) .chart,body.wall.lay-live:not(.portrait) .fcm,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
+body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:50%;top:calc(var(--lvt,4.2vh) + .4vh);transform:translateX(-50%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
+body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:15vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
+body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
+.lvcam img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .8s}
+.lvlive{position:absolute;left:1.2vw;top:1.6vh;display:flex;align-items:center;gap:.4vw;padding:.45vh .7vw;border-radius:8px;background:rgba(10,21,36,.7);color:#fff;font:700 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.1em}
+.lvlive i{width:1vh;height:1vh;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:lvblink 2s ease-in-out infinite}@keyframes lvblink{50%{opacity:.35}}
+.lvcur:not(:empty){position:absolute;right:1.2vw;top:1.6vh;padding:.5vh .9vw;border-radius:99px;background:rgba(10,21,36,.72);color:#eaf3fb;font:600 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
+.lvarr{position:absolute;top:50%;translate:0 -50%;width:clamp(26px,6vh,54px);height:clamp(26px,6vh,54px);border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(10,21,36,.5);color:#fff;font:600 clamp(18px,4vh,36px)/1 "Barlow Condensed",sans-serif;cursor:pointer;opacity:.55}
+.lvarr:hover,.lvarr.kf{opacity:1}#lvPrev{left:1vw}#lvNext{right:1vw}
+.lvdots{position:absolute;left:50%;bottom:1.4vh;translate:-50% 0;display:flex;gap:.5vw}.lvdots i{width:.9vh;height:.9vh;border-radius:50%;background:rgba(255,255,255,.4)}.lvdots i.on{background:#fff}
+body.wall.lay-live:not(.portrait) .lvcol{display:flex;flex-direction:column;gap:1.6vh;position:absolute;left:calc(var(--lvx,2.6vw) + 60.4vw);right:var(--lvx,2.6vw);top:19vh;bottom:calc(var(--tb0) + 8.6vh);z-index:4}
+.lvc,body.wall.lay-live .lvcol>.evcard,body.wall.lay-live .lvcol>.adcard .adin{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+body.wall.lay-live .lvcol>*{position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;max-height:none!important;transform:none!important;scale:none!important;translate:none!important;margin:0!important;opacity:1!important;pointer-events:auto!important;flex:none}
+.lvc1{display:flex;align-items:center;gap:1vw;padding:1.4vh 1vw}
+body.wall.lay-live .lvc1 .ring{position:relative!important;left:auto!important;top:auto!important;width:14vh!important;max-width:none!important;flex:none;margin:0 .6vw 4.2vh}
+body.wall.lay-live .lvc1 .ring.zero{display:block!important}
+body.wall.lay-live .lvc1 .ring .src{font-size:clamp(8px,1.3vh,12px)!important;white-space:normal!important;width:17vh;text-align:center;line-height:1.15}
+body.wall.lay-live .lvc1 .liftboard:not([hidden]){display:block;position:relative!important;inset:auto!important;width:auto!important;flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;background:none!important;max-height:23vh;overflow:hidden}
+body.wall.lay-live .lvc1 .lbg{grid-template-columns:1fr;gap:.1vh}
+body.wall.lay-live .lvc1 .lb{font-size:clamp(9px,1.7vh,16px)!important;line-height:1.25!important}
+body.wall.lay-live .lvc1 .lbh span{display:none}
+body.wall.lay-live .lvcol>.evcard{flex:1 1 auto;overflow:hidden;padding:1.2vh 1vw!important}
+body.wall.lay-live .lvcol>.evcard:empty{display:none!important}
+body.wall.lay-live .lvcol>.adcard{display:block!important}body.wall.lay-live .lvcol>.adcard:empty{display:none!important}
+body.wall.lay-live .lvcol>.adcard .adin{padding:1vh 1vw;gap:1vw}body.wall.lay-live .lvcol>.adcard .adqr{height:11vh}
+body.wall.lay-live .lvcol>.adcard .adtx b{font-size:clamp(11px,2.3vh,24px)}body.wall.lay-live .lvcol>.adcard .adlogo{max-height:4.4vh}
+.lvpill,.lvcam,.lvcol{display:none}
+.cornerqr{display:none}
+body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) + .5vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
+.cornerqr img{width:7.4vh;height:7.4vh;display:block;border-radius:4px;background:#fff;padding:.4vh;image-rendering:pixelated}
+.cornerqr span{text-align:center;font:600 clamp(8px,1.6vh,16px)/1.15 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#eaf3fb;opacity:.85;white-space:nowrap}
+body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 17vh)}body.wall.os.cq:not(.portrait) .ptrack{right:calc(3.4vw + 17vh)}
 .ptrack .prop{position:absolute;bottom:0;height:100%;z-index:2;pointer-events:none}.ptrack .prop svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .ptrack .pin{left:0}.ptrack .pout{right:0}
 .ptrack .ride{z-index:3}
@@ -557,6 +597,12 @@ body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 </style>
+<style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
+html.pre,html.pre body{background:#000!important}</style>
+<script>/* wall screens start on plain black (same as the TV app) and the whole screen fades in once when ready */
+(function(){const START_MODE = 'wallpaper';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
+try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catch(e){}
+if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre');r.classList.add('boot')})();</script>
 </head>
 <body>
 <div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
@@ -579,7 +625,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>📱  Phone remote</button></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>📱  Phone remote</button><button class="wv" id="wLayout">▦  Layout: classic</button></div></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -599,10 +645,11 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>📱 Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -830,6 +877,8 @@ const OPT=k=>{const C=window.SG_CUSTOMER||{};return C[k]!==false&&qs.get(k)!=='0
 function alertRender(h){const el=$('#alertbar'),R=resort[h.id],A=OPT('alerts')&&fresh(R)&&R.alert;el.hidden=!A;document.body.classList.toggle('has-alert',!!A);if(!A)return;
   el.className='alertbar ab-'+A.color;el.innerHTML='<b>⚠</b><span></span>';el.querySelector('span').textContent=A.text}
 const RIDERS=["snowboarder","groomer","skier","gang","yeti","chair","liftie","skidoo","shower","plow","xc","dogsled","sled"],RIDER_W={gang:96,chair:76,groomer:76,plow:88,dogsled:120,skidoo:76},RIDER_SVG={"snowboarder": "<circle cx=\"36\" cy=\"7\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M31 12c3-1 7 0 8 3l5 5-2 2-5-3-1 6 5 6-3 2-7-6-1-7-8 1-1-3 8-2z\"/><path d=\"M17 37 50 33\" stroke=\"#8fd8ff\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"12\" cy=\"33\" r=\"1.4\" fill=\"#eef6ff\" opacity=\".6\"/><circle cx=\"8\" cy=\"30\" r=\"1\" fill=\"#eef6ff\" opacity=\".45\"/><circle cx=\"14\" cy=\"28\" r=\".9\" fill=\"#eef6ff\" opacity=\".4\"/>", "skier": "<circle cx=\"40\" cy=\"10\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M35 14c4-1 7 1 7 4l-2 6 4 6-3 2-5-6-4 6-3-2 3-7-4-4 2-3z\"/><path d=\"M22 37h34M20 35h32\" stroke=\"#8fd8ff\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><path d=\"M38 20 28 30M34 20 24 31\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"32\" r=\"1.3\" fill=\"#eef6ff\" opacity=\".55\"/><circle cx=\"10\" cy=\"29\" r=\"1\" fill=\"#eef6ff\" opacity=\".4\"/>", "yeti": "<g class=\"bob\"><path fill=\"#eef6ff\" d=\"M31 4c6-2 12 2 12 8 0 2 0 4 1 5l6 5-2 3-5-3c0 3 1 6 0 9H27c-1-3 0-5 0-7l-5 3-2-3 6-5c0-4 0-9 1-12 0-4 1-6 3-7z\"/><path d=\"M33 7l1-3M38 6l1-3M29 9l-1-3\" stroke=\"#eef6ff\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><circle cx=\"35\" cy=\"11.5\" r=\"1.2\" fill=\"#1a2a40\"/><circle cx=\"40\" cy=\"11.5\" r=\"1.2\" fill=\"#1a2a40\"/><path d=\"M35.5 15q2 1.6 4 0\" stroke=\"#1a2a40\" stroke-width=\"1\" fill=\"none\" stroke-linecap=\"round\"/></g><rect class=\"lg\" x=\"29\" y=\"27\" width=\"5\" height=\"11\" rx=\"2.2\" fill=\"#eef6ff\"/><rect class=\"lg b\" x=\"35.5\" y=\"27\" width=\"5\" height=\"11\" rx=\"2.2\" fill=\"#eef6ff\"/>", "liftie": "<g class=\"wob\"><g class=\"bob\"><circle cx=\"32\" cy=\"9\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M28 7a4 4 0 0 1 8 0z\"/><circle cx=\"32\" cy=\"2.6\" r=\"1.6\" fill=\"#8fd8ff\"/><path fill=\"#eef6ff\" d=\"M28 14h8l2 12H26z\"/><path d=\"M36 16l5 4\" stroke=\"#eef6ff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"17\" width=\"5\" height=\"6\" rx=\"1\" fill=\"#f2b33d\"/><rect x=\"40\" y=\"16\" width=\"5\" height=\"2\" rx=\"1\" fill=\"#fff\"/><path d=\"M45 18.5h1.5v3H45\" stroke=\"#f2b33d\" stroke-width=\"1\" fill=\"none\"/></g><rect class=\"lg\" x=\"28.6\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/><rect class=\"lg b\" x=\"32.4\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/></g>", "shower": "<path fill=\"#eef6ff\" opacity=\".9\" d=\"M20 16a6 6 0 0 1 9-5 8 8 0 0 1 15 2 5 5 0 0 1 1 10H22a5 5 0 0 1-2-7z\"/><g class=\"fl\" fill=\"#eef6ff\"><circle cx=\"25\" cy=\"27\" r=\"1.3\"/><circle cx=\"32\" cy=\"31\" r=\"1.1\"/><circle cx=\"39\" cy=\"27\" r=\"1.3\"/><circle cx=\"29\" cy=\"35\" r=\"1\"/><circle cx=\"43\" cy=\"33\" r=\"1.1\"/><circle cx=\"36\" cy=\"37\" r=\".9\"/></g>", "xc": "<circle cx=\"34\" cy=\"6\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M31 11h6l2 9 6 8-3 2-5-6-2 4-6 8-3-2 5-8-1-6-5 4-2-2 6-6z\"/><path d=\"M14 37h28M30 37h28\" stroke=\"#8fd8ff\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M37 13 47 37M31 14 22 37\" stroke=\"#eef6ff\" stroke-width=\"1.3\" stroke-linecap=\"round\"/>", "sled": "<g class=\"bob\"><circle cx=\"46\" cy=\"7\" r=\"3.8\" fill=\"#eef6ff\"/><path fill=\"#eef6ff\" d=\"M43 12h6l2 10-2 2H43l-2-2z\"/><path d=\"M43 16 34 26\" stroke=\"#eef6ff\" stroke-width=\"2\" stroke-linecap=\"round\"/></g><rect class=\"lg\" x=\"43\" y=\"22\" width=\"3\" height=\"16\" rx=\"1.2\" fill=\"#eef6ff\"/><rect class=\"lg b\" x=\"46.4\" y=\"22\" width=\"3\" height=\"16\" rx=\"1.2\" fill=\"#eef6ff\"/><path d=\"M34 26 24 31\" stroke=\"#eef6ff\" stroke-width=\".8\" opacity=\".8\"/><circle cx=\"17\" cy=\"24\" r=\"2.8\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M14 22a3 3 0 0 1 6 0z\"/><path fill=\"#eef6ff\" d=\"M14 27h6l1 6h-8z\"/><path d=\"M8 35h18q3 0 3-3\" stroke=\"#8fd8ff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M9 35l-1-2\" stroke=\"#8fd8ff\" stroke-width=\"2\" stroke-linecap=\"round\"/>", "gang": "<g transform=\"translate(-14,0)\" style=\"--d:0s\"><g class=\"wob\"><g class=\"bob\"><circle cx=\"32\" cy=\"9\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M28 7a4 4 0 0 1 8 0z\"/><circle cx=\"32\" cy=\"2.6\" r=\"1.6\" fill=\"#8fd8ff\"/><path fill=\"#eef6ff\" d=\"M28 14h8l2 12H26z\"/><path d=\"M36 16l5 4\" stroke=\"#eef6ff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"17\" width=\"5\" height=\"6\" rx=\"1\" fill=\"#f2b33d\"/><rect x=\"40\" y=\"16\" width=\"5\" height=\"2\" rx=\"1\" fill=\"#fff\"/><path d=\"M45 18.5h1.5v3H45\" stroke=\"#f2b33d\" stroke-width=\"1\" fill=\"none\"/></g><rect class=\"lg\" x=\"28.6\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/><rect class=\"lg b\" x=\"32.4\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/></g></g><g transform=\"translate(10,1)\" style=\"--d:-0.8s\"><g class=\"wob\"><g class=\"bob\"><circle cx=\"32\" cy=\"9\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M28 7a4 4 0 0 1 8 0z\"/><circle cx=\"32\" cy=\"2.6\" r=\"1.6\" fill=\"#8fd8ff\"/><path fill=\"#eef6ff\" d=\"M28 14h8l2 12H26z\"/><path d=\"M36 16l5 4\" stroke=\"#eef6ff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"17\" width=\"5\" height=\"6\" rx=\"1\" fill=\"#f2b33d\"/><rect x=\"40\" y=\"16\" width=\"5\" height=\"2\" rx=\"1\" fill=\"#fff\"/><path d=\"M45 18.5h1.5v3H45\" stroke=\"#f2b33d\" stroke-width=\"1\" fill=\"none\"/></g><rect class=\"lg\" x=\"28.6\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/><rect class=\"lg b\" x=\"32.4\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/></g></g><g transform=\"translate(34,0)\" style=\"--d:-1.6s\"><g class=\"wob\"><g class=\"bob\"><circle cx=\"32\" cy=\"9\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M28 7a4 4 0 0 1 8 0z\"/><circle cx=\"32\" cy=\"2.6\" r=\"1.6\" fill=\"#8fd8ff\"/><path fill=\"#eef6ff\" d=\"M28 14h8l2 12H26z\"/><path d=\"M36 16l5 4\" stroke=\"#eef6ff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><rect x=\"40\" y=\"17\" width=\"5\" height=\"6\" rx=\"1\" fill=\"#f2b33d\"/><rect x=\"40\" y=\"16\" width=\"5\" height=\"2\" rx=\"1\" fill=\"#fff\"/><path d=\"M45 18.5h1.5v3H45\" stroke=\"#f2b33d\" stroke-width=\"1\" fill=\"none\"/></g><rect class=\"lg\" x=\"28.6\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/><rect class=\"lg b\" x=\"32.4\" y=\"25\" width=\"3\" height=\"13\" rx=\"1.2\" fill=\"#eef6ff\"/></g></g>", "chair": "<path d=\"M0 5 L76 2\" stroke=\"#8fd8ff\" stroke-width=\"1.2\" opacity=\".8\"/><g class=\"swing\"><path d=\"M38 3.5V15\" stroke=\"#eef6ff\" stroke-width=\"1.3\"/><path d=\"M26 15h24\" stroke=\"#eef6ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M27 15v12h22V15\" stroke=\"#eef6ff\" stroke-width=\"1.3\" fill=\"none\"/><path d=\"M27 27h22\" stroke=\"#eef6ff\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"33\" cy=\"18\" r=\"2.6\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M30.6 17a2.5 2.5 0 0 1 4.8 0z\"/><path fill=\"#eef6ff\" d=\"M30.5 21h5l.5 6h-6z\"/><path d=\"M31 27l2 6M35 27l1 6\" stroke=\"#eef6ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"43\" cy=\"18\" r=\"2.6\" fill=\"#eef6ff\"/><path fill=\"#d9573f\" d=\"M40.6 17a2.5 2.5 0 0 1 4.8 0z\"/><path fill=\"#eef6ff\" d=\"M40.5 21h5l.5 6h-6z\"/><path d=\"M41 27l2 6M45 27l1 6\" stroke=\"#eef6ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M28 34l12-1M38 34l12-1\" stroke=\"#8fd8ff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></g>", "groomer": "<rect x=\"10\" y=\"31\" width=\"12\" height=\"5\" rx=\"1.5\" fill=\"#eef6ff\" opacity=\".85\"/><path d=\"M11 36v2M14 36v2M17 36v2M20 36v2\" stroke=\"#eef6ff\" stroke-width=\".8\"/><path d=\"M22 32h3\" stroke=\"#eef6ff\" stroke-width=\"1.6\"/><rect x=\"24\" y=\"28\" width=\"40\" height=\"10\" rx=\"5\" fill=\"#1a2a40\" stroke=\"#eef6ff\" stroke-width=\"1.2\"/><circle cx=\"30\" cy=\"33\" r=\"2.2\" fill=\"#eef6ff\"/><circle cx=\"38\" cy=\"33\" r=\"2.2\" fill=\"#eef6ff\"/><circle cx=\"46\" cy=\"33\" r=\"2.2\" fill=\"#eef6ff\"/><circle cx=\"54\" cy=\"33\" r=\"2.2\" fill=\"#eef6ff\"/><circle cx=\"60\" cy=\"33\" r=\"2\" fill=\"#eef6ff\"/><path fill=\"#d9573f\" d=\"M25 28V20h14l3-8h14l5 8h3v8z\"/><path fill=\"#8fd8ff\" d=\"M44 13.5h10.5l3.5 6.5H42z\"/><rect x=\"47\" y=\"9\" width=\"4\" height=\"3\" rx=\"1\" fill=\"#f2b33d\" class=\"blink\"/><path d=\"M26 24h12\" stroke=\"#eef6ff\" stroke-width=\"1\" opacity=\".7\"/><path d=\"M65 22l7 2v13l-7 1z\" fill=\"#eef6ff\"/><circle cx=\"62\" cy=\"21\" r=\"1.3\" fill=\"#fff8d0\"/>", "plow": "<path fill=\"#eef6ff\" d=\"M10 20h34v14H10z\"/><path d=\"M14 20v14M20 20v14M26 20v14M32 20v14M38 20v14\" stroke=\"#1a2a40\" stroke-width=\".6\" opacity=\".35\"/><path fill=\"#f2b33d\" d=\"M44 34V16h12l6 8h3v10z\"/><path fill=\"#8fd8ff\" d=\"M47 18.5h8l4 5.5H47z\"/><rect x=\"49\" y=\"12.5\" width=\"4\" height=\"3\" rx=\"1\" fill=\"#f2b33d\" class=\"blink\"/><circle cx=\"20\" cy=\"35\" r=\"3.6\" fill=\"#1a2a40\" stroke=\"#eef6ff\" stroke-width=\"1.2\"/><circle cx=\"54\" cy=\"35\" r=\"3.6\" fill=\"#1a2a40\" stroke=\"#eef6ff\" stroke-width=\"1.2\"/><path d=\"M65 24l3-1 10 3-3 12-10-2z\" fill=\"#f2b33d\"/><path d=\"M66 27l10 2\" stroke=\"#1a2a40\" stroke-width=\".7\" opacity=\".5\"/><g class=\"fl\" fill=\"#eef6ff\"><circle cx=\"80\" cy=\"25\" r=\"1.2\"/><circle cx=\"83\" cy=\"21\" r=\".9\"/><circle cx=\"81\" cy=\"18\" r=\".8\"/><circle cx=\"85\" cy=\"27\" r=\"1\"/></g>", "dogsled": "<path d=\"M30 30 L104 28\" stroke=\"#8fd8ff\" stroke-width=\".7\" opacity=\".8\"/><g transform=\"translate(62,0)\"><path fill=\"#eef6ff\" d=\"M0 27q4-3 9-1l3-3 2 1-1 3 2 1-2 2h-2q-4 3-10 0l-3 1z\"/><path d=\"M0 27l-3-3\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg\" d=\"M2 30v7\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg b\" d=\"M8 30v7\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><g transform=\"translate(76,0)\"><path fill=\"#cfd9e6\" d=\"M0 27q4-3 9-1l3-3 2 1-1 3 2 1-2 2h-2q-4 3-10 0l-3 1z\"/><path d=\"M0 27l-3-3\" stroke=\"#cfd9e6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg\" d=\"M2 30v7\" stroke=\"#cfd9e6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg b\" d=\"M8 30v7\" stroke=\"#cfd9e6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><g transform=\"translate(90,0)\"><path fill=\"#eef6ff\" d=\"M0 27q4-3 9-1l3-3 2 1-1 3 2 1-2 2h-2q-4 3-10 0l-3 1z\"/><path d=\"M0 27l-3-3\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg\" d=\"M2 30v7\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg b\" d=\"M8 30v7\" stroke=\"#eef6ff\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><g transform=\"translate(104,0)\"><path fill=\"#cfd9e6\" d=\"M0 27q4-3 9-1l3-3 2 1-1 3 2 1-2 2h-2q-4 3-10 0l-3 1z\"/><path d=\"M0 27l-3-3\" stroke=\"#cfd9e6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg\" d=\"M2 30v7\" stroke=\"#cfd9e6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path class=\"lg b\" d=\"M8 30v7\" stroke=\"#cfd9e6\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><path d=\"M10 36h22q3 0 3-3\" stroke=\"#8fd8ff\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path fill=\"#eef6ff\" d=\"M16 26h14l-2 9H16z\" opacity=\".9\"/><path d=\"M14 22v13\" stroke=\"#eef6ff\" stroke-width=\"1.4\"/><g class=\"bob\"><circle cx=\"15\" cy=\"9\" r=\"3.4\" fill=\"#eef6ff\"/><path fill=\"#d9573f\" d=\"M11.8 8a3.3 3.3 0 0 1 6.4 0z\"/><path fill=\"#eef6ff\" d=\"M12 13h6l1 9h-8z\"/><path d=\"M18 15l5 6\" stroke=\"#eef6ff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></g><path d=\"M12 22l-1 14M16 22l1 14\" stroke=\"#eef6ff\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>", "skidoo": "<g class=\"puff\" fill=\"#eef6ff\"><circle cx=\"8\" cy=\"31\" r=\"2.2\" opacity=\".5\"/><circle cx=\"3\" cy=\"29\" r=\"1.6\" opacity=\".35\"/></g><rect x=\"12\" y=\"31\" width=\"30\" height=\"7\" rx=\"3.5\" fill=\"#1a2a40\" stroke=\"#eef6ff\" stroke-width=\"1.1\"/><path d=\"M16 34.5h22\" stroke=\"#eef6ff\" stroke-width=\"1\" stroke-dasharray=\"2 2\"/><path fill=\"#d9573f\" d=\"M12 31l2-7h28l14 4 6 3-4 3H40z\"/><path fill=\"#8fd8ff\" d=\"M44 24l4-7 3 1-2 7z\" opacity=\".85\"/><path d=\"M40 24h-18\" stroke=\"#1a2a40\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M58 34v3M54 37h14q3 0 4-3\" stroke=\"#eef6ff\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><g class=\"bob\"><circle cx=\"31\" cy=\"9\" r=\"4\" fill=\"#eef6ff\"/><path fill=\"#8fd8ff\" d=\"M33 7.5h3v3h-3z\" opacity=\".9\"/><path fill=\"#eef6ff\" d=\"M27 14h8l2 10H25z\"/><path d=\"M35 16l7 4\" stroke=\"#eef6ff\" stroke-width=\"2.2\" stroke-linecap=\"round\"/></g>"};
+// a different order every time the screen starts (user: start with random characters)
+for(let i=RIDERS.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[RIDERS[i],RIDERS[j]]=[RIDERS[j],RIDERS[i]]}
 // one beat (swapEvery, default 18 s) switches both pairs together: conditions tiles <-> events card, forecast cards <-> 7-day chart.
 // A small snowboarder rides along the bottom of the panel area as the countdown to the next switch.
 // tracks left in the snow behind the countdown rider: footprints for walkers, ski/board/sled tracks; each fades out gently
@@ -872,11 +921,12 @@ const events={i:0,t:0,on:false,
   // no new snow (the ring is hidden): the events card takes the ring's space and stays up, next events each beat
   side(){const r=document.querySelector('.ring');return START_MODE==='wallpaper'&&!document.body.classList.contains('portrait')&&!!r&&r.classList.contains('zero')},
   place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
+    const fc=[...document.querySelectorAll('.fcm,.chart,.adcard')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0).reduce((m,r)=>Math.min(m,r.top),innerHeight),maxH=Math.max(80,fc-a.top-.025*innerHeight)+'px';el.style.maxHeight=maxH;el.style.overflow='hidden';
     if(this.side()){const lb=$('#lifts'),L=lb&&!lb.hidden?lb.getBoundingClientRect().right-b.left+.02*innerWidth:.5*innerWidth,R=a.left-b.left-.015*innerWidth,x=Math.max(L,.47*innerWidth);
       Object.assign(el.style,{left:x+'px',top:(a.top-b.top)+'px',width:Math.max(180,R-x)+'px',minHeight:'0px',right:'auto',bottom:'auto'});return}
     Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
   hide(){document.body.classList.remove('show-events','ev-side')},
-  start(){}};
+  start(){}};window.SG_EV=events;
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
@@ -1015,7 +1065,7 @@ function render(){
     ['cal',cm(x.next7)+' cm','7-day forecast','(Model)'],['mtn',x.depth==null?'–':Math.round(x.depth*100)+' cm','Snowpack','(Model est.)'],['fl',x.fl==null?'–':(Math.round(x.fl/50)*50).toLocaleString()+' m','Freezing level','(Model)']];
   // colour code: wind over 20 / 30 / 50 km/h = yellow / orange / red; cold at or below -12 / -18 / -25 °C, and soft snow from +3 °C = yellow / orange / red; 25 cm+ of snow = green
   const lvl=(k,v)=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(isNaN(n))return'';if(k==='wind')return n>50?' st-r':n>30?' st-o':n>20?' st-y':'';
-    if(k==='temp')return n<=-25?' st-r':n<=-18?' st-o':n<=-12||n>=3?' st-y':'';if(k==='flake'||k==='cal')return n>=25?' st-g':'';return''};
+    if(k==='temp')return n<-10?' st-r':n<-6?' st-o':n<=-1?' st-g':n>3?' st-w':'';if(k==='flake'||k==='cal')return n>=25?' st-g':'';return''};
   $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat${lvl(k,v)}">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('');
   const days=x.days,max=Math.max(5,...days.map(q=>q.cm));
   $('#bars').innerHTML=days.map(q=>`<div class="bar ${q.today?'t':q.past?'':'f'}" title="${q.t}: ${q.cm.toFixed(1)} cm"><em>${q.cm>=0.5?Math.round(q.cm):''}</em><i style="height:${(q.cm/max*78).toFixed(1)}%"></i></div>`).join('');
@@ -1164,9 +1214,10 @@ const scene=(()=>{
     if(!preloaded&&typeof TOUR!=='undefined'){preloaded=1;for(const id of new Set([...TOUR,hill?.id].filter(Boolean)))for(const n of[true,false])artImg(id,n)}
     let A=artImg(hill?.id,p.day<.5);
     // while a painting is still loading, keep the last painting (or a plain night sky) instead of drawing the old generated mountains
-    if(A===WAIT){if(lastArt)A=lastArt;else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
+    if(A===WAIT){if(lastArt)A=lastArt;else if(document.documentElement.classList.contains('pre')){g.clearRect(0,0,W,H);return}else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
     // a new painting fades in over the previous one
     window.SG_SCENE_OK=(window.SG_SCENE_OK||0)+1;
+    if(window.SG_SCENE_OK===3&&!document.documentElement.classList.contains('boot'))document.documentElement.classList.remove('pre');
     if(A&&lastArt&&A!==lastArt){fadeFrom=lastArt;fadeT0=now}
     if(A)lastArt=A;
     if(A){const paint=(I,al)=>{const k=Math.max(W/I.naturalWidth,H/I.naturalHeight),iw=I.naturalWidth*k,ih=I.naturalHeight*k;g.globalAlpha=al;g.drawImage(I,(W-iw)/2,(H-ih)*.6,iw,ih);g.globalAlpha=1};
@@ -1281,7 +1332,7 @@ const remote={es:null,
   topic(){let t='';try{t=localStorage.getItem('sgRemote')||''}catch(e){}if(!/^sg-[a-z0-9]{20}$/.test(t)){const a=new Uint8Array(20);crypto.getRandomValues(a);t='sg-'+[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem('sgRemote',t)}catch(e){}}return t},
   link(){return REMOTE_PAGE+'#'+this.topic()},
   on(){return START_MODE==='wallpaper'&&(window.SG_CUSTOMER||{}).remote!==false&&qs.get('remote')!=='0'&&typeof EventSource!=='undefined'},
-  start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
+  start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;this.corner();try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
   send(s){fetch(RELAY+this.topic(),{method:'POST',body:'s:'+JSON.stringify(s)}).catch(()=>{})},
   state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
   cmd(c){const w=$('#welcome');if(w&&!w.hidden&&c!=='hello'){w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}
@@ -1295,7 +1346,10 @@ const remote={es:null,
     setTimeout(()=>this.state(),400)},
   show(){const o=$('#remoteQr');if(!o)return;const go=()=>{const q=qrcode(0,'M');q.addData(this.link());q.make();$('#rqImg').src=q.createDataURL(8,2);o.hidden=false;if(knav.el)knav.set($('#rqClose'));clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),90000)};
     if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}},
-  hide(){const o=$('#remoteQr');if(o)o.hidden=true}};
+  hide(){const o=$('#remoteQr');if(o)o.hidden=true},
+  // small always-on QR in the bottom right corner of the TV (not on the PC wallpaper)
+  corner(){const c=$('#cornerQr');if(!c||location.protocol==='file:'||qs.get('cornerqr')==='0')return;const hud=$('.ptrack')&&$('.ptrack').parentElement;if(hud&&c.parentElement!==hud)hud.append(c);/* same box as the character strip, so they share a baseline */const go=()=>{const q=qrcode(0,'L');q.addData(this.link());q.make();$('#cqImg').src=q.createDataURL(4,0);c.hidden=false;document.body.classList.add('cq')};
+    if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mRemote')){remote.show();return}if(e.target.closest&&e.target.closest('#remoteQr'))remote.hide()});
 // options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s
 const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};
@@ -1358,15 +1412,40 @@ const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if
 $('#mapview').addEventListener('click',()=>trailMap.hide());addEventListener('keydown',()=>{if($('#mapview').classList.contains('on'))trailMap.hide()},true);
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const SG_SITE='https://snowglass.ca/';
-function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;
-  sc.onerror=()=>{sc.remove();if(fallback)fallback();else $('#welcome').hidden=true};
-  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
+function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;let over=false;const slow=fallback?setTimeout(()=>{sc.onerror()},3000):0;
+  sc.onerror=()=>{if(over)return;over=true;clearTimeout(slow);sc.remove();if(fallback)fallback();else{$('#welcome').hidden=true;window.SG_CUST_DONE=true}};
+  sc.onload=()=>{if(over)return;if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}over=true;clearTimeout(slow);setTimeout(()=>{window.SG_CUST_DONE=true},50);const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
+      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
+// Layouts: 'classic' (scene, globe/frame, tiles) or 'live' (big webcam left, ring + lifts, events, booking card right).
+// Choice: ?layout= on the link, then the options menu (remembered on this screen), then the owner's layout: setting.
+const layout={cur:'classic',slots:[],
+  want(){const q=qs.get('layout');if(q)return q;const s=store.get('layout',null);if(s)return s;return (window.SG_CUSTOMER||{}).layout||'classic'},
+  set(l){if(START_MODE!=='wallpaper')return;l=l==='live'?'live':'classic';const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
+    const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
+    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#evcard'),col);move($('#adcard'),col);if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
+    else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
+    this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='▦  Layout: '+(l==='live'?'live webcam':'classic');
+    this.sync();if(l==='classic')fitGlobe();else B.classList.remove('palign');if(typeof events!=='undefined')events.show()},
+  sync(){if(this.cur!=='live')return;const cam=$('#cam'),img=$('#lvImg'),u=cam&&cam.dataset.src;
+    if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
+    const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML=CAMS[state.sel]?'<i></i>Live webcam · '+esc(name)+(when?' · '+esc(when):''):'';
+    const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
+    $('#lvCur').textContent=[t?'Current: '+t.textContent:'',n&&n!=='–'?n+' cm new snow':''].filter(Boolean).join('  |  ');
+    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}}};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
+  if(t.id==='wLayout'){const n=layout.cur==='live'?'classic':'live';store.set('layout',n);layout.set(n)}
+  else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});
+setInterval(()=>layout.sync(),1000);
+// startup: the UI stays hidden over the painting until the owner settings, data, fonts, painting and first webcam are in, then fades in once (max 6 s)
+(function boot(){const R=document.documentElement;if(!R.classList.contains('boot'))return;const t0=Date.now();let cust0=0;
+  const tick=()=>{const now=Date.now(),cOK=!CUST||window.SG_CUST_DONE;if(cOK&&!cust0)cust0=now;const cam=$('#cam'),cs=cam&&cam.dataset.src;
+    const ok=cOK&&$('#stats')&&$('#stats').children.length>0&&(window.SG_SCENE_OK||0)>2&&(!document.fonts||document.fonts.status==='loaded')&&(state.view!=='cam'||!cs||(cam.complete&&(cam.naturalWidth>0||now-cust0>2500)));
+    if(ok||now-t0>6000){fitGlobe();R.classList.remove('boot');R.classList.add('bootin');setTimeout(()=>{R.classList.remove('bootin');R.classList.remove('pre')},1000);return}setTimeout(tick,80)};tick()})();
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
@@ -1377,14 +1456,23 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));layout.set(layout.want());setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap
-function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
+// the bottom panels (forecast, chart, events, ad) line up with the bottom of the webcam frame / globe base (user, Dec 11)
+function alignPanels(){const B=document.body,g=$('#globe'),P=[...document.querySelectorAll('.fcm,.chart,.adcard,.evcard')];
+  const off=()=>{B.classList.remove('palign');P.forEach(e=>e.style.removeProperty('bottom'))};
+  if(START_MODE!=='wallpaper'||B.classList.contains('portrait')||!g||!$('#stage').classList.contains('camview'))return off();
+  const r=g.getBoundingClientRect();if(!r.height)return off();
+  const target=B.classList.contains('look-frame')||g.classList.contains('nogl')?r.bottom:r.top+r.height*GLOBE_BASE;B.classList.add('palign');
+  for(const e of P){
+    const op=(e.offsetParent||document.documentElement).getBoundingClientRect();e.style.setProperty('bottom',Math.round(op.bottom-target)+'px','important')}}
+const GLOBE_BASE=.905;addEventListener('load',()=>setTimeout(alignPanels,300));setInterval(alignPanels,5000);
+function fitGlobe(){requestAnimationFrame(alignPanels);const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
   if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
   const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;
-  const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?14:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;
+  const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?8:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;
   g.style.width=Math.max(160,room/((1-top)*r.height/r.width))+'px'}
 // how the cam is shown: 'globe' (snow globe, default) or 'frame' (picture frame); owner config look:, or ?look=
 function applyLook(){const l=qs.get('look')||(window.SG_CUSTOMER||{}).look||'globe';document.body.classList.toggle('look-frame',l==='frame');$('#globe').title=l==='frame'?'Click for a bigger view':'Click to shake';fitGlobe()}

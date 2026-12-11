@@ -545,7 +545,7 @@ body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.
 body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard{scale:1.1;transform-origin:100% 100%}
 /* ===== Layout "live": big webcam on the left, ring + lifts, events and booking card stacked on the right ===== */
 .lvpill,.lvcam,.lvcol{display:none}
-body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .stats,body.wall.lay-live:not(.portrait) .chart,body.wall.lay-live:not(.portrait) .fcm,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
+body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .chart,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
 body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:50%;top:calc(var(--lvt,4.2vh) + .4vh);transform:translateX(-50%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
 body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:15vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
@@ -570,7 +570,22 @@ body.wall.lay-live .lvc1 .lb{font-size:clamp(9px,1.7vh,16px)!important;line-heig
 body.wall.lay-live .lvc1 .lbh span{display:none}
 body.wall.lay-live .lvcol>.evcard{flex:1 1 auto;overflow:hidden;padding:1.2vh 1vw!important}
 body.wall.lay-live .lvcol>.evcard:empty{display:none!important}
-body.wall.lay-live .lvcol>.adcard{display:block!important}body.wall.lay-live .lvcol>.adcard:empty{display:none!important}
+body.wall.lay-live .lvcol>.adcard{display:none!important}body.wall.lay-live.show-ad .lvcol>.adcard:not(:empty){display:block!important}
+/* card 1: ring + lifts, taking turns with the current-conditions tiles */
+.lvc1{min-height:24vh;box-sizing:border-box}
+body.wall.lay-live .lvc1 .stats{position:relative!important;inset:auto!important;display:none!important;flex:1;opacity:1!important;pointer-events:auto!important;max-width:none!important;gap:.8vh .5vw!important}
+body.wall.lay-live.lv-alt .lvc1 .stats{display:grid!important}
+body.wall.lay-live.lv-alt .lvc1 .ring,body.wall.lay-live.lv-alt .lvc1 .liftboard{display:none!important}
+/* card 2: events taking turns with the forecast */
+body.wall.lay-live:not(.portrait) .lvc2{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body.wall.lay-live .lvc2>*{position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;max-height:none!important;transform:none!important;scale:none!important;translate:none!important;margin:0!important;opacity:1!important;pointer-events:auto!important;flex:1 1 auto}
+body.wall.lay-live .lvc2.f-ev>.fcm,body.wall.lay-live .lvc2.f-fc>.evcard{display:none!important}
+body.wall.lay-live .lvc2>.evcard{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden;padding:1.2vh 1vw!important}
+body.wall.lay-live .lvc2>.evcard:empty{display:none!important}
+body.wall.lay-live .lvc2>.fcm{display:grid!important;align-content:start;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.8vh .5vw!important;padding:4.2vh 1vw 1.4vh!important;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);box-sizing:border-box}
+body.wall.lay-live.show-ad:not(.portrait) .lvc2>.fcm,body.wall.lay-live.show-ad:not(.portrait) .lvc2>.evcard{opacity:1!important}
+body.wall.lay-live .lvc2>.fcm::before{left:1vw!important;top:1.4vh!important;bottom:auto!important;margin:0!important}
+body.wall.lay-live .lvc1 .lbg{transition:opacity .4s}
 body.wall.lay-live .lvcol>.adcard .adin{padding:1vh 1vw;gap:1vw}body.wall.lay-live .lvcol>.adcard .adqr{height:11vh}
 body.wall.lay-live .lvcol>.adcard .adtx b{font-size:clamp(11px,2.3vh,24px)}body.wall.lay-live .lvcol>.adcard .adlogo{max-height:4.4vh}
 .lvpill,.lvcam,.lvcol{display:none}
@@ -645,7 +660,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
-      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
@@ -906,13 +921,14 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     this.n=(this.n||0)+1;const C=window.SG_CUSTOMER||{},ae=C.adEvery==null?3:+C.adEvery,ad=b.classList.contains('ad-rot')&&ae>0&&this.n%ae===0;
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
+    if(b.classList.contains('lay-live')){b.classList.toggle('lv-alt');events.show();layout.face();this.ride();return}
     if(events.side())events.show();else if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
   ride(){const k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];rideTrack('#ptrack','#rider',prints,this.ms,k)}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&h&&upcoming(hillEvents(h.id));if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     // owner options: eventCount (2 or 4 at a time, default 2), eventScroll (true: the card scrolls slowly through every upcoming event)
     const C=window.SG_CUSTOMER||{},por=document.body.classList.contains('portrait'),scroll=!por&&(qs.get('evscroll')?qs.get('evscroll')!=='0':C.eventScroll===true)&&E.length>2,
-      cnt=Math.max(1,Math.min(6,+qs.get('evcount')||+C.eventCount||2)),n=por||scroll?E.length:cnt,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);if(!scroll)this.i=(this.i+pick.length)%E.length;
+      cnt=document.body.classList.contains('lay-live')?(document.body.classList.contains('show-ad')?2:3):Math.max(1,Math.min(6,+qs.get('evcount')||+C.eventCount||2)),n=por||scroll?E.length:cnt,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);if(!scroll)this.i=(this.i+pick.length)%E.length;
     const row=e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`;
     const el=$('#evcard');el.classList.toggle('compact',!por&&(scroll||cnt>2));el.classList.toggle('scrolling',scroll);
     el.innerHTML=`<h3>${por?"What's on at "+esc(h.name):'Events'}</h3>`+(scroll?`<div class="evwin"><div class="evlist" style="--d:${(typeof swap!=='undefined'?swap.ms:18000)}ms">${pick.map(row).join('')}${pick.map(row).join('')}</div></div>`:pick.map(row).join(''));
@@ -1427,10 +1443,16 @@ const layout={cur:'classic',slots:[],
   want(){const q=qs.get('layout');if(q)return q;const s=store.get('layout',null);if(s)return s;return (window.SG_CUSTOMER||{}).layout||'classic'},
   set(l){if(START_MODE!=='wallpaper')return;l=l==='live'?'live':'classic';const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
     const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
-    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#evcard'),col);move($('#adcard'),col);if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
+    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move($('#adcard'),col);this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
     else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
     this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='▦  Layout: '+(l==='live'?'live webcam':'classic');
-    this.sync();if(l==='classic')fitGlobe();else B.classList.remove('palign');if(typeof events!=='undefined')events.show()},
+    this.sync();if(l==='classic'){B.classList.remove('lv-alt');fitGlobe()}else B.classList.remove('palign');if(typeof events!=='undefined')events.show();this.face()},
+  face(){const c2=$('#lvC2');if(!c2)return;const ev=!!$('#evcard').innerHTML.trim(),fc=!!$('#fcMini').innerHTML.trim(),alt=document.body.classList.contains('lv-alt');const f=ev&&(!fc||!alt)?'f-ev':'f-fc';c2.classList.toggle('f-ev',f==='f-ev');c2.classList.toggle('f-fc',f==='f-fc')},
+  // long lift lists page through, a few rows at a time
+  page(){if(this.cur!=='live'||document.body.classList.contains('lv-alt'))return;const L=$('#lifts'),g=L&&L.querySelector('.lbg');if(!g)return;const r=g.querySelector('.lb');if(!r)return;
+    const rowH=r.getBoundingClientRect().height+2,room=L.getBoundingClientRect().bottom-g.getBoundingClientRect().top,rows=Math.max(1,Math.floor(room/rowH)),n=g.children.length;
+    if(n<=rows){g.style.maxHeight='';g.scrollTop=0;this.pg=0;return}g.style.maxHeight=rows*rowH+'px';g.style.overflow='hidden';this.pg=((this.pg||0)+1)%Math.ceil(n/rows);
+    g.style.opacity=0;setTimeout(()=>{g.scrollTop=this.pg*rows*rowH;g.style.opacity=1},400)},
   sync(){if(this.cur!=='live')return;const cam=$('#cam'),img=$('#lvImg'),u=cam&&cam.dataset.src;
     if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML=CAMS[state.sel]?'<i></i>Live webcam · '+esc(name)+(when?' · '+esc(when):''):'';
@@ -1440,7 +1462,7 @@ const layout={cur:'classic',slots:[],
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
   if(t.id==='wLayout'){const n=layout.cur==='live'?'classic':'live';store.set('layout',n);layout.set(n)}
   else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});
-setInterval(()=>layout.sync(),1000);
+window.SG_LAYOUT=layout;setInterval(()=>layout.sync(),1000);setInterval(()=>layout.page(),6000);
 // startup: the UI stays hidden over the painting until the owner settings, data, fonts, painting and first webcam are in, then fades in once (max 6 s)
 (function boot(){const R=document.documentElement;if(!R.classList.contains('boot'))return;const t0=Date.now();let cust0=0;
   const tick=()=>{const now=Date.now(),cOK=!CUST||window.SG_CUST_DONE;if(cOK&&!cust0)cust0=now;const cam=$('#cam'),cs=cam&&cam.dataset.src;

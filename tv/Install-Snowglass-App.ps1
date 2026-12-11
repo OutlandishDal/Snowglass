@@ -19,7 +19,7 @@ $ProgressPreference = 'SilentlyContinue'
 $tmp = "$Apk.new"
 foreach ($br in 'main', 'claude/project-thread-gug2at') {
   try {
-    Invoke-WebRequest "https://raw.githubusercontent.com/OutlandishDal/Snowglass/$br/tv/SnowglassTV.apk" -OutFile $tmp -UseBasicParsing -ErrorAction Stop
+    Invoke-WebRequest "https://raw.githubusercontent.com/OutlandishDal/Snowglass/$br/tv/SnowglassTV.apk?t=$([DateTime]::UtcNow.Ticks)" -OutFile $tmp -UseBasicParsing -ErrorAction Stop
     Move-Item $tmp $Apk -Force; Say "Downloaded the latest SnowglassTV.apk."; break
   } catch { Remove-Item $tmp -ErrorAction SilentlyContinue }
 }

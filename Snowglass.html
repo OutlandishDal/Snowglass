@@ -531,6 +531,8 @@ body .stat.st-y{border-color:rgba(255,214,80,.85);box-shadow:0 0 12px rgba(255,2
 body .stat.st-o{border-color:rgba(255,150,50,.9);box-shadow:0 0 12px rgba(255,150,50,.45),inset 0 0 18px rgba(255,150,50,.16)}body .stat.st-o b{color:#ffb15c}
 body .stat.st-r{border-color:rgba(255,72,72,.95);box-shadow:0 0 14px rgba(255,72,72,.55),inset 0 0 20px rgba(255,72,72,.2)}body .stat.st-r b{color:#ff8a80}
 body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,230,150,.35),inset 0 0 18px rgba(110,230,150,.12)}body .stat.st-g b{color:#a8f5c0}
+/* no new snow: events card sits where the new-snow ring was, alongside the condition tiles */
+body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -824,7 +826,7 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     this.n=(this.n||0)+1;const C=window.SG_CUSTOMER||{},ae=C.adEvery==null?3:+C.adEvery,ad=b.classList.contains('ad-rot')&&ae>0&&this.n%ae===0;
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
-    if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
+    if(events.side())events.show();else if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
   ride(){const k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];rideTrack('#ptrack','#rider',prints,this.ms,k)}};
 const events={i:0,t:0,on:false,
   show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&h&&upcoming(hillEvents(h.id));if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
@@ -834,10 +836,15 @@ const events={i:0,t:0,on:false,
     const row=e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`;
     const el=$('#evcard');el.classList.toggle('compact',!por&&(scroll||cnt>2));el.classList.toggle('scrolling',scroll);
     el.innerHTML=`<h3>${por?"What's on at "+esc(h.name):'Events'}</h3>`+(scroll?`<div class="evwin"><div class="evlist" style="--d:${(typeof swap!=='undefined'?swap.ms:18000)}ms">${pick.map(row).join('')}${pick.map(row).join('')}</div></div>`:pick.map(row).join(''));
-    if(!document.body.classList.contains('portrait'))this.place();document.body.classList.add('show-events')},
+    const B=document.body;if(this.side()){B.classList.remove('show-events');B.classList.add('ev-side');this.place();return}B.classList.remove('ev-side');
+    if(!B.classList.contains('portrait'))this.place();B.classList.add('show-events')},
+  // no new snow (the ring is hidden): the events card takes the ring's space and stays up, next events each beat
+  side(){const r=document.querySelector('.ring');return START_MODE==='wallpaper'&&!document.body.classList.contains('portrait')&&!!r&&r.classList.contains('zero')},
   place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
+    if(this.side()){const lb=$('#lifts'),L=lb&&!lb.hidden?lb.getBoundingClientRect().right-b.left+.02*innerWidth:.5*innerWidth,R=a.left-b.left-.015*innerWidth,x=Math.max(L,.47*innerWidth);
+      Object.assign(el.style,{left:x+'px',top:(a.top-b.top)+'px',width:Math.max(180,R-x)+'px',minHeight:'0px',right:'auto',bottom:'auto'});return}
     Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
-  hide(){document.body.classList.remove('show-events')},
+  hide(){document.body.classList.remove('show-events','ev-side')},
   start(){}};
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
@@ -968,6 +975,7 @@ function render(){
   const n24=rp?rp.n24:x.new24;
   $('#hNew').innerHTML=`${cm(n24)}<small>CM / 24 H</small>`;$('#ringSrc').textContent='NEW SNOW · '+(rp?'RESORT REPORT':'WEATHER MODEL');
   document.querySelector('.ring').classList.toggle('zero',!(Math.round(+n24||0)>=1));// no new snow: hide the ring
+  if(START_MODE==='wallpaper'&&typeof events!=='undefined'){if(events.side())events.show();else if(document.body.classList.contains('ev-side'))events.hide()}
   const frac=Math.min(1,(n24||0)/40);$('#arc').setAttribute('stroke-dasharray',`${(frac*276.5).toFixed(1)} 999`);
   const sky0=rp?[rp.skies,rp.cond&&/snow|flurr/i.test(rp.cond)?'Snow':null].filter(Boolean).join(' / ')||WMO[x.code]:WMO[x.code];
   const stats=rp?[['temp',f0(rp.temp??x.temp)+'°C','Temperature',sky0||''],['wind',x.wind==null?(rp.wind||'–'):f0(x.wind)+' km/h',x.wind==null?'Wind (resort)':'Wind '+compass(x.dir),x.wind==null?'':rp.wind?'Resort: '+rp.wind.toLowerCase():'gusts '+f0(x.gust)],['flake',cm(rp.n7??x.past7)+' cm','Last 7 days',rp.n7!=null?'(Resort)':'(Model)'],

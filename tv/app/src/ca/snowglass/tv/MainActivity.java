@@ -105,25 +105,41 @@ public class MainActivity extends Activity {
         web.setFocusableInTouchMode(true);
         web.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                // Stay on Snowglass: a link to another site (e.g. the booking page behind the owner's
-                // logo) is not opened on the TV, where a guest could get stuck. Show the address instead.
-                String host = r.getUrl().getHost();
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return leave(r.getUrl()); }
+            @Override @SuppressWarnings("deprecation")   // Android 7.0 and older (older Fire TV sticks)
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return android.os.Build.VERSION.SDK_INT < 24 && leave(android.net.Uri.parse(url));
+            }
+            /** Stay on Snowglass: a link to another site (e.g. the booking page behind the owner's
+             *  logo) is not opened on the TV, where a guest could get stuck. Show the address instead. */
+            private boolean leave(android.net.Uri u) {
+                String host = u.getHost();
                 String home = android.net.Uri.parse(loadedUrl == null ? URL : loadedUrl).getHost();
                 if (host != null && (host.endsWith("outlandishdal.github.io") || host.equals(home))) return false;
-                Toast.makeText(MainActivity.this, "Open on your phone: " + r.getUrl(), Toast.LENGTH_LONG).show();
+                Toast.makeText(MainActivity.this, "Open on your phone: " + u, Toast.LENGTH_LONG).show();
                 return true;
             }
             @Override
-            public void onPageCommitVisible(WebView v, String url) { v.setVisibility(View.VISIBLE); loaded = true;
+            public void onPageCommitVisible(WebView v, String url) { shown(v); }
+            @Override
+            public void onPageFinished(WebView v, String url) { if (android.os.Build.VERSION.SDK_INT < 23) shown(v); }
+            private void shown(WebView v) {
+                if (loaded && v.getVisibility() == View.VISIBLE) return;
+                v.setVisibility(View.VISIBLE); loaded = true;
                 if (Setup.firstRunDue(MainActivity.this) && !settingsOpen) handler.postDelayed(new Runnable() {
                     public void run() { if (onScreen && !settingsOpen && Setup.firstRunDue(MainActivity.this)) showSetup(); }
-                }, 9000); }
+                }, 9000);
+            }
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 // No network (power cut, router restarting): keep trying every 20 s.
-                if (r.isForMainFrame()) { loaded = false; handler.removeCallbacks(retry); handler.postDelayed(retry, 20000); }
+                if (r.isForMainFrame()) retrySoon();
             }
+            @Override @SuppressWarnings("deprecation")   // Android 5 (Fire OS 5): main page errors only
+            public void onReceivedError(WebView v, int code, String desc, String failingUrl) {
+                if (android.os.Build.VERSION.SDK_INT < 23) retrySoon();
+            }
+            private void retrySoon() { loaded = false; handler.removeCallbacks(retry); handler.postDelayed(retry, 20000); }
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 // The browser part ran out of memory or crashed: start a fresh one instead of closing.

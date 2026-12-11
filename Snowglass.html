@@ -245,7 +245,7 @@ body.wall .liftboard:not([hidden]){display:block;position:absolute;left:27vw;top
 .globe:not(.nogl) .gdots{display:flex;position:absolute;z-index:4;left:50%;top:84.6%;transform:translateX(-50%);gap:.7cqw}
 .gdots i{width:.9cqw;height:.9cqw;border-radius:50%;background:rgba(243,212,138,.35)}.gdots i.on{background:#ffe2a2;box-shadow:0 0 4px #ffe2a2}
 body.wall .camcap{display:none!important}
-body.wall{--tb:48px}
+body.wall{--tb0:48px;--tb:calc(var(--tb0) + var(--strip,0px))}body.wall:not(.portrait){--strip:8vh}
 .wbar{position:absolute;right:1.2vw;bottom:calc(var(--tb) + 6px);z-index:5;display:flex}
 body.wall .wbar .wallmenu{position:static;display:flex;gap:2px;align-items:center;padding:3px;border-radius:999px;background:rgba(10,18,28,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}
 body.wall .wbar .wm{background:none;border:0;min-height:26px;padding:0;backdrop-filter:none;font-size:12px}
@@ -480,7 +480,7 @@ body.wall.os:not(.portrait) .liftboard:not([hidden]){top:13vh;left:3.2vw;width:4
 .ptrack .fp.fp-runners{height:.45vh;border-top:1px solid rgba(143,216,255,.7);border-bottom:1px solid rgba(143,216,255,.7);box-sizing:border-box;bottom:.25vh}
 .ptrack .fp.fp-dust{width:.45vh;height:.45vh;border-radius:50%;background:rgba(235,246,255,.8)}
 /* countdown rider on the full-screen map: how long the map stays up */
-#mapview .mtrack{display:block;position:absolute;left:30vw;right:30vw;bottom:calc(var(--tb,0px) + 2vh);height:6.4vh;padding:0;border-radius:12px;background:rgba(10,21,36,.82);box-shadow:0 2px 10px rgba(0,0,0,.4);overflow:hidden;pointer-events:none;opacity:.95}
+#mapview .mtrack{display:block;position:absolute;left:30vw;right:30vw;bottom:calc(var(--tb0,0px) + 2vh);height:6.4vh;padding:0;border-radius:12px;background:rgba(10,21,36,.82);box-shadow:0 2px 10px rgba(0,0,0,.4);overflow:hidden;pointer-events:none;opacity:.95}
 #mapview .mtrack::before{content:'';position:absolute;left:0;right:0;bottom:.25vh;height:1px;background:linear-gradient(90deg,rgba(220,238,255,.05),rgba(220,238,255,.35),rgba(220,238,255,.05))}
 #mapview .mtrack .rider svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 #mapview .mtrack .fp{filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
@@ -539,6 +539,7 @@ body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,
 /* no new snow: events card sits where the new-snow ring was, alongside the condition tiles */
 body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 /* entrances and exits: props at both ends of the countdown track; the rider waits behind the entrance while its door opens, then sets off and disappears into the exit */
+body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.6vw;right:2.6vw;bottom:calc(var(--tb0) + .5vh)}body.wall.os:not(.portrait) .ptrack{left:3.4vw;right:3.4vw}
 .ptrack .prop{position:absolute;bottom:0;height:100%;z-index:2;pointer-events:none}.ptrack .prop svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .ptrack .pin{left:0}.ptrack .pout{right:0}
 .ptrack .ride{z-index:3}
@@ -561,7 +562,8 @@ body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 <div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
 <script>(function(){var w=document.getElementById('welcome'),q=location.search,a=0;try{a=+localStorage.getItem('sgAlive')||0}catch(e){}
 /* a reload of a screen that was already running (remote refresh, update): plain navy cover until the scene is drawn, no welcome replay */
-if(/[?&]c=[a-z0-9-]/i.test(q)){if(Date.now()-a<5*60e3){w.classList.add('quiet');w.hidden=false}else if(!/[?&]welcome=0/.test(q))w.hidden=false}
+/* Welcome screen is off (user, Dec 11: go straight to the main screen); ?welcome=1 brings it back for testing */
+if(/[?&]welcome=1/.test(q)&&/[?&]c=[a-z0-9-]/i.test(q)){if(Date.now()-a<5*60e3){w.classList.add('quiet');w.hidden=false}else if(!/[?&]welcome=0/.test(q))w.hidden=false}
 setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}},30e3)})()</script>
 <header>
   <div class="brand"><img class="sglogo" src="img/snowglass-logo.png" alt="Snowglass"></div>
@@ -1326,7 +1328,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('wall')||e.t
 $('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
 // TV turned back on (page was paused/hidden 2+ minutes, no reload): show the owner's welcome again for welcomeSeconds, then fade to the main screen
 const wakeWelcome={off:0,beat:Date.now(),
-  show(){const C=window.SG_CUSTOMER,w=$('#welcome');if(!CUST||!C||C.welcome===false||!w||qs.get('welcome')==='0'||START_MODE!=='wallpaper')return;
+  show(){const C=window.SG_CUSTOMER,w=$('#welcome');if(!CUST||!C||C.welcome===false||!w||qs.get('welcome')!=='1'||START_MODE!=='wallpaper')return;
     clearTimeout(this.t);w.classList.remove('quiet','out');w.hidden=false;const inn=w.querySelector('.wc-in');if(inn){inn.style.animation='none';void inn.offsetWidth;inn.style.animation=''}
     this.t=setTimeout(()=>{w.classList.add('out');setTimeout(()=>{if(w.classList.contains('out'))w.hidden=true},1300)},(+C.welcomeSeconds||10)*1000)},
   check(away){if(away>=120000)this.show()}};window.SG_WAKE=wakeWelcome;
@@ -1373,8 +1375,8 @@ const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':lo
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
-  if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
-  else if(qs.get('tb'))document.body.style.setProperty('--tb',qs.get('tb')+'px');
+  if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
+  else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');
   state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board

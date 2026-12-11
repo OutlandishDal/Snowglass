@@ -20,8 +20,8 @@ Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel
 `look`: how the webcam is shown, `'globe'` (snow globe, the default) or `'frame'` (picture frame, calmer). A TV link can
 override it with `&look=globe` or `&look=frame`.
 
-`welcome`: text shown above the logo on a welcome screen when the TV starts (default `'Welcome to'`; `false` turns the
-welcome screen off) and `welcomeSeconds` (default 15).
+`welcome`: the welcome screen is currently off for everyone (straight to the main screen); it only shows with `?welcome=1`.
+Keys kept for later: `welcome` (text, `false` = off) and `welcomeSeconds`.
 
 `hillLogos`: optional pictures shown in place of a hill's name, e.g. `{ bigwhite: 'bigwhite-logo.png' }` (files in the
 owner's folder). Hills without one show their name and province, e.g. "Big White BC".

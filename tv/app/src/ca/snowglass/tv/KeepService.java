@@ -35,15 +35,22 @@ public class KeepService extends Service {
     static void start(Context c) { start(c, false); }
 
     static void start(Context c, boolean show) {
-        c.startForegroundService(new Intent(c, KeepService.class).putExtra(EXTRA_SHOW, show));
+        Intent i = new Intent(c, KeepService.class).putExtra(EXTRA_SHOW, show);
+        if (android.os.Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        nm.createNotificationChannel(new NotificationChannel("keep", "Snowglass", NotificationManager.IMPORTANCE_MIN));
-        startForeground(1, new Notification.Builder(this, "keep")
+        Notification.Builder nb;
+        if (android.os.Build.VERSION.SDK_INT >= 26) {   // older Fire TV sticks run Android 7.1 (API 25)
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            nm.createNotificationChannel(new NotificationChannel("keep", "Snowglass", NotificationManager.IMPORTANCE_MIN));
+            nb = new Notification.Builder(this, "keep");
+        } else {
+            nb = new Notification.Builder(this).setPriority(Notification.PRIORITY_MIN);
+        }
+        startForeground(1, nb
                 .setContentTitle("Snowglass")
                 .setContentText("Shows Snowglass when the TV turns on")
                 .setSmallIcon(android.R.drawable.star_on)

@@ -566,11 +566,12 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 17vh)}body.wall.os.cq:not
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 </style>
-<style>html.pre,html.pre body{background:#0c1a2c var(--pre) center/cover no-repeat fixed!important}</style>
+<style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
+html.pre,html.pre body{background:#0c1a2c var(--pre) center/cover no-repeat fixed!important}</style>
 <script>/* wall screens start on the hill's painting (same picture the TV app shows while starting), so there is no navy flash */
 (function(){const START_MODE = 'app';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
 try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catch(e){}
-if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre')})();</script>
+if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre');r.classList.add('boot')})();</script>
 </head>
 <body>
 <div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
@@ -1183,7 +1184,7 @@ const scene=(()=>{
     if(A===WAIT){if(lastArt)A=lastArt;else if(document.documentElement.classList.contains('pre')){g.clearRect(0,0,W,H);return}else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
     // a new painting fades in over the previous one
     window.SG_SCENE_OK=(window.SG_SCENE_OK||0)+1;
-    if(window.SG_SCENE_OK===3)document.documentElement.classList.remove('pre');
+    if(window.SG_SCENE_OK===3&&!document.documentElement.classList.contains('boot'))document.documentElement.classList.remove('pre');
     if(A&&lastArt&&A!==lastArt){fadeFrom=lastArt;fadeT0=now}
     if(A)lastArt=A;
     if(A){const paint=(I,al)=>{const k=Math.max(W/I.naturalWidth,H/I.naturalHeight),iw=I.naturalWidth*k,ih=I.naturalHeight*k;g.globalAlpha=al;g.drawImage(I,(W-iw)/2,(H-ih)*.6,iw,ih);g.globalAlpha=1};
@@ -1378,15 +1379,20 @@ const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if
 $('#mapview').addEventListener('click',()=>trailMap.hide());addEventListener('keydown',()=>{if($('#mapview').classList.contains('on'))trailMap.hide()},true);
 const CUST=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');
 const SG_SITE='https://snowglass.ca/';
-function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;
-  sc.onerror=()=>{sc.remove();if(fallback)fallback();else $('#welcome').hidden=true};
-  sc.onload=()=>{if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
+function custLoad(src,base,fallback){const sc=document.createElement('script');sc.src=src;let over=false;const slow=fallback?setTimeout(()=>{sc.onerror()},3000):0;
+  sc.onerror=()=>{if(over)return;over=true;clearTimeout(slow);sc.remove();if(fallback)fallback();else{$('#welcome').hidden=true;window.SG_CUST_DONE=true}};
+  sc.onload=()=>{if(over)return;if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}over=true;clearTimeout(slow);setTimeout(()=>{window.SG_CUST_DONE=true},50);const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
+// startup: the UI stays hidden over the painting until the owner settings, data, fonts, painting and first webcam are in, then fades in once (max 6 s)
+(function boot(){const R=document.documentElement;if(!R.classList.contains('boot'))return;const t0=Date.now();let cust0=0;
+  const tick=()=>{const now=Date.now(),cOK=!CUST||window.SG_CUST_DONE;if(cOK&&!cust0)cust0=now;const cam=$('#cam'),cs=cam&&cam.dataset.src;
+    const ok=cOK&&$('#stats')&&$('#stats').children.length>0&&(window.SG_SCENE_OK||0)>2&&(!document.fonts||document.fonts.status==='loaded')&&(state.view!=='cam'||!cs||(cam.complete&&(cam.naturalWidth>0||now-cust0>2500)));
+    if(ok||now-t0>6000){fitGlobe();R.classList.remove('boot');R.classList.add('bootin');setTimeout(()=>{R.classList.remove('bootin');R.classList.remove('pre')},1000);return}setTimeout(tick,80)};tick()})();
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)

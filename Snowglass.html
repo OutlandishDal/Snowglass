@@ -366,7 +366,7 @@ body.wall.portrait .note{position:fixed;top:10px;bottom:auto;left:50%;transform:
 body.wall .globe,body.wall .globe:focus{outline:none;-webkit-tap-highlight-color:transparent}
 body.look-frame .globe .gimg,body.look-frame #gsnow,body.look-frame .globe .mound,body.look-frame .globe .shine,body.look-frame .globe .gdots{display:none!important}
 body.wall.look-frame .stage.camview .globe:not(.nogl){aspect-ratio:3/2;width:min(41vw,calc((100vh - var(--tb) - 120px)*3/2));transform:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
-body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb) + 3vh)}
+body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb0) + 10vh)}
 body.look-frame .globe:not(.nogl) .gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border-radius:2px;background:#eee8dd;border:2.2cqw solid;border-color:#5b3e23 #3d2916 #2b1c0f #4a3219;box-shadow:inset 0 2px 10px rgba(0,0,0,.3)}
 body.look-frame .globe:not(.nogl) .gl img{inset:3cqw 3cqw 9.5cqw;width:calc(100% - 6cqw);height:calc(100% - 12.5cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
 body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:3.7cqw;transform:translateX(-50%);width:32%;height:5.2cqw;box-sizing:border-box;padding:.3cqw 1cqw;border-radius:2px;background:linear-gradient(180deg,#4f3620,#3a2716 60%,#2e1f11);box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,230,200,.12)}
@@ -542,7 +542,7 @@ body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 /* entrances and exits: props at both ends of the countdown track; the rider waits behind the entrance while its door opens, then sets off and disappears into the exit */
 body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.6vw;right:2.6vw;bottom:calc(var(--tb0) + .5vh)}body.wall.os:not(.portrait) .ptrack{left:3.4vw;right:3.4vw}
 /* panels sit on the frame's bottom line and use the room above it: a little bigger, growing up and left */
-body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard,body.wall.palign:not(.portrait):not(.ev-side) .evcard{scale:1.1;transform-origin:100% 100%}
+body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard{scale:1.1;transform-origin:100% 100%}
 .cornerqr{display:none}
 body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) + .5vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
@@ -889,11 +889,12 @@ const events={i:0,t:0,on:false,
   // no new snow (the ring is hidden): the events card takes the ring's space and stays up, next events each beat
   side(){const r=document.querySelector('.ring');return START_MODE==='wallpaper'&&!document.body.classList.contains('portrait')&&!!r&&r.classList.contains('zero')},
   place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
+    const fc=[...document.querySelectorAll('.fcm,.chart,.adcard')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0).reduce((m,r)=>Math.min(m,r.top),innerHeight),maxH=Math.max(80,fc-a.top-.025*innerHeight)+'px';el.style.maxHeight=maxH;el.style.overflow='hidden';
     if(this.side()){const lb=$('#lifts'),L=lb&&!lb.hidden?lb.getBoundingClientRect().right-b.left+.02*innerWidth:.5*innerWidth,R=a.left-b.left-.015*innerWidth,x=Math.max(L,.47*innerWidth);
       Object.assign(el.style,{left:x+'px',top:(a.top-b.top)+'px',width:Math.max(180,R-x)+'px',minHeight:'0px',right:'auto',bottom:'auto'});return}
     Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
   hide(){document.body.classList.remove('show-events','ev-side')},
-  start(){}};
+  start(){}};window.SG_EV=events;
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
@@ -1413,13 +1414,13 @@ function alignPanels(){const B=document.body,g=$('#globe'),P=[...document.queryS
   if(START_MODE!=='wallpaper'||B.classList.contains('portrait')||!g||!$('#stage').classList.contains('camview'))return off();
   const r=g.getBoundingClientRect();if(!r.height)return off();
   const target=B.classList.contains('look-frame')||g.classList.contains('nogl')?r.bottom:r.top+r.height*GLOBE_BASE;B.classList.add('palign');
-  for(const e of P){if(e.classList.contains('evcard')&&B.classList.contains('ev-side')){e.style.removeProperty('bottom');continue}
+  for(const e of P){
     const op=(e.offsetParent||document.documentElement).getBoundingClientRect();e.style.setProperty('bottom',Math.round(op.bottom-target)+'px','important')}}
 const GLOBE_BASE=.905;addEventListener('load',()=>setTimeout(alignPanels,300));setInterval(alignPanels,5000);
 function fitGlobe(){requestAnimationFrame(alignPanels);const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
   if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
   const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;
-  const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?14:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;
+  const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?8:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;
   g.style.width=Math.max(160,room/((1-top)*r.height/r.width))+'px'}
 // how the cam is shown: 'globe' (snow globe, default) or 'frame' (picture frame); owner config look:, or ?look=
 function applyLook(){const l=qs.get('look')||(window.SG_CUSTOMER||{}).look||'globe';document.body.classList.toggle('look-frame',l==='frame');$('#globe').title=l==='frame'?'Click for a bigger view':'Click to shake';fitGlobe()}

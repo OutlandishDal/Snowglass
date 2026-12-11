@@ -245,7 +245,7 @@ body.wall .liftboard:not([hidden]){display:block;position:absolute;left:27vw;top
 .globe:not(.nogl) .gdots{display:flex;position:absolute;z-index:4;left:50%;top:84.6%;transform:translateX(-50%);gap:.7cqw}
 .gdots i{width:.9cqw;height:.9cqw;border-radius:50%;background:rgba(243,212,138,.35)}.gdots i.on{background:#ffe2a2;box-shadow:0 0 4px #ffe2a2}
 body.wall .camcap{display:none!important}
-body.wall{--tb0:48px;--tb:calc(var(--tb0) + var(--strip,0px))}body.wall:not(.portrait){--strip:8vh}
+body.wall{--tb0:48px;--tb:calc(var(--tb0) + var(--strip,0px))}body.wall:not(.portrait){--strip:11vh}
 .wbar{position:absolute;right:1.2vw;bottom:calc(var(--tb) + 6px);z-index:5;display:flex}
 body.wall .wbar .wallmenu{position:static;display:flex;gap:2px;align-items:center;padding:3px;border-radius:999px;background:rgba(10,18,28,.5);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px)}
 body.wall .wbar .wm{background:none;border:0;min-height:26px;padding:0;backdrop-filter:none;font-size:12px}
@@ -544,7 +544,7 @@ body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.
 /* panels sit on the frame's bottom line and use the room above it: a little bigger, growing up and left */
 body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard,body.wall.palign:not(.portrait):not(.ev-side) .evcard{scale:1.1;transform-origin:100% 100%}
 .cornerqr{display:none}
-body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) - .6vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) + .5vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
 .cornerqr img{width:7.4vh;height:7.4vh;display:block;border-radius:4px;background:#fff;padding:.4vh;image-rendering:pixelated}
 .cornerqr span{text-align:center;font:600 clamp(8px,1.6vh,16px)/1.15 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#eaf3fb;opacity:.85;white-space:nowrap}
@@ -1314,7 +1314,7 @@ const remote={es:null,
     if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}},
   hide(){const o=$('#remoteQr');if(o)o.hidden=true},
   // small always-on QR in the bottom right corner of the TV (not on the PC wallpaper)
-  corner(){const c=$('#cornerQr');if(!c||location.protocol==='file:'||qs.get('cornerqr')==='0')return;const go=()=>{const q=qrcode(0,'L');q.addData(this.link());q.make();$('#cqImg').src=q.createDataURL(4,0);c.hidden=false;document.body.classList.add('cq')};
+  corner(){const c=$('#cornerQr');if(!c||location.protocol==='file:'||qs.get('cornerqr')==='0')return;const hud=$('.ptrack')&&$('.ptrack').parentElement;if(hud&&c.parentElement!==hud)hud.append(c);/* same box as the character strip, so they share a baseline */const go=()=>{const q=qrcode(0,'L');q.addData(this.link());q.make();$('#cqImg').src=q.createDataURL(4,0);c.hidden=false;document.body.classList.add('cq')};
     if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mRemote')){remote.show();return}if(e.target.closest&&e.target.closest('#remoteQr'))remote.hide()});
 // options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s

@@ -101,6 +101,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        web.addJavascriptInterface(new Bridge(), "SnowglassApp");
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.setWebViewClient(new WebViewClient() {
@@ -153,6 +154,23 @@ public class MainActivity extends Activity {
         web.requestFocus();
         loadedUrl = Remote.url(this);
         web.loadUrl(loadedUrl);
+    }
+
+    /** What the Snowglass page may ask of the app (only pages from the Snowglass site). */
+    final class Bridge {
+        @android.webkit.JavascriptInterface public int version() { return 1; }
+        @android.webkit.JavascriptInterface public void pauseDays(final int days) {
+            handler.post(new Runnable() { public void run() {
+                if (web == null) return;
+                String u = web.getUrl(), h = u == null ? null : android.net.Uri.parse(u).getHost();
+                String home = android.net.Uri.parse(Remote.url(MainActivity.this)).getHost();
+                if (h == null || !(h.endsWith("outlandishdal.github.io") || h.equals(home))) return;
+                long until = Remote.pauseDays(MainActivity.this, days);
+                String day = new java.text.SimpleDateFormat("EEEE MMM d", java.util.Locale.CANADA).format(new java.util.Date(until));
+                Toast.makeText(MainActivity.this, "Snowglass is off until " + day + ". Open Snowglass from Apps to turn it back on.", Toast.LENGTH_LONG).show();
+                moveTaskToBack(true);
+            } });
+        }
     }
 
     private boolean settingsOpen;
@@ -367,6 +385,11 @@ public class MainActivity extends Activity {
         super.onResume();
         onScreen = true;
         if (!Remote.enabled(this)) { moveTaskToBack(true); return; }
+        // Turned off from the menu, then opened again by hand: back on.
+        if (Remote.guestPaused(this) && Remote.pausedAt(this) > 0 && System.currentTimeMillis() - Remote.pausedAt(this) > 60000) {
+            Remote.resumeGuest(this);
+            Toast.makeText(this, "Snowglass is back on: it will show when the TV turns on.", Toast.LENGTH_LONG).show();
+        }
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);

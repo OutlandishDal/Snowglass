@@ -496,8 +496,8 @@ body.wall .wbar #wPrev,body.wall .wbar #wNext{display:none}
 body.wall .sgmenu{display:flex;align-items:center;gap:1vw;position:absolute;left:2vw;top:1.6vh;z-index:8}
 body.wall.os:not(.portrait) .sgmenu{left:3.2vw;top:4.2vh}body.wall.has-alert:not(.portrait) .sgmenu{top:7.6vh}body.wall.os.has-alert:not(.portrait) .sgmenu{top:8.6vh}
 body.wall .sgmenu .wlogo,body.wall.os:not(.portrait) .sgmenu .wlogo,body.wall.has-alert:not(.portrait) .sgmenu .wlogo{position:static;height:clamp(24px,6.2vh,70px);padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
-.mbtn{display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,.6vh,6px);width:clamp(30px,5.4vh,56px);height:clamp(30px,5.4vh,56px);padding:0 clamp(7px,1.2vh,13px);border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(10,21,36,.45);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.mbtn i{display:block;height:clamp(2px,.35vh,4px);border-radius:2px;background:#eaf3fb}
+.mbtn{display:flex;flex-direction:column;justify-content:center;width:40px;height:40px;padding:0 10px;width:clamp(30px,5.4vh,56px);height:clamp(30px,5.4vh,56px);padding:0 clamp(7px,1.2vh,13px);border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(10,21,36,.45);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.mbtn svg{display:block;width:100%;height:auto;fill:#eaf3fb}
 .mbtn:hover,.mbtn:focus-visible,.mbtn[aria-expanded=true]{background:rgba(92,196,255,.35);outline:none}
 .mpop{position:absolute;left:0;top:calc(100% + 1vh);min-width:clamp(180px,24vw,320px);display:flex;flex-direction:column;gap:.4vh;padding:1.2vh .8vw;border-radius:14px;background:linear-gradient(165deg,rgba(21,40,63,.96),rgba(10,21,36,.97));border:1px solid rgba(160,200,240,.22);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .mpop[hidden]{display:none}
@@ -546,9 +546,9 @@ body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body
 /* ===== Layout "live": big webcam on the left, ring + lifts, events and booking card stacked on the right ===== */
 .lvpill,.lvcam,.lvcol{display:none}
 body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
-body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:50%;top:calc(var(--lvt,4.2vh) + .4vh);transform:translateX(-50%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:calc(var(--lvx,2.6vw) + 29.5vw);top:calc(19vh - 1.1vh);transform:translate(-50%,-100%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
-body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:15vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
+body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:19vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
 body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
 .lvcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
 .lvcam #lvBg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}/* whole webcam picture shown (logos and labels intact); a soft blurred copy fills any spare edges */
@@ -600,6 +600,9 @@ body.wall.lay-live .lvc1 .lbg{transition:opacity .4s}
 body.wall.lay-live .lvcol>.adcard .adin{padding:1vh 1vw;gap:1vw}body.wall.lay-live .lvcol>.adcard .adqr{height:11vh}
 body.wall.lay-live .lvcol>.adcard .adtx b{font-size:clamp(11px,2.3vh,24px)}body.wall.lay-live .lvcol>.adcard .adlogo{max-height:4.4vh}
 .lvpill,.lvcam,.lvcol{display:none}
+.moff{display:flex;flex-direction:column;gap:.6vh;padding:.6vh .4vw 0;border-top:1px solid rgba(255,255,255,.15);margin-top:.6vh}
+.moff[hidden]{display:none}.moff span{font-size:clamp(11px,1.9vh,18px);line-height:1.3;color:#eaf3fb;opacity:.9;max-width:30vw}
+#mOffYes{color:#ffb3a8!important}
 .cornerqr{display:none}
 body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) + .5vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
@@ -651,7 +654,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><i></i><i></i><i></i></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>📱  Phone remote</button><button class="wv" id="wLayout">▦  Layout: classic</button></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="0" width="20" height="2.4" rx="1.2"/><rect y="6.8" width="20" height="2.4" rx="1.2"/><rect y="13.6" width="20" height="2.4" rx="1.2"/></svg></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: classic</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -675,7 +678,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>📱 Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -1448,6 +1451,13 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
+// "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
+const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
+if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
+addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
+  if(t.id==='mOff'){offMenu.ask(true);return}
+  if(t.id==='mOffNo'){offMenu.ask(false);menu.open(false);return}
+  offMenu.ask(false);menu.open(false);try{window.SnowglassApp.pauseDays(7)}catch(x){}},true);
 // Layouts: 'classic' (scene, globe/frame, tiles) or 'live' (big webcam left, ring + lifts, events, booking card right).
 // Choice: ?layout= on the link, then the options menu (remembered on this screen), then the owner's layout: setting.
 const layout={cur:'classic',slots:[],
@@ -1456,7 +1466,7 @@ const layout={cur:'classic',slots:[],
     const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
     if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move(document.querySelector('.hud .chart'),$('#lvC2'));move($('#adcard'),col);this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
     else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
-    this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='▦  Layout: '+(l==='live'?'live webcam':'classic');
+    this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='Layout: '+(l==='live'?'live webcam':'classic');
     this.sync();if(l==='classic'){B.classList.remove('lv-alt');fitGlobe()}else B.classList.remove('palign');if(typeof events!=='undefined')events.show();this.face()},
   // card 2 takes turns: events, forecast, 7-day snowfall chart (whichever have something to show)
   face(step){const c2=$('#lvC2');if(!c2)return;const F=[];if($('#evcard').innerHTML.trim())F.push('f-ev');if($('#fcMini').innerHTML.trim())F.push('f-fc');if($('#bars')&&$('#bars').innerHTML.trim())F.push('f-ch');
@@ -1485,7 +1495,7 @@ if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
-  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'❚❚  Pause hill tour':'▶  Resume hill tour';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
+  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'Pause hill tour':'Resume hill tour';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen

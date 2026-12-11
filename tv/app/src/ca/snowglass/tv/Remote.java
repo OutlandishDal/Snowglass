@@ -71,7 +71,14 @@ public class Remote {
         prefs(c).edit().putLong("guestUntil", until).apply();
         return until;
     }
-    static void resumeGuest(Context c) { prefs(c).edit().remove("guestUntil").apply(); }
+    static void resumeGuest(Context c) { prefs(c).edit().remove("guestUntil").remove("pausedAt").apply(); }
+    /** "Turn off for 7 days" from the page's menu: no auto-start until then; opening Snowglass by hand turns it back on. */
+    static long pauseDays(Context c, int days) {
+        long now = System.currentTimeMillis(), until = now + Math.max(1, Math.min(30, days)) * 86400000L;
+        prefs(c).edit().putLong("guestUntil", until).putLong("pausedAt", now).apply();
+        return until;
+    }
+    static long pausedAt(Context c) { return prefs(c).getLong("pausedAt", 0); }
     /** Set by a reset from home: the page should forget what guests changed (hill, view) when it reloads. */
     static boolean takeClearPage(Context c) {
         boolean b = prefs(c).getBoolean("clearPage", false);

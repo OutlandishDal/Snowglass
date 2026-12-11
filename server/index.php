@@ -72,10 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'screen') {
-            $pdo->prepare('UPDATE owners SET look=?, welcome=?, welcome_text=?, welcome_seconds=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
-                ->execute([($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', empty($_POST['welcome']) ? 0 : 1,
-                    mb_substr(trim((string)($_POST['welcome_text'] ?? '')), 0, 40) ?: 'Welcome to',
-                    max(2, min(60, (int)($_POST['welcome_seconds'] ?? 10))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
+            // (the startup welcome screen was dropped from the TV page, so it has no settings here)
+            $pdo->prepare('UPDATE owners SET look=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
+                ->execute([($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
                     max(0, min(20, (int)($_POST['ad_every'] ?? 3))), max(3, min(120, (int)($_POST['cam_every'] ?? 8))), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
@@ -435,11 +434,7 @@ page_head($o['name'] ?: 'Your TVs', $u);
       <label>Each webcam shows for <small>(seconds)</small><input type="number" name="cam_every" min="3" max="120" value="<?= (int)$o['cam_every'] ?>"></label>
       <label>Your logo and QR card <small>(every Nth turn; 0 = always on screen)</small><input type="number" name="ad_every" min="0" max="20" value="<?= (int)$o['ad_every'] ?>"></label>
     </div>
-    <h2 style="margin-top:1.2rem">Welcome screen</h2>
-    <label class="check"><input type="checkbox" name="welcome" value="1" <?= $o['welcome'] ? 'checked' : '' ?>> When the TV starts, show a welcome screen with your logo</label>
     <div class="row">
-      <label>Words above your logo<input name="welcome_text" maxlength="40" value="<?= h($o['welcome_text']) ?>"></label>
-      <label>For <small>(seconds)</small><input type="number" name="welcome_seconds" min="2" max="60" value="<?= (int)$o['welcome_seconds'] ?>"></label>
       <button>Save screen</button>
     </div>
   </form>

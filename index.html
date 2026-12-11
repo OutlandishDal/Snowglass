@@ -545,7 +545,7 @@ body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.
 body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard{scale:1.1;transform-origin:100% 100%}
 /* ===== Layout "live": big webcam on the left, ring + lifts, events and booking card stacked on the right ===== */
 .lvpill,.lvcam,.lvcol{display:none}
-body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .chart,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
+body.wall.lay-live:not(.portrait) .mid>.globe,body.wall.lay-live:not(.portrait) .camcap{display:none!important}
 body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:center;gap:.7vw;position:absolute;left:50%;top:calc(var(--lvt,4.2vh) + .4vh);transform:translateX(-50%);z-index:6;padding:.6vh 1.2vw;border-radius:99px;background:rgba(10,21,36,.72);border:1px solid rgba(200,225,255,.22);box-shadow:0 2px 10px rgba(0,0,0,.4);color:#eaf3fb;font:600 clamp(10px,1.9vh,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
 body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:15vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
@@ -561,9 +561,9 @@ body.wall.lay-live:not(.portrait) .lvcol{display:flex;flex-direction:column;gap:
 .lvc,body.wall.lay-live .lvcol>.evcard,body.wall.lay-live .lvcol>.adcard .adin{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45)}
 body.wall.lay-live .lvcol>*{position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;max-height:none!important;transform:none!important;scale:none!important;translate:none!important;margin:0!important;opacity:1!important;pointer-events:auto!important;flex:none}
 .lvc1{display:flex;align-items:center;gap:1vw;padding:1.4vh 1vw}
-body.wall.lay-live .lvc1 .ring{position:relative!important;left:auto!important;top:auto!important;width:14vh!important;max-width:none!important;flex:none;margin:0 .6vw 4.2vh}
+body.wall.lay-live .lvc1 .ring{position:relative!important;left:auto!important;top:auto!important;flex:none;zoom:.68;margin:0 1vw 5.5vh}
 body.wall.lay-live .lvc1 .ring.zero{display:block!important}
-body.wall.lay-live .lvc1 .ring .src{font-size:clamp(8px,1.3vh,12px)!important;white-space:normal!important;width:17vh;text-align:center;line-height:1.15}
+body.wall.lay-live .lvc1 .ring .src{white-space:normal!important;width:24vh;text-align:center;line-height:1.15}
 body.wall.lay-live .lvc1 .liftboard:not([hidden]){display:block;position:relative!important;inset:auto!important;width:auto!important;flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;background:none!important;max-height:23vh;overflow:hidden}
 body.wall.lay-live .lvc1 .lbg{grid-template-columns:1fr;gap:.1vh}
 body.wall.lay-live .lvc1 .lb{font-size:clamp(9px,1.7vh,16px)!important;line-height:1.25!important}
@@ -579,11 +579,16 @@ body.wall.lay-live.lv-alt .lvc1 .ring,body.wall.lay-live.lv-alt .lvc1 .liftboard
 /* card 2: events taking turns with the forecast */
 body.wall.lay-live:not(.portrait) .lvc2{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 body.wall.lay-live .lvc2>*{position:relative!important;inset:auto!important;width:auto!important;min-height:0!important;max-height:none!important;transform:none!important;scale:none!important;translate:none!important;margin:0!important;opacity:1!important;pointer-events:auto!important;flex:1 1 auto}
-body.wall.lay-live .lvc2.f-ev>.fcm,body.wall.lay-live .lvc2.f-fc>.evcard{display:none!important}
+body.wall.lay-live:not(.portrait) .lvc2{overflow:hidden}
+body.wall.lay-live .lvc2:not(.f-ev)>.evcard,body.wall.lay-live .lvc2:not(.f-fc)>.fcm,body.wall.lay-live .lvc2:not(.f-ch)>.chart{display:none!important}
+body.wall.lay-live .lvc2>.chart{display:flex!important;flex-direction:column;padding:4.2vh 1vw 1vh!important;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9))!important;border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);box-sizing:border-box}
+body.wall.lay-live .lvc2>.chart .bars{flex:1 1 auto;min-height:0}
+body.wall.lay-live .lvc2>.chart::before{left:1vw!important;top:1.4vh!important;bottom:auto!important;margin:0!important}
+body.wall.lay-live .lvc2>.fcm .sk{display:none!important}
 body.wall.lay-live .lvc2>.evcard{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden;padding:1.2vh 1vw!important}
 body.wall.lay-live .lvc2>.evcard:empty{display:none!important}
-body.wall.lay-live .lvc2>.fcm{display:grid!important;align-content:start;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.8vh .5vw!important;padding:4.2vh 1vw 1.4vh!important;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);box-sizing:border-box}
-body.wall.lay-live.show-ad:not(.portrait) .lvc2>.fcm,body.wall.lay-live.show-ad:not(.portrait) .lvc2>.evcard{opacity:1!important}
+body.wall.lay-live .lvc2>.fcm{display:grid!important;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.8vh .5vw!important;padding:4.2vh 1vw 1.4vh!important;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);box-sizing:border-box}
+body.wall.lay-live.show-ad:not(.portrait) .lvc2>.fcm,body.wall.lay-live.show-ad:not(.portrait) .lvc2>.evcard,body.wall.lay-live:not(.portrait) .lvc2>.chart{opacity:1!important}
 body.wall.lay-live .lvc2>.fcm::before{left:1vw!important;top:1.4vh!important;bottom:auto!important;margin:0!important}
 body.wall.lay-live .lvc1 .lbg{transition:opacity .4s}
 body.wall.lay-live .lvcol>.adcard .adin{padding:1vh 1vw;gap:1vw}body.wall.lay-live .lvcol>.adcard .adqr{height:11vh}
@@ -921,7 +926,7 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     this.n=(this.n||0)+1;const C=window.SG_CUSTOMER||{},ae=C.adEvery==null?3:+C.adEvery,ad=b.classList.contains('ad-rot')&&ae>0&&this.n%ae===0;
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
-    if(b.classList.contains('lay-live')){b.classList.toggle('lv-alt');events.show();layout.face();this.ride();return}
+    if(b.classList.contains('lay-live')){b.classList.toggle('lv-alt');events.show();layout.face(true);this.ride();return}
     if(events.side())events.show();else if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
   ride(){const k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];rideTrack('#ptrack','#rider',prints,this.ms,k)}};
 const events={i:0,t:0,on:false,
@@ -1443,11 +1448,13 @@ const layout={cur:'classic',slots:[],
   want(){const q=qs.get('layout');if(q)return q;const s=store.get('layout',null);if(s)return s;return (window.SG_CUSTOMER||{}).layout||'classic'},
   set(l){if(START_MODE!=='wallpaper')return;l=l==='live'?'live':'classic';const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
     const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
-    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move($('#adcard'),col);this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
+    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move(document.querySelector('.hud .chart'),$('#lvC2'));move($('#adcard'),col);this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
     else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
     this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='▦  Layout: '+(l==='live'?'live webcam':'classic');
     this.sync();if(l==='classic'){B.classList.remove('lv-alt');fitGlobe()}else B.classList.remove('palign');if(typeof events!=='undefined')events.show();this.face()},
-  face(){const c2=$('#lvC2');if(!c2)return;const ev=!!$('#evcard').innerHTML.trim(),fc=!!$('#fcMini').innerHTML.trim(),alt=document.body.classList.contains('lv-alt');const f=ev&&(!fc||!alt)?'f-ev':'f-fc';c2.classList.toggle('f-ev',f==='f-ev');c2.classList.toggle('f-fc',f==='f-fc')},
+  // card 2 takes turns: events, forecast, 7-day snowfall chart (whichever have something to show)
+  face(step){const c2=$('#lvC2');if(!c2)return;const F=[];if($('#evcard').innerHTML.trim())F.push('f-ev');if($('#fcMini').innerHTML.trim())F.push('f-fc');if($('#bars')&&$('#bars').innerHTML.trim())F.push('f-ch');
+    if(step)this.k2=(this.k2||0)+1;const f=F.length?F[(this.k2||0)%F.length]:'';for(const c of['f-ev','f-fc','f-ch'])c2.classList.toggle(c,c===f)},
   // long lift lists page through, a few rows at a time
   page(){if(this.cur!=='live'||document.body.classList.contains('lv-alt'))return;const L=$('#lifts'),g=L&&L.querySelector('.lbg');if(!g)return;const r=g.querySelector('.lb');if(!r)return;
     const rowH=r.getBoundingClientRect().height+2,room=L.getBoundingClientRect().bottom-g.getBoundingClientRect().top,rows=Math.max(1,Math.floor(room/rowH)),n=g.children.length;

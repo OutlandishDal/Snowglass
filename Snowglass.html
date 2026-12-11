@@ -550,7 +550,8 @@ body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:c
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
 body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:15vh;width:59vw;bottom:calc(var(--tb0) + 8.6vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
 body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
-.lvcam img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .8s}
+.lvcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
+.lvcam #lvBg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}/* whole webcam picture shown (logos and labels intact); a soft blurred copy fills any spare edges */
 .lvlive{position:absolute;left:1.2vw;top:1.6vh;display:flex;align-items:center;gap:.4vw;padding:.45vh .7vw;border-radius:8px;background:rgba(10,21,36,.7);color:#fff;font:700 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.1em}
 .lvlive i{width:1vh;height:1vh;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:lvblink 2s ease-in-out infinite}@keyframes lvblink{50%{opacity:.35}}
 .lvcur:not(:empty){position:absolute;right:1.2vw;top:1.6vh;padding:.5vh .9vw;border-radius:99px;background:rgba(10,21,36,.72);color:#eaf3fb;font:600 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
@@ -665,7 +666,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
-      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
@@ -1461,7 +1462,7 @@ const layout={cur:'classic',slots:[],
     if(n<=rows){g.style.maxHeight='';g.scrollTop=0;this.pg=0;return}g.style.maxHeight=rows*rowH+'px';g.style.overflow='hidden';this.pg=((this.pg||0)+1)%Math.ceil(n/rows);
     g.style.opacity=0;setTimeout(()=>{g.scrollTop=this.pg*rows*rowH;g.style.opacity=1},400)},
   sync(){if(this.cur!=='live')return;const cam=$('#cam'),img=$('#lvImg'),u=cam&&cam.dataset.src;
-    if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
+    if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;$('#lvBg').src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML=CAMS[state.sel]?'<i></i>Live webcam · '+esc(name)+(when?' · '+esc(when):''):'';
     const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
     $('#lvCur').textContent=[t?'Current: '+t.textContent:'',n&&n!=='–'?n+' cm new snow':''].filter(Boolean).join('  |  ');

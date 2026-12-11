@@ -510,6 +510,11 @@ body.wall.portrait .sgmenu{position:relative;left:auto;top:auto;justify-content:
 /* phone remote QR card */
 .remoteqr{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,13,24,.72);cursor:pointer}
 .remoteqr[hidden]{display:none}
+/* Remote control: arrows move a highlight between buttons, OK presses it */
+.kf{outline:3px solid #ffd76a!important;outline-offset:3px;box-shadow:0 0 0 7px rgba(255,215,106,.28),0 0 22px rgba(255,215,106,.65)!important;opacity:1!important;z-index:5}
+button.kf:not(.wv){transform:scale(1.12);transition:transform .15s}
+.globe.kf{outline-offset:-4px;border-radius:14px}
+.rq-x{margin-top:.5vh;min-height:clamp(30px,5.4vh,54px);padding:0 3vw;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.12);color:#eaf3fb;font:600 clamp(14px,2.6vh,26px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;cursor:pointer}
 .rq-in{display:flex;flex-direction:column;align-items:center;gap:2vh;padding:4vh 4vw;border-radius:18px;background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.22);box-shadow:0 16px 40px rgba(0,0,0,.55);text-align:center}
 .rq-in b{font:600 clamp(16px,3.6vh,36px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#eaf3fb}
 .rq-in img{width:min(42vh,60vw);height:auto;aspect-ratio:1;border-radius:10px;background:#fff;padding:1.2vh;image-rendering:pixelated}
@@ -583,7 +588,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
         <div><div class="hrow"><button class="harr" id="hillPrev" aria-label="Previous mountain">‹</button><h1 class="hill" id="hName">Loading snow report…</h1><button class="harr" id="hillNext" aria-label="Next mountain">›</button></div><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
       </div>
       <div class="mid">
-        <div class="globe" id="globe" title="Click to shake"><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
+        <div class="globe" id="globe" title="Click to shake" data-knav><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
         <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(8,16,24,.35)" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#8fd8ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
           <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
         <div class="stats" id="stats"></div>
@@ -595,7 +600,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera · tap anywhere to close</span></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -1286,13 +1291,38 @@ const remote={es:null,
     else if(c==='tour'){tour.on=!tour.on&&TOUR.length>1;tour.start()}
     else if(c==='map'){if($('#mapview').classList.contains('on'))trailMap.hide();else trailMap.show()}
     setTimeout(()=>this.state(),400)},
-  show(){const o=$('#remoteQr');if(!o)return;const go=()=>{const q=qrcode(0,'M');q.addData(this.link());q.make();$('#rqImg').src=q.createDataURL(8,2);o.hidden=false;clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),90000)};
+  show(){const o=$('#remoteQr');if(!o)return;const go=()=>{const q=qrcode(0,'M');q.addData(this.link());q.make();$('#rqImg').src=q.createDataURL(8,2);o.hidden=false;if(knav.el)knav.set($('#rqClose'));clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),90000)};
     if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}},
   hide(){const o=$('#remoteQr');if(o)o.hidden=true}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mRemote')){remote.show();return}if(e.target.closest&&e.target.closest('#remoteQr'))remote.hide()});
 // options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s
 const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menuBtn');if(b){menu.open($('#menuPop').hidden);return}if(e.target.closest&&e.target.closest('#menuPop button'))setTimeout(()=>menu.open(false),150);else if(!(e.target.closest&&e.target.closest('#menuPop')))menu.open(false)},true);
+// TV remote: the arrows move a gold highlight between the buttons on screen, OK presses it.
+const knav={el:null,t:0,
+  vis(b){if(b.disabled||b.hidden)return false;const r=b.getBoundingClientRect();if(r.width<4||r.height<4||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;
+    for(let n=b;n&&n!==document.body;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||n.hidden)return false}return true},
+  scope(){const q=$('#remoteQr');if(q&&!q.hidden)return q;const p=$('#menuPop');if(p&&!p.hidden)return p;return document.body},
+  items(){return[...this.scope().querySelectorAll('button,[data-knav]')].filter(b=>this.vis(b))},
+  first(L){const pick=['#rqClose','#menuPop button.wv','#globe','#hillNext','#menuBtn'];for(const q of pick){const e=L.find(b=>b.matches(q));if(e)return e}return L[0]},
+  set(e){if(this.el&&this.el!==e)this.el.classList.remove('kf');this.el=e;if(!e)return;e.classList.add('kf');try{e.focus({preventScroll:true})}catch(_){}
+    clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),15000);if(this.scope().id==='menuPop')menu.open(true)},
+  hide(){if(this.el)this.el.classList.remove('kf');clearTimeout(this.t)},
+  shown(){return this.el&&this.el.classList.contains('kf')&&this.items().includes(this.el)},
+  move(k){const L=this.items();if(!L.length)return;if(!this.shown()){this.set(this.el&&L.includes(this.el)?this.el:this.first(L));return}
+    const a=this.el.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+    for(const b of L){if(b===this.el)continue;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+      const along=k==='ArrowRight'?dx:k==='ArrowLeft'?-dx:k==='ArrowDown'?dy:-dy,side=k==='ArrowRight'||k==='ArrowLeft'?Math.abs(dy):Math.abs(dx);
+      if(along<4||side>along*2.5)continue;const sc=along+side*2.5;if(sc<bs){bs=sc;best=b}}
+    if(best)this.set(best);else this.set(this.el)},
+  press(){const e=this.el;e.click();setTimeout(()=>{const L=this.items();if(this.scope().id==='menuPop'&&!L.includes(this.el)){this.set(this.first(L));return}
+    if(!L.includes(e)){if(this.el!==e&&L.includes(this.el))return;const b=e.closest('#menuPop,#remoteQr')?$('#menuBtn'):null;b&&this.vis(b)?this.set(b):this.hide()}else this.set(e)},220)}};
+addEventListener('keydown',e=>{if(!document.body.classList.contains('wall')||e.target.matches&&e.target.matches('input,select,textarea'))return;
+  if(bigcam.on||$('#mapview').classList.contains('on'))return;
+  const k=e.key,q=$('#remoteQr'),p=$('#menuPop');
+  if(k==='Escape'){if(q&&!q.hidden){remote.hide();knav.set($('#menuBtn'))}else if(p&&!p.hidden){menu.open(false);knav.set($('#menuBtn'))}else if(knav.shown())knav.hide();else return;e.preventDefault();e.stopImmediatePropagation();return}
+  if(/^Arrow/.test(k)){knav.move(k);e.preventDefault();e.stopImmediatePropagation();return}
+  if((k==='Enter'||k===' ')&&knav.shown()){knav.press();e.preventDefault();e.stopImmediatePropagation()}},true);
 $('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
 // TV turned back on (page was paused/hidden 2+ minutes, no reload): show the owner's welcome again for welcomeSeconds, then fade to the main screen
 const wakeWelcome={off:0,beat:Date.now(),

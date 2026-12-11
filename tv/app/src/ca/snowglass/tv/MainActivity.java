@@ -32,7 +32,6 @@ public class MainActivity extends Activity {
     static final String URL = "https://outlandishdal.github.io/Snowglass/tv.html";
     static final int NAVY = 0xFF0C1A2C;  // matches the page's welcome screen
     private FrameLayout root;
-    private Cursor cursor;
     private WebView web;
     private TextView hint;
     private boolean loaded;
@@ -86,8 +85,6 @@ public class MainActivity extends Activity {
         setContentView(root);
         makeWeb();
         root.addView(hint, hp);
-        cursor = new Cursor(this);
-        root.addView(cursor, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         showHint();
         Intent i = getIntent();
         if (i != null && i.hasExtra(KeepService.EXTRA_MODE)) KeepService.setMode(this, i.getStringExtra(KeepService.EXTRA_MODE));
@@ -336,16 +333,7 @@ public class MainActivity extends Activity {
         showHint();
         if (web == null || !loaded) { if (back) moveTaskToBack(true); return true; }
         if (back && e.getRepeatCount() > 0) return true;
-        // Arrows move the on-screen pointer; OK clicks under it while it's showing.
-        int dx = 0, dy = 0;
-        switch (e.getKeyCode()) {
-            case KeyEvent.KEYCODE_DPAD_LEFT: dx = -1; break;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: dx = 1; break;
-            case KeyEvent.KEYCODE_DPAD_UP: dy = -1; break;
-            case KeyEvent.KEYCODE_DPAD_DOWN: dy = 1; break;
-        }
-        if (dx != 0 || dy != 0) { cursor.move(dx, dy, e.getRepeatCount()); return true; }
-        if ("Enter".equals(key) && cursor.shown()) { cursor.click(web); return true; }
+        // Arrows and OK go to the page, which moves a highlight between its buttons.
         String js = "(function(){var t=document.activeElement&&document.activeElement!==document.documentElement"
                 + "?document.activeElement:document.body;"
                 + "var ev=new KeyboardEvent('keydown',{key:'" + key + "',bubbles:true,cancelable:true});"

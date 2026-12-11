@@ -585,7 +585,12 @@ body.wall.lay-live .lvc2:not(.f-ev)>.evcard,body.wall.lay-live .lvc2:not(.f-fc)>
 body.wall.lay-live .lvc2>.chart{display:flex!important;flex-direction:column;padding:4.2vh 1vw 1vh!important;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9))!important;border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);box-sizing:border-box}
 body.wall.lay-live .lvc2>.chart .bars{flex:1 1 auto;min-height:0}
 body.wall.lay-live .lvc2>.chart::before{left:1vw!important;top:1.4vh!important;bottom:auto!important;margin:0!important}
-body.wall.lay-live .lvc2>.fcm .sk{display:none!important}
+body.wall.lay-live .lvc2>.fcm{grid-auto-rows:1fr;align-content:stretch!important}
+body.wall.lay-live .lvc2>.fcm>*{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+body.wall.lay-live .lvc2>.fcm b{font-size:clamp(10px,1.9vh,19px)!important}body.wall.lay-live .lvc2>.fcm i{font-size:clamp(14px,3.3vh,32px)!important}body.wall.lay-live .lvc2>.fcm .h{font-size:clamp(9px,1.5vh,15px)!important}
+body.wall.lay-live .lvc2>.fcm .sk{-webkit-line-clamp:2!important;font-size:clamp(8px,1.35vh,13px)}
+/* events spread over the card instead of bunching at the top */
+body.wall.lay-live .lvc2>.evcard{display:flex!important;flex-direction:column}body.wall.lay-live .lvc2>.evcard .ev{flex:1 1 0;min-height:0;align-items:center;overflow:hidden}
 body.wall.lay-live .lvc2>.evcard{border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);overflow:hidden;padding:1.2vh 1vw!important}
 body.wall.lay-live .lvc2>.evcard:empty{display:none!important}
 body.wall.lay-live .lvc2>.fcm{display:grid!important;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.8vh .5vw!important;padding:4.2vh 1vw 1.4vh!important;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9));border:1px solid rgba(200,225,255,.22);box-shadow:0 10px 28px rgba(0,0,0,.45);box-sizing:border-box}
@@ -600,7 +605,7 @@ body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row
 body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
 .cornerqr img{width:7.4vh;height:7.4vh;display:block;border-radius:4px;background:#fff;padding:.4vh;image-rendering:pixelated}
 .cornerqr span{text-align:center;font:600 clamp(8px,1.6vh,16px)/1.15 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#eaf3fb;opacity:.85;white-space:nowrap}
-body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 17vh)}body.wall.os.cq:not(.portrait) .ptrack{right:calc(3.4vw + 17vh)}
+body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not(.portrait) .ptrack{right:calc(3.4vw + 23vh)}
 .ptrack .prop{position:absolute;bottom:0;height:100%;z-index:2;pointer-events:none}.ptrack .prop svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .ptrack .pin{left:0}.ptrack .pout{right:0}
 .ptrack .ride{z-index:3}

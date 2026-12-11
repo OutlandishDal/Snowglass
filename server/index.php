@@ -73,8 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'screen') {
             // (the startup welcome screen was dropped from the TV page, so it has no settings here)
-            $pdo->prepare('UPDATE owners SET look=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
-                ->execute([($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
+            $pdo->prepare('UPDATE owners SET layout=?, look=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
+                ->execute([($_POST['layout'] ?? '') === 'live' ? 'live' : 'classic', ($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
                     max(0, min(20, (int)($_POST['ad_every'] ?? 3))), max(3, min(120, (int)($_POST['cam_every'] ?? 8))), time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
@@ -427,6 +427,9 @@ page_head($o['name'] ?: 'Your TVs', $u);
   <h2>Screen</h2>
   <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="screen">
     <div class="row">
+      <label>Layout<select name="layout">
+        <option value="classic" <?= $o['layout'] !== 'live' ? 'selected' : '' ?>>Classic (hill scene, panels)</option>
+        <option value="live" <?= $o['layout'] === 'live' ? 'selected' : '' ?>>Live (big webcam, details on the right)</option></select></label>
       <label>Webcam look<select name="look">
         <option value="globe" <?= $o['look'] !== 'frame' ? 'selected' : '' ?>>Snow globe</option>
         <option value="frame" <?= $o['look'] === 'frame' ? 'selected' : '' ?>>Picture frame (calmer)</option></select></label>

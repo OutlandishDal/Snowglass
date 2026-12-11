@@ -1,3 +1,4 @@
+param([switch]$NoAsk)
 # Installs the Snowglass TV app (SnowglassTV.apk in this folder) on the TV box over network ADB,
 # lets it bring itself to the front (so it opens when the box starts or wakes), and opens it.
 # Run Snowglass-TV.cmd once first (it downloads adb and pairs with the TV).
@@ -25,7 +26,9 @@ foreach ($br in 'main', 'claude/project-thread-gug2at') {
 if (-not (Test-Path $Apk)) { Fail 'SnowglassTV.apk is missing and could not be downloaded.' }
 $IpFile = Join-Path $Here 'tv-ip.txt'
 $Ip = if (Test-Path $IpFile) { (Get-Content $IpFile -Raw).Trim() } else { '' }
-$t = (Read-Host "TV IP address [Enter = $Ip]").Trim(); if ($t) { $Ip = $t -replace ':\d+$', ''; Set-Content $IpFile $Ip }
+. (Join-Path $Here 'PickTv.ps1')
+if (-not $NoAsk) { $Ip = Pick-Tv $Here $Ip }
+if ($Ip) { Set-Content $IpFile $Ip }
 if (-not $Ip) { Fail 'No TV IP address.' }
 $S = "${Ip}:5555"
 

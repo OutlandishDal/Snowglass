@@ -43,12 +43,9 @@ if (-not (Test-Path $Adb)) {
 
 # ---------- 2. connect ----------
 if (-not $TvIp -and (Test-Path $IpFile)) { $TvIp = (Get-Content $IpFile -Raw).Trim() }
-if (-not $TvIp -or -not $OpenOnly) {
-  $prompt = 'TV IP address (TV: Settings > Network & Internet > your Wi-Fi/Ethernet > IP address)'
-  if ($TvIp) { $prompt += " [Enter = $TvIp]" }
-  $typed = (Read-Host $prompt).Trim()
-  if ($typed) { $TvIp = $typed }
-}
+. (Join-Path $Here 'PickTv.ps1')
+# Ask which TV, unless just reopening the only TV this PC knows.
+if (-not $TvIp -or -not $OpenOnly -or @(Get-Tvs $Here).Count -gt 1) { $TvIp = Pick-Tv $Here $TvIp }
 if (-not $TvIp) { Fail 'No TV IP address given.' }
 $TvIp = $TvIp -replace ':\d+$', ''
 Set-Content $IpFile $TvIp
@@ -90,7 +87,7 @@ Say "Connected ($S)." Green
 $has = (AdbRun -s $S shell pm list packages $Pkg) -match ('package:' + [regex]::Escape($Pkg) + '(\s|$)')
 if (-not $has -or -not $OpenOnly) {
   Say 'Installing the Snowglass TV app...' Cyan
-  & (Join-Path $Here 'Install-Snowglass-App.ps1')
+  & (Join-Path $Here 'Install-Snowglass-App.ps1') -NoAsk
   exit $LASTEXITCODE
 }
 

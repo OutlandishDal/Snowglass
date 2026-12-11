@@ -541,12 +541,14 @@ body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,
 body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 /* entrances and exits: props at both ends of the countdown track; the rider waits behind the entrance while its door opens, then sets off and disappears into the exit */
 body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.6vw;right:2.6vw;bottom:calc(var(--tb0) + .5vh)}body.wall.os:not(.portrait) .ptrack{left:3.4vw;right:3.4vw}
+/* panels sit on the frame's bottom line and use the room above it: a little bigger, growing up and left */
+body.wall.palign:not(.portrait) .fcm,body.wall.palign:not(.portrait) .chart,body.wall.palign:not(.portrait) .adcard,body.wall.palign:not(.portrait):not(.ev-side) .evcard{scale:1.1;transform-origin:100% 100%}
 .cornerqr{display:none}
-body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:.3vh;position:absolute;right:2.6vw;bottom:var(--tb0);z-index:4;padding:.4vh .4vh .3vh;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) - .6vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
-.cornerqr img{width:8vh;height:8vh;display:block;border-radius:4px;background:#fff;padding:.4vh;image-rendering:pixelated}
-.cornerqr span{font:600 clamp(8px,1.5vh,15px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#eaf3fb;opacity:.85;white-space:nowrap}
-body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 15vh)}body.wall.os.cq:not(.portrait) .ptrack{right:calc(3.4vw + 15vh)}
+.cornerqr img{width:7.4vh;height:7.4vh;display:block;border-radius:4px;background:#fff;padding:.4vh;image-rendering:pixelated}
+.cornerqr span{text-align:center;font:600 clamp(8px,1.6vh,16px)/1.15 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#eaf3fb;opacity:.85;white-space:nowrap}
+body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 17vh)}body.wall.os.cq:not(.portrait) .ptrack{right:calc(3.4vw + 17vh)}
 .ptrack .prop{position:absolute;bottom:0;height:100%;z-index:2;pointer-events:none}.ptrack .prop svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .ptrack .pin{left:0}.ptrack .pout{right:0}
 .ptrack .ride{z-index:3}
@@ -614,7 +616,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>📱 Phone remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>📱 Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -1399,7 +1401,16 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap
-function fitGlobe(){const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
+// the bottom panels (forecast, chart, events, ad) line up with the bottom of the webcam frame / globe base (user, Dec 11)
+function alignPanels(){const B=document.body,g=$('#globe'),P=[...document.querySelectorAll('.fcm,.chart,.adcard,.evcard')];
+  const off=()=>{B.classList.remove('palign');P.forEach(e=>e.style.removeProperty('bottom'))};
+  if(START_MODE!=='wallpaper'||B.classList.contains('portrait')||!g||!$('#stage').classList.contains('camview'))return off();
+  const r=g.getBoundingClientRect();if(!r.height)return off();
+  const target=B.classList.contains('look-frame')||g.classList.contains('nogl')?r.bottom:r.top+r.height*GLOBE_BASE;B.classList.add('palign');
+  for(const e of P){if(e.classList.contains('evcard')&&B.classList.contains('ev-side')){e.style.removeProperty('bottom');continue}
+    const op=(e.offsetParent||document.documentElement).getBoundingClientRect();e.style.setProperty('bottom',Math.round(op.bottom-target)+'px','important')}}
+const GLOBE_BASE=.905;addEventListener('load',()=>setTimeout(alignPanels,300));setInterval(alignPanels,5000);
+function fitGlobe(){requestAnimationFrame(alignPanels);const g=$('#globe'),lb=$('#lifts');if(!g)return;g.style.width='';
   if(START_MODE!=='wallpaper'||document.body.classList.contains('portrait')||!lb||lb.hidden||g.classList.contains('nogl')||!$('#stage').classList.contains('camview'))return;
   const r=g.getBoundingClientRect(),b=lb.getBoundingClientRect();if(!r.width||!b.height)return;
   const fr=document.body.classList.contains('look-frame'),top=fr?0:.07,glassTop=r.top+r.height*top,room=r.bottom-(b.bottom+(fr?14:6));if(glassTop>=r.bottom-room||b.right<r.left||b.left>r.right)return;

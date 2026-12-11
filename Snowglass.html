@@ -541,6 +541,12 @@ body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,
 body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 /* entrances and exits: props at both ends of the countdown track; the rider waits behind the entrance while its door opens, then sets off and disappears into the exit */
 body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.6vw;right:2.6vw;bottom:calc(var(--tb0) + .5vh)}body.wall.os:not(.portrait) .ptrack{left:3.4vw;right:3.4vw}
+.cornerqr{display:none}
+body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:column;align-items:center;gap:.3vh;position:absolute;right:2.6vw;bottom:var(--tb0);z-index:4;padding:.4vh .4vh .3vh;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+body.wall.os:not(.portrait) .cornerqr{right:3.4vw}
+.cornerqr img{width:8vh;height:8vh;display:block;border-radius:4px;background:#fff;padding:.4vh;image-rendering:pixelated}
+.cornerqr span{font:600 clamp(8px,1.5vh,15px)/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#eaf3fb;opacity:.85;white-space:nowrap}
+body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 15vh)}body.wall.os.cq:not(.portrait) .ptrack{right:calc(3.4vw + 15vh)}
 .ptrack .prop{position:absolute;bottom:0;height:100%;z-index:2;pointer-events:none}.ptrack .prop svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .ptrack .pin{left:0}.ptrack .pout{right:0}
 .ptrack .ride{z-index:3}
@@ -608,7 +614,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>📱 Phone remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -1290,7 +1296,7 @@ const remote={es:null,
   topic(){let t='';try{t=localStorage.getItem('sgRemote')||''}catch(e){}if(!/^sg-[a-z0-9]{20}$/.test(t)){const a=new Uint8Array(20);crypto.getRandomValues(a);t='sg-'+[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem('sgRemote',t)}catch(e){}}return t},
   link(){return REMOTE_PAGE+'#'+this.topic()},
   on(){return START_MODE==='wallpaper'&&(window.SG_CUSTOMER||{}).remote!==false&&qs.get('remote')!=='0'&&typeof EventSource!=='undefined'},
-  start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
+  start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;this.corner();try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
   send(s){fetch(RELAY+this.topic(),{method:'POST',body:'s:'+JSON.stringify(s)}).catch(()=>{})},
   state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
   cmd(c){const w=$('#welcome');if(w&&!w.hidden&&c!=='hello'){w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}
@@ -1304,7 +1310,10 @@ const remote={es:null,
     setTimeout(()=>this.state(),400)},
   show(){const o=$('#remoteQr');if(!o)return;const go=()=>{const q=qrcode(0,'M');q.addData(this.link());q.make();$('#rqImg').src=q.createDataURL(8,2);o.hidden=false;if(knav.el)knav.set($('#rqClose'));clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),90000)};
     if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}},
-  hide(){const o=$('#remoteQr');if(o)o.hidden=true}};
+  hide(){const o=$('#remoteQr');if(o)o.hidden=true},
+  // small always-on QR in the bottom right corner of the TV (not on the PC wallpaper)
+  corner(){const c=$('#cornerQr');if(!c||location.protocol==='file:'||qs.get('cornerqr')==='0')return;const go=()=>{const q=qrcode(0,'L');q.addData(this.link());q.make();$('#cqImg').src=q.createDataURL(4,0);c.hidden=false;document.body.classList.add('cq')};
+    if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mRemote')){remote.show();return}if(e.target.closest&&e.target.closest('#remoteQr'))remote.hide()});
 // options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s
 const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};

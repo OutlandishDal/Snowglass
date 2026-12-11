@@ -536,6 +536,7 @@ body .stat.st-y{border-color:rgba(255,214,80,.85);box-shadow:0 0 12px rgba(255,2
 body .stat.st-o{border-color:rgba(255,150,50,.9);box-shadow:0 0 12px rgba(255,150,50,.45),inset 0 0 18px rgba(255,150,50,.16)}body .stat.st-o b{color:#ffb15c}
 body .stat.st-r{border-color:rgba(255,72,72,.95);box-shadow:0 0 14px rgba(255,72,72,.55),inset 0 0 20px rgba(255,72,72,.2)}body .stat.st-r b{color:#ff8a80}
 body .stat.st-g{border-color:rgba(110,230,150,.85);box-shadow:0 0 12px rgba(110,230,150,.35),inset 0 0 18px rgba(110,230,150,.12)}body .stat.st-g b{color:#a8f5c0}
+.st-w{border-color:rgba(255,120,170,.9);box-shadow:0 0 12px rgba(255,120,170,.4),inset 0 0 18px rgba(255,120,170,.14)}.st-w b{color:#ffb3cf}
 /* no new snow: events card sits where the new-snow ring was, alongside the condition tiles */
 body.wall.ev-side:not(.portrait) .evcard{opacity:1;transform:none}
 /* entrances and exits: props at both ends of the countdown track; the rider waits behind the entrance while its door opens, then sets off and disappears into the exit */
@@ -557,6 +558,11 @@ body.wall:not(.portrait) .ptrack,body.wall.has-qr:not(.portrait) .ptrack{left:2.
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 </style>
+<style>html.pre,html.pre body{background:#0c1a2c var(--pre) center/cover no-repeat fixed!important}</style>
+<script>/* wall screens start on the hill's painting (same picture the TV app shows while starting), so there is no navy flash */
+(function(){const START_MODE = 'app';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
+try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catch(e){}
+if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre')})();</script>
 </head>
 <body>
 <div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglass-logo.png" alt="Snowglass"></div>
@@ -1015,7 +1021,7 @@ function render(){
     ['cal',cm(x.next7)+' cm','7-day forecast','(Model)'],['mtn',x.depth==null?'–':Math.round(x.depth*100)+' cm','Snowpack','(Model est.)'],['fl',x.fl==null?'–':(Math.round(x.fl/50)*50).toLocaleString()+' m','Freezing level','(Model)']];
   // colour code: wind over 20 / 30 / 50 km/h = yellow / orange / red; cold at or below -12 / -18 / -25 °C, and soft snow from +3 °C = yellow / orange / red; 25 cm+ of snow = green
   const lvl=(k,v)=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(isNaN(n))return'';if(k==='wind')return n>50?' st-r':n>30?' st-o':n>20?' st-y':'';
-    if(k==='temp')return n<=-25?' st-r':n<=-18?' st-o':n<=-12||n>=3?' st-y':'';if(k==='flake'||k==='cal')return n>=25?' st-g':'';return''};
+    if(k==='temp')return n<-10?' st-r':n<-6?' st-o':n<=-1?' st-g':n>3?' st-w':'';if(k==='flake'||k==='cal')return n>=25?' st-g':'';return''};
   $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat${lvl(k,v)}">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('');
   const days=x.days,max=Math.max(5,...days.map(q=>q.cm));
   $('#bars').innerHTML=days.map(q=>`<div class="bar ${q.today?'t':q.past?'':'f'}" title="${q.t}: ${q.cm.toFixed(1)} cm"><em>${q.cm>=0.5?Math.round(q.cm):''}</em><i style="height:${(q.cm/max*78).toFixed(1)}%"></i></div>`).join('');
@@ -1164,9 +1170,10 @@ const scene=(()=>{
     if(!preloaded&&typeof TOUR!=='undefined'){preloaded=1;for(const id of new Set([...TOUR,hill?.id].filter(Boolean)))for(const n of[true,false])artImg(id,n)}
     let A=artImg(hill?.id,p.day<.5);
     // while a painting is still loading, keep the last painting (or a plain night sky) instead of drawing the old generated mountains
-    if(A===WAIT){if(lastArt)A=lastArt;else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
+    if(A===WAIT){if(lastArt)A=lastArt;else if(document.documentElement.classList.contains('pre')){g.clearRect(0,0,W,H);return}else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
     // a new painting fades in over the previous one
     window.SG_SCENE_OK=(window.SG_SCENE_OK||0)+1;
+    if(window.SG_SCENE_OK===3)document.documentElement.classList.remove('pre');
     if(A&&lastArt&&A!==lastArt){fadeFrom=lastArt;fadeT0=now}
     if(A)lastArt=A;
     if(A){const paint=(I,al)=>{const k=Math.max(W/I.naturalWidth,H/I.naturalHeight),iw=I.naturalWidth*k,ih=I.naturalHeight*k;g.globalAlpha=al;g.drawImage(I,(W-iw)/2,(H-ih)*.6,iw,ih);g.globalAlpha=1};

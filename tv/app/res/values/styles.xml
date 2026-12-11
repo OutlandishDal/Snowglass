@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Starts on the Big White painting, the same picture the page draws first, so there is no flash. -->
+    <!-- Starts on plain black; the page fades in from black once it is ready. -->
     <color name="navy">#0c1a2c</color>
     <style name="Snowglass" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen">
-        <item name="android:windowBackground">@drawable/splash</item>
-        <item name="android:colorBackground">@color/navy</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
     </style>
 </resources>

@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         current = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        getWindow().getDecorView().setBackgroundResource(R.drawable.splash); // same painting the page starts on
+        getWindow().getDecorView().setBackgroundColor(0xFF000000); // plain black until the page fades in
         root = new FrameLayout(this);
         hint = new TextView(this);
         hint.setText("Press HOME on the remote for TV and apps  \u00b7  hold OK for options");

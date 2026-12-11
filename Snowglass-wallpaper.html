@@ -567,8 +567,8 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 17vh)}body.wall.os.cq:not
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 </style>
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
-html.pre,html.pre body{background:#0c1a2c var(--pre) center/cover no-repeat fixed!important}</style>
-<script>/* wall screens start on the hill's painting (same picture the TV app shows while starting), so there is no navy flash */
+html.pre,html.pre body{background:#000!important}</style>
+<script>/* wall screens start on plain black (same as the TV app) and the whole screen fades in once when ready */
 (function(){const START_MODE = 'wallpaper';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
 try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catch(e){}
 if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre');r.classList.add('boot')})();</script>

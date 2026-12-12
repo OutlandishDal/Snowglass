@@ -26,6 +26,7 @@ button.on{background:rgba(92,196,255,.3);border-color:rgba(143,216,255,.6)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:56px 1fr 56px;gap:10px}
 .wide{width:100%}
 .dis{opacity:.4;pointer-events:none}
+[hidden]{display:none!important}
 footer{text-align:center;font-size:12px;opacity:.55}
 .bad{padding:20px;text-align:center}
 </style>
@@ -36,8 +37,10 @@ footer{text-align:center;font-size:12px;opacity:.55}
   <section class="card"><h2>Mountain</h2>
     <div class="hill"><button class="arrow" data-c="prev" aria-label="Previous mountain">‹</button><b id="hill">…</b><button class="arrow" data-c="next" aria-label="Next mountain">›</button></div>
     <div class="chips" id="chips"></div></section>
-  <section class="card"><h2>Show</h2>
-    <div class="row"><button data-c="cam" id="bCam">Webcams</button><button data-c="scene" id="bScene">Scene</button></div></section>
+  <section class="card" id="cLay"><h2>Layout</h2>
+    <div class="row"><button data-c="layout:live" id="bLive">BigCams</button><button data-c="layout:classic" id="bClassic">Classic View</button></div></section>
+  <section class="card" id="cShow"><h2>Show</h2>
+    <div class="row"><button data-c="cam" id="bCam">Webcams</button><button data-c="scene" id="bScene">Painted view</button></div></section>
   <section class="card"><h2>Webcam</h2>
     <div class="row3"><button class="arrow" data-c="camprev" aria-label="Previous webcam">‹</button><span style="display:grid;place-items:center;opacity:.75;font-size:14px">Change webcam</span><button class="arrow" data-c="camnext" aria-label="Next webcam">›</button></div></section>
   <section class="card"><div class="row"><button data-c="map" id="bMap">Trail map</button><button data-c="tour" id="bTour">Tour</button></div></section>
@@ -53,6 +56,7 @@ footer{text-align:center;font-size:12px;opacity:.55}
   let seen=0;
   const show=s=>{seen=Date.now();st(true,'Connected'+(s.owner?' · '+s.owner:''));$('#hill').textContent=s.hill||'';
     $('#bCam').classList.toggle('on',s.view==='cam');$('#bScene').classList.toggle('on',s.view!=='cam');
+    const live=s.layout==='live';$('#cLay').hidden=!s.canLayout;$('#bLive').classList.toggle('on',live);$('#bClassic').classList.toggle('on',!live);$('#cShow').hidden=live;
     $('#bMap').classList.toggle('dis',!s.map);$('#bTour').textContent=s.tour?'Pause tour':'Start tour';$('#bTour').classList.toggle('dis',!s.canTour);
     const c=$('#chips');c.innerHTML='';(s.hills||[]).forEach(([id,n])=>{const b=document.createElement('button');b.dataset.c='hill:'+id;b.textContent=n;if(id===s.id)b.classList.add('on');c.append(b)})};
   const es=new EventSource(R+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('s:'))show(JSON.parse(m.slice(2)))}catch(x){}};

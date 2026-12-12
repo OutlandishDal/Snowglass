@@ -510,9 +510,27 @@ body.wall.portrait .sgmenu{position:relative;left:auto;top:auto;justify-content:
 /* phone remote QR card */
 .remoteqr{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,13,24,.72);cursor:pointer}
 .remoteqr[hidden]{display:none}
+body.lay-live #wView{display:none!important}
+.evview{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(6,13,24,.78)}.evview[hidden],.evview [hidden]{display:none!important}
+.evp{display:flex;flex-direction:column;width:min(84vw,1400px);height:80vh;padding:2.4vh 2.2vw;box-sizing:border-box;border-radius:18px;background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.22);box-shadow:0 16px 40px rgba(0,0,0,.55);color:#eaf3fb}
+.evph{display:flex;align-items:center;gap:1.4vw;margin-bottom:1.6vh}.evph b{flex:1;font:700 clamp(16px,3.4vh,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9c46a}
+.evph .wv{flex:none;width:auto!important;padding:.8vh 1.2vw}
+.evlistall{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:1.2vh 1.2vw;padding:.4vh}
+.evr{display:flex;align-items:center;gap:1vw;padding:1vh .8vw;border-radius:12px;border:1px solid rgba(200,225,255,.16);background:rgba(255,255,255,.05);color:inherit;text-align:left;cursor:pointer;font:inherit}
+.evr:hover,.evr:focus-visible{background:rgba(92,196,255,.2);outline:none}
+.evr img,.evr>i{flex:none;width:12vh;height:9vh;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.08)}
+.evr b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 clamp(12px,2.4vh,24px)/1.1 "Barlow Condensed",sans-serif;color:#fff}.evr em{display:block;margin-top:.4vh;font-style:normal;font-size:clamp(10px,1.9vh,18px);color:#9fd8ff}
+.evdet{flex:1;min-height:0;display:flex;gap:2vw;overflow:hidden}.evdet>img{flex:none;width:44%;height:100%;object-fit:cover;border-radius:12px}
+.evdet>div{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}.evdet b{font:700 clamp(16px,3.8vh,38px)/1.1 "Barlow Condensed",sans-serif;color:#fff}.evdet em{margin:.8vh 0 1.4vh;font-style:normal;font-size:clamp(12px,2.4vh,24px);color:#9fd8ff}
+.evdet p{margin:0;flex:1;min-height:0;overflow:hidden;font-size:clamp(12px,2.2vh,22px);line-height:1.4;opacity:.9}
+.evq{display:flex;align-items:center;gap:1vw;margin-top:1.4vh}.evq img{width:14vh;height:14vh;border-radius:8px;background:#fff;padding:.6vh;image-rendering:pixelated}.evq span{font-size:clamp(11px,1.9vh,18px);opacity:.8}
+body.wall.lay-live .lvc2>.evcard .ev b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.wall.lay-live .lvc2>.evcard .ev{cursor:pointer;border-radius:8px}
+body.wall.lay-live .lvc2>.evcard.l1 .ev span{-webkit-line-clamp:1}body.wall.lay-live .lvc2>.evcard.l0 .ev span{display:none}
 /* Remote control: arrows move a highlight between buttons, OK presses it */
 .kf{outline:3px solid #ffd76a!important;outline-offset:3px;box-shadow:0 0 0 7px rgba(255,215,106,.28),0 0 22px rgba(255,215,106,.65)!important;opacity:1!important;z-index:5}
 button.kf:not(.wv){transform:scale(1.12);transition:transform .15s}
+button.evr.kf{transform:none;outline-offset:-3px}#evcard .ev.kf{outline-offset:-2px}
 .globe.kf{outline-offset:-4px;border-radius:14px}
 .rq-x{margin-top:.5vh;min-height:clamp(30px,5.4vh,54px);padding:0 3vw;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(255,255,255,.12);color:#eaf3fb;font:600 clamp(14px,2.6vh,26px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;cursor:pointer}
 .rq-in{display:flex;flex-direction:column;align-items:center;gap:2vh;padding:4vh 4vw;border-radius:18px;background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.22);box-shadow:0 16px 40px rgba(0,0,0,.55);text-align:center}
@@ -654,7 +672,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglass.ca" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglass-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -678,7 +696,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
-  <div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
+  <div class="evview" id="evView" hidden><div class="evp"><div class="evph"><button class="wv evback" id="evBack" hidden>‹ All events</button><b id="evvTitle">Events</b><button class="wv" id="evClose">Close</button></div><div class="evlistall" id="evList"></div><div class="evdet" id="evDet" hidden></div></div></div><div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
   <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
@@ -864,7 +882,7 @@ function parseEvents(h,id){if(!h)return null;const d=new DOMParser().parseFromSt
   d.querySelectorAll('.views-row').forEach(r=>{const a=r.querySelector('.views-field-title a'),st=r.querySelector('.views-field-field-event-start .field-content'),en=r.querySelector('.views-field-field-event-end .field-content');if(!a||!st)return;
     const title=a.textContent.trim().replace(/\s+/g,' ');if(seen.has(title))return;seen.add(title);
     const body=(r.querySelector('.views-field-field-event-body')?.textContent||'').trim().replace(/\s+/g,' '),img=r.querySelector('img');
-    out.push({title,url:abs(a.getAttribute('href')),start:st.textContent.trim(),end:(en?.textContent||'').trim(),body:body.length>170?body.slice(0,165).replace(/\s\S*$/,'')+'…':body,img:abs(img&&img.getAttribute('src'))})});
+    out.push({title,url:abs(a.getAttribute('href')),start:st.textContent.trim(),end:(en?.textContent||'').trim(),body:body.length>170?body.slice(0,165).replace(/\s\S*$/,'')+'…':body,full:body.slice(0,900),img:abs(img&&img.getAttribute('src'))})});
   return out.length?out:null}
 function parseAlert(h){if(!h)return null;const d=new DOMParser().parseFromString(h,'text/html'),bar=d.querySelector('.notice_bar');if(!bar)return null;
   const t=bar.textContent.trim().replace(/\s+/g,' ');if(!t)return null;const c=[...bar.querySelectorAll('[class]')].map(e=>e.className).join(' ').match(/\b(Red|Orange|Pink|Blue|Green|Light_Blue|Lime)\b/);
@@ -898,7 +916,7 @@ function hillEvents(id){const src=evSrc(id);if(src===false||src==='off')return n
   return EVS[src]||(kept&&evParse(typeof kept==='string'?kept:JSON.stringify(kept)))||null}
 const evDate=s=>{const t=Date.parse(s);return isNaN(t)?null:new Date(t)};
 // events still to come or happening now, soonest first
-function upcoming(E){const now=Date.now(),ahead=now+(+(window.SG_CUSTOMER||{}).eventDays||21)*864e5;return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start),st=evDate(e.start);return(e.done?e.done>now:(!en||en.getTime()+864e5>now))&&(!st||st.getTime()<=ahead)}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
+function upcoming(E,all){const now=Date.now(),ahead=all?Infinity:now+(+(window.SG_CUSTOMER||{}).eventDays||21)*864e5;return(E||[]).filter(e=>{const en=evDate(e.end)||evDate(e.start),st=evDate(e.start);return(e.done?e.done>now:(!en||en.getTime()+864e5>now))&&(!st||st.getTime()<=ahead)}).sort((a,b)=>(evDate(a.start)||0)-(evDate(b.start)||0))}
 function evWhen(e){const f=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'}),tm=d=>d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'}).replace(/\./g,'').replace(':00','');
   const a=evDate(e.start),b=evDate(e.end);if(!a)return e.start;const now=new Date();
   if(b&&b.toDateString()!==a.toDateString())return(a<now?'Now':f(a))+' – '+f(b);const day=a.toDateString()===now.toDateString()?'Today':f(a);return e.allDay?day:day+' · '+tm(a)}
@@ -939,24 +957,45 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     if(events.side())events.show();else if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
   ride(){const k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];rideTrack('#ptrack','#rider',prints,this.ms,k)}};
 const events={i:0,t:0,on:false,
-  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&h&&upcoming(hillEvents(h.id));if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
+  show(){const h=HILLS.find(x=>x.id===state.sel),R=h&&resort[h.id],E=OPT('events')&&h&&upcoming(hillEvents(h.id));const AE=OPT('events')&&h&&upcoming(hillEvents(h.id),true);if($('#mEvents')){$('#mEvents').hidden=!(AE&&AE.length)||START_MODE!=='wallpaper';$('#mEvents').textContent='All events'+(h?' at '+h.name:'')}
+    if(!E||!E.length||START_MODE!=='wallpaper'){this.hide();$('#evcard').innerHTML='';return}
     // owner options: eventCount (2 or 4 at a time, default 2), eventScroll (true: the card scrolls slowly through every upcoming event)
     const C=window.SG_CUSTOMER||{},por=document.body.classList.contains('portrait'),scroll=!por&&(qs.get('evscroll')?qs.get('evscroll')!=='0':C.eventScroll===true)&&E.length>2,
       cnt=document.body.classList.contains('lay-live')?(document.body.classList.contains('show-ad')?2:3):Math.max(1,Math.min(6,+qs.get('evcount')||+C.eventCount||2)),n=por||scroll?E.length:cnt,pick=[];for(let k=0;k<Math.min(n,E.length);k++)pick.push(E[(this.i+k)%E.length]);if(!scroll)this.i=(this.i+pick.length)%E.length;
-    const row=e=>`<div class="ev">${e.img?`<img src="${esc(e.img)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`;
-    const el=$('#evcard');el.classList.toggle('compact',!por&&(scroll||cnt>2));el.classList.toggle('scrolling',scroll);
+    this.cur=E;const row=e=>`<div class="ev" data-knav data-ev="${E.indexOf(e)}">${e.img?`<img src="${esc(e.img)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><span>${esc(e.body)}</span></div></div>`;
+    const el=$('#evcard');el.classList.toggle('compact',!por&&!document.body.classList.contains('lay-live')&&(scroll||cnt>2));el.classList.toggle('scrolling',scroll);
     el.innerHTML=`<h3>${por?"What's on at "+esc(h.name):'Events'}</h3>`+(scroll?`<div class="evwin"><div class="evlist" style="--d:${(typeof swap!=='undefined'?swap.ms:18000)}ms">${pick.map(row).join('')}${pick.map(row).join('')}</div></div>`:pick.map(row).join(''));
-    const B=document.body;if(this.side()){B.classList.remove('show-events');B.classList.add('ev-side');this.place();return}B.classList.remove('ev-side');
+    requestAnimationFrame(()=>this.fit());const B=document.body;if(this.side()){B.classList.remove('show-events');B.classList.add('ev-side');this.place();return}B.classList.remove('ev-side');
     if(!B.classList.contains('portrait'))this.place();B.classList.add('show-events')},
   // no new snow (the ring is hidden): the events card takes the ring's space and stays up, next events each beat
   side(){const r=document.querySelector('.ring');return START_MODE==='wallpaper'&&!document.body.classList.contains('portrait')&&!!r&&r.classList.contains('zero')},
-  place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P)return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
+  place(){const el=$('#evcard'),st=$('#stats'),P=el.offsetParent;if(!st||!P||document.body.classList.contains('lay-live'))return;const a=st.getBoundingClientRect(),b=P.getBoundingClientRect();if(!a.width)return;
     const fc=[...document.querySelectorAll('.fcm,.chart,.adcard')].map(e=>e.getBoundingClientRect()).filter(r=>r.height>0).reduce((m,r)=>Math.min(m,r.top),innerHeight),maxH=Math.max(80,fc-a.top-.025*innerHeight)+'px';el.style.maxHeight=maxH;el.style.overflow='hidden';
     if(this.side()){const lb=$('#lifts'),L=lb&&!lb.hidden?lb.getBoundingClientRect().right-b.left+.02*innerWidth:.5*innerWidth,R=a.left-b.left-.015*innerWidth,x=Math.max(L,.47*innerWidth);
       Object.assign(el.style,{left:x+'px',top:(a.top-b.top)+'px',width:Math.max(180,R-x)+'px',minHeight:'0px',right:'auto',bottom:'auto'});return}
     Object.assign(el.style,{left:(a.left-b.left)+'px',top:(a.top-b.top)+'px',width:a.width+'px',minHeight:a.height+'px',right:'auto',bottom:'auto'})},
   hide(){document.body.classList.remove('show-events','ev-side')},
+  // BigCams card: never cut an event off. Shorten descriptions, then drop them, then show fewer events.
+  fit(){const el=$('#evcard');if(!el||!document.body.classList.contains('lay-live')||!el.offsetHeight)return;el.classList.remove('l1','l0');
+    const over=()=>[...el.querySelectorAll('.ev')].some(r=>r.scrollHeight>r.clientHeight+1);
+    if(over())el.classList.add('l1');if(over()){el.classList.remove('l1');el.classList.add('l0')}
+    let R=[...el.querySelectorAll('.ev')];while(over()&&R.length>1){R.pop().remove();R=[...el.querySelectorAll('.ev')]}},
   start(){}};window.SG_EV=events;
+// Full events list and details (menu "All events", or OK on an event in the card)
+const evView={E:[],
+  open(i){const h=HILLS.find(x=>x.id===state.sel);this.E=(h&&upcoming(hillEvents(h.id),true))||[];if(!this.E.length)return;menu.open(false);
+    $('#evvTitle').textContent='Events at '+(h?h.name:'');$('#evList').innerHTML=this.E.map((e,k)=>`<button class="evr" data-evi="${k}">${e.img?`<img src="${esc(e.img)}" alt="" onerror="this.replaceWith(document.createElement('i'))">`:'<i></i>'}<span><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em></span></button>`).join('');
+    $('#evView').hidden=false;if(i!=null)this.det(i);else this.list()},
+  list(){$('#evDet').hidden=true;$('#evList').hidden=false;$('#evBack').hidden=true;const k=this.last!=null?this.last:0;setTimeout(()=>knav.set($('#evList [data-evi="'+k+'"]')||$('#evClose')),30)},
+  det(k){const e=this.E[k];if(!e)return;this.last=k;const d=$('#evDet');
+    d.innerHTML=`${e.img?`<img src="${esc(e.img)}" alt="">`:''}<div><b>${esc(e.title)}</b><em>${esc(evWhen(e))}</em><p>${esc(e.full||e.body||'')}</p>${e.url?'<div class="evq"><img alt="QR code for this event"><span>Scan for full details<br>on your phone</span></div>':''}</div>`;
+    if(e.url){const go=()=>{try{const q=qrcode(0,'L');q.addData(e.url);q.make();d.querySelector('.evq img').src=q.createDataURL(6,2)}catch(_){d.querySelector('.evq').remove()}};if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;s.onerror=()=>{const q=d.querySelector('.evq');q&&q.remove()};document.head.append(s)}}
+    $('#evList').hidden=true;d.hidden=false;$('#evBack').hidden=false;setTimeout(()=>knav.set($('#evBack')),30)},
+  close(){$('#evView').hidden=true;this.last=null},
+  back(){if(!$('#evDet').hidden&&$('#evList').innerHTML){this.list();return true}this.close();return false}};
+addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mEvents,#evClose,#evBack,.evr,#evcard .ev');if(!t)return;e.stopImmediatePropagation();
+  if(t.id==='mEvents')evView.open();else if(t.id==='evClose'){evView.close();knav.el&&knav.set($('#menuBtn'))}else if(t.id==='evBack')evView.list();else if(t.matches('.evr'))evView.det(+t.dataset.evi);
+  else{const ev=events.cur&&events.cur[+t.dataset.ev];if(!ev)return;evView.open();const k=evView.E.findIndex(x=>x.title===ev.title&&x.start===ev.start);evView.det(k<0?0:k)}},true);
 const PARSE={bigwhite:v=>({report:parseReport(v.report),fc:parseForecast(v.forecast),lifts:parseLifts(v.lifts,'bigwhite')}),revelstoke:v=>({...parseRevelstoke(v.report),lifts:parseLifts(v.lifts,'revelstoke')}),sunpeaks:v=>({...parseSunPeaks(v.report),lifts:parseLifts(v.lifts,'sunpeaks')}),whistler:v=>({lifts:parseLiftJson(v.lifts)})};
 function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)?R.lifts:null;el.hidden=!L;if(!L)return;
   const S=L.map(l=>({...l,...liftState(l,h)})),run=S.filter(l=>l.now==='open').length,sched=S.filter(l=>l.now==='sched').length,soon=S.filter(l=>l.now==='soon').length;
@@ -993,7 +1032,7 @@ const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',min
 function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').textContent;fitPlaque()}
 function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
-function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show the scene':'Show the webcams';
+function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
   if(!on)return;const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
   if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // load the next still off-screen, then fade it in so the globe never flashes empty
@@ -1364,12 +1403,13 @@ const remote={es:null,
   on(){return START_MODE==='wallpaper'&&(window.SG_CUSTOMER||{}).remote!==false&&qs.get('remote')!=='0'&&typeof EventSource!=='undefined'},
   start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;this.corner();try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
   send(s){fetch(RELAY+this.topic(),{method:'POST',body:'s:'+JSON.stringify(s)}).catch(()=>{})},
-  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
+  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,layout:layout.cur,canLayout:START_MODE==='wallpaper',tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
   cmd(c){const w=$('#welcome');if(w&&!w.hidden&&c!=='hello'){w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}
     if(c==='hello'){this.hide();note('Phone remote connected')}
     else if(c==='next'||c==='prev'){$(c==='next'?'#hillNext':'#hillPrev').click()}
     else if(c.startsWith('hill:')){const id=c.slice(5);if(HILLS.some(h=>h.id===id)){select(id);store.set('wallsel',id)}}
-    else if(c==='cam'||c==='scene'){trailMap.hide();setView(c)}
+    else if(c.startsWith('layout:')){const n=c.slice(7)==='live'?'live':'classic';trailMap.hide();store.set('layout',n);layout.set(n)}
+    else if(c==='cam'||c==='scene'){trailMap.hide();if(c==='scene'&&layout.cur==='live'){store.set('layout','classic');layout.set('classic')}setView(c)}
     else if(c==='camnext'||c==='camprev'){trailMap.hide();if(state.view!=='cam')setView('cam');state.camI+=c==='camnext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart()}
     else if(c==='tour'){tour.on=!tour.on&&TOUR.length>1;tour.start()}
     else if(c==='map'){if($('#mapview').classList.contains('on'))trailMap.hide();else trailMap.show()}
@@ -1386,12 +1426,12 @@ const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menuBtn');if(b){menu.open($('#menuPop').hidden);return}if(e.target.closest&&e.target.closest('#menuPop button'))setTimeout(()=>menu.open(false),150);else if(!(e.target.closest&&e.target.closest('#menuPop')))menu.open(false)},true);
 // TV remote: the arrows move a gold highlight between the buttons on screen, OK presses it.
 const knav={el:null,t:0,
-  vis(b){if(b.disabled||b.hidden)return false;const r=b.getBoundingClientRect();if(r.width<4||r.height<4||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;
+  vis(b){if(b.disabled||b.hidden)return false;const r=b.getBoundingClientRect();if(b.matches('.evr')&&r.width>=4)return !$('#evList').hidden;if(r.width<4||r.height<4||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;
     for(let n=b;n&&n!==document.body;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||n.hidden)return false}return true},
-  scope(){const q=$('#remoteQr');if(q&&!q.hidden)return q;const p=$('#menuPop');if(p&&!p.hidden)return p;return document.body},
+  scope(){const v=$('#evView');if(v&&!v.hidden)return v;const q=$('#remoteQr');if(q&&!q.hidden)return q;const p=$('#menuPop');if(p&&!p.hidden)return p;return document.body},
   items(){return[...this.scope().querySelectorAll('button,[data-knav]')].filter(b=>this.vis(b))},
   first(L){const pick=['#rqClose','#menuPop button.wv','#globe','#hillNext','#menuBtn'];for(const q of pick){const e=L.find(b=>b.matches(q));if(e)return e}return L[0]},
-  set(e){if(this.el&&this.el!==e)this.el.classList.remove('kf');this.el=e;if(!e)return;e.classList.add('kf');try{e.focus({preventScroll:true})}catch(_){}
+  set(e){if(this.el&&this.el!==e)this.el.classList.remove('kf');this.el=e;if(!e)return;e.classList.add('kf');try{e.focus({preventScroll:true})}catch(_){}if(e.matches('.evr')&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});
     clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),15000);if(this.scope().id==='menuPop')menu.open(true)},
   hide(){if(this.el)this.el.classList.remove('kf');clearTimeout(this.t)},
   shown(){return this.el&&this.el.classList.contains('kf')&&this.items().includes(this.el)},
@@ -1406,7 +1446,7 @@ const knav={el:null,t:0,
 addEventListener('keydown',e=>{if(!document.body.classList.contains('wall')||e.target.matches&&e.target.matches('input,select,textarea'))return;
   if(bigcam.on||$('#mapview').classList.contains('on'))return;
   const k=e.key,q=$('#remoteQr'),p=$('#menuPop');
-  if(k==='Escape'){if(q&&!q.hidden){remote.hide();knav.set($('#menuBtn'))}else if(p&&!p.hidden){menu.open(false);knav.set($('#menuBtn'))}else if(knav.shown())knav.hide();else return;e.preventDefault();e.stopImmediatePropagation();return}
+  if(k==='Escape'){const V=$('#evView');if(V&&!V.hidden){if(!evView.back())knav.set($('#menuBtn'))}else if(q&&!q.hidden){remote.hide();knav.set($('#menuBtn'))}else if(p&&!p.hidden){menu.open(false);knav.set($('#menuBtn'))}else if(knav.shown())knav.hide();else return;e.preventDefault();e.stopImmediatePropagation();return}
   if(/^Arrow/.test(k)){knav.move(k);e.preventDefault();e.stopImmediatePropagation();return}
   if((k==='Enter'||k===' ')&&knav.shown()){knav.press();e.preventDefault();e.stopImmediatePropagation()}},true);
 $('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
@@ -1452,7 +1492,7 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
-const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
+const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
 if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
   if(t.id==='mOff'){offMenu.ask(true);return}
@@ -1464,13 +1504,13 @@ const layout={cur:'classic',slots:[],
   want(){const q=qs.get('layout');if(q)return q;const s=store.get('layout',null);if(s)return s;return (window.SG_CUSTOMER||{}).layout||'classic'},
   set(l){if(START_MODE!=='wallpaper')return;l=l==='live'?'live':'classic';const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
     const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
-    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move(document.querySelector('.hud .chart'),$('#lvC2'));move($('#adcard'),col);this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
+    if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move(document.querySelector('.hud .chart'),$('#lvC2'));move($('#adcard'),col);const ev=$('#evcard');if(ev){ev.removeAttribute('style');ev.scrollTop=0}this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
     else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
     this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='Layout: '+(l==='live'?'BigCams':'Classic View');
     this.sync();if(l==='classic'){B.classList.remove('lv-alt');fitGlobe()}else B.classList.remove('palign');if(typeof events!=='undefined')events.show();this.face()},
   // card 2 takes turns: events, forecast, 7-day snowfall chart (whichever have something to show)
   face(step){const c2=$('#lvC2');if(!c2)return;const F=[];if($('#evcard').innerHTML.trim())F.push('f-ev');if($('#fcMini').innerHTML.trim())F.push('f-fc');if($('#bars')&&$('#bars').innerHTML.trim())F.push('f-ch');
-    if(step)this.k2=(this.k2||0)+1;const f=F.length?F[(this.k2||0)%F.length]:'';for(const c of['f-ev','f-fc','f-ch'])c2.classList.toggle(c,c===f)},
+    if(step)this.k2=(this.k2||0)+1;const f=F.length?F[(this.k2||0)%F.length]:'';for(const c of['f-ev','f-fc','f-ch'])c2.classList.toggle(c,c===f);if(f==='f-ev')requestAnimationFrame(()=>events.fit())},
   // long lift lists page through, a few rows at a time
   page(){if(this.cur!=='live'||document.body.classList.contains('lv-alt'))return;const L=$('#lifts'),g=L&&L.querySelector('.lbg');if(!g)return;const r=g.querySelector('.lb');if(!r)return;
     const rowH=r.getBoundingClientRect().height+2,room=L.getBoundingClientRect().bottom-g.getBoundingClientRect().top,rows=Math.max(1,Math.floor(room/rowH)),n=g.children.length;
@@ -1495,7 +1535,7 @@ if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
-  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'Pause hill tour':'Resume hill tour';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
+  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'Cycle mountains: On':'Cycle mountains: Off';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen

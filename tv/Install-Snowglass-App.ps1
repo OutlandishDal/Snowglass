@@ -38,10 +38,18 @@ Say (A connect $S).Trim()
 for ($i = 0; $i -lt 20 -and ((A devices) -notmatch [regex]::Escape($S) + '\s+device\b'); $i++) { Start-Sleep 1 }
 if ((A devices) -notmatch [regex]::Escape($S) + '\s+device\b') { Fail "Couldn't connect to the TV. Is it on, and is network debugging still on?" }
 
+function AppVersion {
+  $m = [regex]::Match((A -s $S shell dumpsys package $Pkg), 'versionName=(\S+)')
+  if ($m.Success) { $m.Groups[1].Value } else { '' }
+}
+$was = AppVersion
+Say ('On the TV now: ' + $(if ($was) { "Snowglass $was" } else { 'no Snowglass app' })) White
 Say 'Installing the Snowglass app...' Cyan
 $r = A -s $S install -r $Apk
 Say $r.Trim()
 if ($r -notmatch 'Success') { Fail 'Install did not report Success (see above).' }
+$now = AppVersion
+Say ('Installed: Snowglass ' + $now + $(if ($was -and $was -ne $now) { " (was $was)" } elseif ($was -eq $now) { ' (same version, reinstalled)' } else { '' })) Green
 
 Say 'Letting it open itself when the box starts or wakes...' Cyan
 A -s $S shell appops set $Pkg SYSTEM_ALERT_WINDOW allow | Out-Null

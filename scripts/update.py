@@ -38,7 +38,8 @@ RESORTS = {
   # Whistler's own site refuses automated requests; this public, CORS-open feed republishes its lift status
   'whistler':   {'lifts':    ('https://jacobschulman.github.io/ski-run-scraper/data/whistlerblackcomb/lifts/index.json', 'raw', 0)},
   'sunpeaks':   {'report':   ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report', '(?i)updated', 7000),
-                 'lifts':    ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status', 'Lift Status Lift Name', 3000)},
+                 'lifts':    ('https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/lifts-trail-status', 'Lift Status Lift Name', 3000),
+                 'events':   ('https://www.sunpeaksresort.com/events-things-to-do/events', 'slim:<div class="views-row">', 90000)},
 }
 
 # Webcams: when each still was taken (Last-Modified), read here because most cam servers don't let
@@ -135,6 +136,10 @@ def main():
                 if anchor == 'raw': o[k] = get(url)[:60000]
                 elif anchor.startswith('slice:'):     # raw HTML from a marker on: the page parses it (events list, alert bar)
                     h = get(url); i = h.find(anchor[6:]); o[k] = h[max(0, i - 200):max(0, i - 200) + mx] if i >= 0 else ''
+                elif anchor.startswith('slim:'):      # same, minus image srcsets and scripts (Sun Peaks events page is ~460 KB)
+                    h = get(url); i = h.find(anchor[5:]); h = h[max(0, i - 200):] if i >= 0 else ''
+                    h = re.sub(r'<script.*?</script>|<source[^>]*>|<article[^>]*>|</article>|\s(?:data-)?srcset="[^"]*"|\ssrc="data:[^"]*"|\sdata-(?:sizes|x|y|parent-fit|aspectratio)="[^"]*"', '', h, flags=re.S)
+                    o[k] = re.sub(r'\s+', ' ', h)[:mx]
                 else: o[k] = text(get(url), anchor, mx)
             except Exception as e: o[k + 'Error'] = str(e)[:200]
         data[rid] = o

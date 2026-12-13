@@ -511,6 +511,27 @@ body.wall.portrait .sgmenu{position:relative;left:auto;top:auto;justify-content:
 .remoteqr{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(6,13,24,.72);cursor:pointer}
 .remoteqr[hidden]{display:none}
 body.lay-live #wView{display:none!important}
+.lvtv,.lvcam .crt{display:none}
+body.wall.lay-live.lay-tv:not(.portrait){--cx:var(--lvx,2.6vw);--cw:59vw;--cb:calc(var(--tb0) + 13vh)}
+body.wall.lay-live.lay-tv:not(.portrait) .lvtv{display:block;position:absolute;left:var(--cx);top:19vh;width:var(--cw);bottom:var(--cb);z-index:2;border-radius:2vh;
+  background:repeating-linear-gradient(92deg,rgba(0,0,0,.0) 0 .6vw,rgba(0,0,0,.09) .6vw .75vw,rgba(255,220,170,.05) .75vw 1.1vw),linear-gradient(175deg,#8a5530,#6a3d1f 45%,#4c2a13);
+  box-shadow:inset 0 .4vh 0 rgba(255,220,180,.25),inset 0 -.6vh 1vh rgba(0,0,0,.45),0 2vh 4vh rgba(0,0,0,.6)}
+.lvtv .tvb{position:absolute;left:1.3vw;top:2.2vh;right:16.3vw;bottom:2.2vh;border-radius:2.6vh;background:linear-gradient(160deg,#d9dbd9,#9c9f9f 40%,#6d7070);box-shadow:inset 0 0 0 .25vh rgba(255,255,255,.5),inset 0 0 1.2vh rgba(0,0,0,.6),0 .3vh .6vh rgba(0,0,0,.5)}
+.lvtv .tvp{position:absolute;right:1.4vw;top:2.2vh;bottom:2.2vh;width:13.6vw;border-radius:1vh;background:linear-gradient(180deg,#5a3219,#3f220f);box-shadow:inset 0 0 0 .2vh rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;padding-top:2vh;box-sizing:border-box}
+.lvtv .tvk{display:block;position:relative;width:8.4vw;height:8.4vw;max-width:12vh;max-height:12vh;margin-bottom:1.6vh;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,#3a3a3a 0 34%,transparent 35%),repeating-conic-gradient(#eee 0 1.2deg,transparent 1.2deg 22.5deg),radial-gradient(circle,#c9cccc 0 62%,#888 63% 66%,#d8dada 67%);box-shadow:0 .4vh .8vh rgba(0,0,0,.6),inset 0 0 0 .2vh #999}
+.lvtv .tvk::after{content:"";position:absolute;left:46%;top:14%;width:8%;height:72%;border-radius:1vh;background:linear-gradient(90deg,#ddd,#fff,#bbb);box-shadow:0 0 .4vh rgba(0,0,0,.7);transform:rotate(38deg)}
+.lvtv .tvk.k2::after{transform:rotate(-52deg)}
+.lvtv .tvs{display:flex;gap:2.4vw;margin-bottom:1.6vh}.lvtv .tvs i{display:block;width:1.6vw;height:1.6vw;max-width:2.4vh;max-height:2.4vh;border-radius:50%;background:radial-gradient(circle at 40% 35%,#eee,#888 60%,#444);box-shadow:0 .2vh .4vh rgba(0,0,0,.6)}
+.lvtv .tvg{display:block;flex:1;width:80%;margin-bottom:2vh;border-radius:.6vh;background:repeating-linear-gradient(180deg,#2a170a 0 .45vh,#6b4224 .45vh .8vh);box-shadow:inset 0 0 1vh rgba(0,0,0,.6)}
+.lvtv .tva{position:absolute;left:62%;top:0;width:0;height:0}
+.lvtv .tva::before,.lvtv .tva::after{content:"";position:absolute;bottom:0;left:-.12vw;width:.24vw;height:12vh;border-radius:.3vh;background:linear-gradient(90deg,#999,#eee,#999);transform-origin:50% 100%;transform:rotate(-28deg)}
+.lvtv .tva::after{transform:rotate(30deg);height:13vh}
+.lvtv .tvl{position:absolute;bottom:-2.6vh;left:9%;width:1.4vw;height:2.8vh;background:linear-gradient(90deg,#222,#555,#222);clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}.lvtv .tvl.r{left:auto;right:9%}
+body.wall.lay-live.lay-tv:not(.portrait) .lvcam{left:calc(var(--cx) + 2.3vw);top:calc(19vh + 4vh);width:calc(var(--cw) - 2.3vw - 17.3vw);bottom:calc(var(--cb) + 4vh);border-radius:3.4vh/4.4vh;border:.5vh solid #151515;z-index:3;box-shadow:inset 0 0 3vh rgba(0,0,0,.7)}
+body.wall.lay-live.lay-tv:not(.portrait) .lvcam .crt{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%),linear-gradient(160deg,rgba(255,255,255,.10),transparent 35%)}
+body.wall.lay-live.lay-tv:not(.portrait) .lvcam #lvImg{filter:saturate(.75) contrast(1.05)}
 .evview{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(6,13,24,.78)}.evview[hidden],.evview [hidden]{display:none!important}
 .evp{display:flex;flex-direction:column;width:min(84vw,1400px);height:80vh;padding:2.4vh 2.2vw;box-sizing:border-box;border-radius:18px;background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.22);box-shadow:0 16px 40px rgba(0,0,0,.55);color:#eaf3fb}
 .evph{display:flex;align-items:center;gap:1.4vw;margin-bottom:1.6vh}.evph b{flex:1;font:700 clamp(16px,3.4vh,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9c46a}
@@ -692,7 +713,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
-      <div class="lvpill" id="lvPill"></div><div class="lvcam" id="lvCam" data-knav><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
@@ -877,8 +898,16 @@ function parseLiftJson(t){let j;try{j=JSON.parse(t)}catch(e){return null}const L
     return{name:String(l.name||'').replace(/\s+-\s+/,' '),st:/^open/.test(b)?'open':/hold|stand|delay|wind/.test(b)?'hold':/sched|expect|anticip/.test(b)?'sched':'closed',seg:o&&c?o+' - '+c:'',od:null,tbc:false,asof,mtn:l.mountain||''}})
     .sort((a,b)=>a.mtn.localeCompare(b.mtn))}
 // ---------- per-hill extras: events calendar and the resort's alert bar (raw HTML saved by the data jobs) ----------
-const SITE_BASE={bigwhite:'https://www.bigwhite.com'};
+const SITE_BASE={bigwhite:'https://www.bigwhite.com',sunpeaks:'https://www.sunpeaksresort.com'};
 function parseEvents(h,id){if(!h)return null;const d=new DOMParser().parseFromString(h,'text/html'),base=SITE_BASE[id]||'',abs=u=>u?(/^https?:/.test(u)?u:base+u):'',out=[],seen=new Set();
+  // Sun Peaks: node teasers with month/day/year spans and a time line ('All day', '7:00 PM - 9:00 PM')
+  const MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  d.querySelectorAll('.node-type-event').forEach(n=>{const h=n.querySelector('h4'),a=n.querySelector('a[href]');if(!h)return;const title=h.textContent.trim().replace(/\s+/g,' ');if(!title||seen.has(title))return;
+    const D=[...n.querySelectorAll('.field--name-field-date .date')].map(x=>{const m=MO[(x.querySelector('.month')?.textContent||'').trim().slice(0,3).toLowerCase()],dd=+(x.querySelector('.day')?.textContent||0),y=+(x.querySelector('.year')?.textContent||0);return m&&dd&&y?y+'-'+pad2(m)+'-'+pad2(dd):''}).filter(Boolean);if(!D.length)return;seen.add(title);
+    const tl=(n.querySelector('.field--name-field-time')?.textContent||'').trim().replace(/\s+/g,' '),st=evTime(D[0],tl),c=n.querySelector('.copy')?.cloneNode(true);if(c)c.querySelectorAll('.field--name-field-date,.field--name-field-time,h4').forEach(x=>x.remove());
+    const body=(c?.textContent||'').trim().replace(/\s+/g,' '),im=n.querySelector('img'),src=im&&(im.getAttribute('data-src')||im.getAttribute('src')||'');
+    out.push({title,url:abs(a&&a.getAttribute('href')),start:st||D[0]+'T00:00',end:D.length>1?D[D.length-1]+'T23:59':'',allDay:!st,body:body.length>170?body.slice(0,165).replace(/\s\S*$/,'')+'…':body,full:body.slice(0,900),img:src&&!/^data:/.test(src)?abs(src.replace(/\/styles\/\d+\//,'/styles/600/')):''})});
+  if(out.length)return out;
   d.querySelectorAll('.views-row').forEach(r=>{const a=r.querySelector('.views-field-title a'),st=r.querySelector('.views-field-field-event-start .field-content'),en=r.querySelector('.views-field-field-event-end .field-content');if(!a||!st)return;
     const title=a.textContent.trim().replace(/\s+/g,' ');if(seen.has(title))return;seen.add(title);
     const body=(r.querySelector('.views-field-field-event-body')?.textContent||'').trim().replace(/\s+/g,' '),img=r.querySelector('img');
@@ -1403,12 +1432,12 @@ const remote={es:null,
   on(){return START_MODE==='wallpaper'&&(window.SG_CUSTOMER||{}).remote!==false&&qs.get('remote')!=='0'&&typeof EventSource!=='undefined'},
   start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;this.corner();try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
   send(s){fetch(RELAY+this.topic(),{method:'POST',body:'s:'+JSON.stringify(s)}).catch(()=>{})},
-  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,layout:layout.cur,canLayout:START_MODE==='wallpaper',tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
+  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,layout:layout.name||layout.cur,canLayout:START_MODE==='wallpaper',tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
   cmd(c){const w=$('#welcome');if(w&&!w.hidden&&c!=='hello'){w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}
     if(c==='hello'){this.hide();note('Phone remote connected')}
     else if(c==='next'||c==='prev'){$(c==='next'?'#hillNext':'#hillPrev').click()}
     else if(c.startsWith('hill:')){const id=c.slice(5);if(HILLS.some(h=>h.id===id)){select(id);store.set('wallsel',id)}}
-    else if(c.startsWith('layout:')){const n=c.slice(7)==='live'?'live':'classic';trailMap.hide();store.set('layout',n);layout.set(n)}
+    else if(c.startsWith('layout:')){const v=c.slice(7),n=v==='live'||v==='retro'?v:'classic';trailMap.hide();store.set('layout',n);layout.set(n)}
     else if(c==='cam'||c==='scene'){trailMap.hide();if(c==='scene'&&layout.cur==='live'){store.set('layout','classic');layout.set('classic')}setView(c)}
     else if(c==='camnext'||c==='camprev'){trailMap.hide();if(state.view!=='cam')setView('cam');state.camI+=c==='camnext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart()}
     else if(c==='tour'){tour.on=!tour.on&&TOUR.length>1;tour.start()}
@@ -1502,11 +1531,11 @@ addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#
 // Choice: ?layout= on the link, then the options menu (remembered on this screen), then the owner's layout: setting.
 const layout={cur:'classic',slots:[],
   want(){const q=qs.get('layout');if(q)return q;const s=store.get('layout',null);if(s)return s;return (window.SG_CUSTOMER||{}).layout||'classic'},
-  set(l){if(START_MODE!=='wallpaper')return;l=l==='live'?'live':'classic';const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
+  set(l){if(START_MODE!=='wallpaper')return;const tv=l==='retro';l=l==='live'||tv?'live':'classic';this.name=tv?'retro':l;const B=document.body,col=$('#lvCol'),c1=$('#lvC1');
     const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
     if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move(document.querySelector('.hud .chart'),$('#lvC2'));move($('#adcard'),col);const ev=$('#evcard');if(ev){ev.removeAttribute('style');ev.scrollTop=0}this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
     else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
-    this.cur=l;B.classList.toggle('lay-live',l==='live');const b=$('#wLayout');if(b)b.textContent='Layout: '+(l==='live'?'BigCams':'Classic View');
+    this.cur=l;B.classList.toggle('lay-live',l==='live');B.classList.toggle('lay-tv',tv);const b=$('#wLayout');if(b)b.textContent='Layout: '+({live:'BigCams',retro:'Retro TV',classic:'Classic View'})[this.name];
     this.sync();if(l==='classic'){B.classList.remove('lv-alt');fitGlobe()}else B.classList.remove('palign');if(typeof events!=='undefined')events.show();this.face()},
   // card 2 takes turns: events, forecast, 7-day snowfall chart (whichever have something to show)
   face(step){const c2=$('#lvC2');if(!c2)return;const F=[];if($('#evcard').innerHTML.trim())F.push('f-ev');if($('#fcMini').innerHTML.trim())F.push('f-fc');if($('#bars')&&$('#bars').innerHTML.trim())F.push('f-ch');
@@ -1523,7 +1552,7 @@ const layout={cur:'classic',slots:[],
     $('#lvCur').textContent='';const rg=document.querySelector('#lvC1 .ring');const nr=!!rg&&rg.classList.contains('zero'),lb=$('#lifts');$('#lvC1').classList.toggle('nr',nr);$('#lvC1').classList.toggle('st',nr&&(!lb||lb.hidden||!lb.querySelector('.lb')));
     const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
-  if(t.id==='wLayout'){const n=layout.cur==='live'?'classic':'live';store.set('layout',n);layout.set(n)}
+  if(t.id==='wLayout'){const n=({classic:'live',live:'retro',retro:'classic'})[layout.name||'classic'];store.set('layout',n);layout.set(n)}
   else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});
 window.SG_LAYOUT=layout;setInterval(()=>layout.sync(),1000);setInterval(()=>layout.page(),6000);
 // startup: the UI stays hidden over the painting until the owner settings, data, fonts, painting and first webcam are in, then fades in once (max 6 s)

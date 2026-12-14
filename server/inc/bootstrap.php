@@ -164,6 +164,10 @@ function migrate(PDO $pdo): void {
         // events source per hill: {"whistler":"https://...","bigwhite":"resort","apex":false}; missing = default
         $pdo->exec("ALTER TABLE owners ADD COLUMN event_sources TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version = 10;");
     }
+    if ($v < 11) {
+        // screen layout: 'classic' or 'live' (big webcam left, ring/lifts/events/booking card right)
+        $pdo->exec("ALTER TABLE owners ADD COLUMN layout TEXT NOT NULL DEFAULT 'classic'; PRAGMA user_version = 11;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -333,7 +337,7 @@ function customer_config(array $o): array {
         'events' => (bool)$o['events'], 'eventDays' => (int)$o['event_days'],
         'eventCount' => (int)$o['event_count'] === 4 ? 4 : 2, 'eventScroll' => (bool)$o['event_scroll'],
         'adEvery' => (int)$o['ad_every'], 'camEvery' => (int)$o['cam_every'],
-        'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
+        'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe', 'layout' => $o['layout'] === 'live' ? 'live' : 'classic',
         'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],
         'swapEvery' => (int)$o['swap_every']];
     $hl = [];

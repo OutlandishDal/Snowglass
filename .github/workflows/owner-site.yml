@@ -3,6 +3,8 @@
 # Needs repository secrets IONOS_SFTP_HOST, IONOS_SFTP_USER, IONOS_SFTP_PASSWORD and, if
 # snowglasstv.com points to a folder rather than the top of the webspace, IONOS_SITE_DIR
 # (/snowglasstv, the folder chosen in IONOS; used when the secret is not set).
+# Optional SNOWGLASS_SETUP_KEY (16+ characters) unlocks setup.php?key=... on a fresh site, until the
+# first account is made; without it setup.php answers "Not found".
 # The database (data/), uploaded logos (files/<owner>/) and inc/config.php on the host are never touched.
 name: Deploy owner site
 on:
@@ -28,11 +30,14 @@ jobs:
           SFTP_USER: ${{ secrets.IONOS_SFTP_USER }}
           LFTP_PASSWORD: ${{ secrets.IONOS_SFTP_PASSWORD }}
           DIR: ${{ secrets.IONOS_SITE_DIR }}
+          SETUP_KEY: ${{ secrets.SNOWGLASS_SETUP_KEY }}
         run: |
           if [ -z "$HOST" ] || [ -z "$SFTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
             echo "::warning::IONOS secrets are not set yet; nothing uploaded."; exit 0; fi
           sudo apt-get install -y -qq lftp >/dev/null
           DIR="${DIR:-/snowglasstv}"
+          # setup.php only opens with this key, and only before the first account exists.
+          if [ -n "$SETUP_KEY" ]; then printf '%s' "$SETUP_KEY" > server/inc/setup-key.txt; fi
           lftp --env-password -u "$SFTP_USER" "sftp://$HOST" <<LFTP
           set sftp:auto-confirm yes
           set net:max-retries 3

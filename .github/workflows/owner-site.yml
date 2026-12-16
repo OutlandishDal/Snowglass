@@ -1,7 +1,8 @@
-# Uploads the owner site (server/) to the snowglass.ca web hosting at IONOS over SFTP,
+# Uploads the owner site (server/) to the snowglasstv.com web hosting at IONOS over SFTP,
 # whenever server/ changes on main (or when started by hand from the Actions tab).
 # Needs repository secrets IONOS_SFTP_HOST, IONOS_SFTP_USER, IONOS_SFTP_PASSWORD and, if
-# snowglass.ca points to a folder rather than the top of the webspace, IONOS_SITE_DIR (e.g. /snowglass).
+# snowglasstv.com points to a folder rather than the top of the webspace, IONOS_SITE_DIR
+# (/snowglasstv, the folder chosen in IONOS; used when the secret is not set).
 # The database (data/), uploaded logos (files/<owner>/) and inc/config.php on the host are never touched.
 name: Deploy owner site
 on:
@@ -31,7 +32,7 @@ jobs:
           if [ -z "$HOST" ] || [ -z "$SFTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
             echo "::warning::IONOS secrets are not set yet; nothing uploaded."; exit 0; fi
           sudo apt-get install -y -qq lftp >/dev/null
-          DIR="${DIR:-/}"
+          DIR="${DIR:-/snowglasstv}"
           lftp --env-password -u "$SFTP_USER" "sftp://$HOST" <<LFTP
           set sftp:auto-confirm yes
           set net:max-retries 3

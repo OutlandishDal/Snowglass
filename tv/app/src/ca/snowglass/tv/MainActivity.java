@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
     /**
      * Hold OK 3 s: options anyone can use. Guests can pause Snowglass until checkout (it then never
      * opens by itself; the owner's calendar or Reset turns it back on) or reload it if it looks wrong.
-     * When Snowglass auto-starts is the owner's choice, made at snowglass.ca (or here for a TV not
+     * When Snowglass auto-starts is the owner's choice, made at snowglasstv.com (or here for a TV not
      * added there yet).
      */
     private void showSettings() {
@@ -237,7 +237,7 @@ public class MainActivity extends Activity {
         d.show();
     }
 
-    /** Owner, TV not added at snowglass.ca yet: when Snowglass shows itself, set here. */
+    /** Owner, TV not added at snowglasstv.com yet: when Snowglass shows itself, set here. */
     private void showModes() {
         settingsOpen = true;
         final String[] modes = {"wake", "boot", "off"};
@@ -269,7 +269,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Owner menu, second page: the code an owner types at snowglass.ca to add this TV.
+     * Owner menu, second page: the code an owner types at snowglasstv.com to add this TV.
      * While it is open the app checks in every 10 s, so the TV confirms as soon as it is added.
      */
     private void showPairing() {
@@ -280,7 +280,7 @@ public class MainActivity extends Activity {
         msg.setTextColor(Color.WHITE);
         msg.setLineSpacing(0, 1.2f);
         final AlertDialog d = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Manage this TV at snowglass.ca")
+                .setTitle("Manage this TV at snowglasstv.com")
                 .setView(msg)
                 .setNegativeButton("Close", null)
                 .create();
@@ -289,10 +289,10 @@ public class MainActivity extends Activity {
             public void run() {
                 String name = Remote.tvName(MainActivity.this);
                 msg.setText(Remote.paired(MainActivity.this)
-                        ? "This TV is managed at snowglass.ca" + (name.isEmpty() ? "" : " as \u201c" + name + "\u201d") + ".\n\n"
+                        ? "This TV is managed at snowglasstv.com" + (name.isEmpty() ? "" : " as \u201c" + name + "\u201d") + ".\n\n"
                           + "Sign in there to change when Snowglass turns on, reset it, or connect your booking calendar. "
                           + "To move it to another account, remove it there first. Its code is " + Remote.pairCodeShown(MainActivity.this) + "."
-                        : "On your phone or computer, sign in at snowglass.ca, choose Add TV and enter this code:\n\n"
+                        : "On your phone or computer, sign in at snowglasstv.com, choose Add TV and enter this code:\n\n"
                           + "        " + Remote.pairCodeShown(MainActivity.this) + "\n\nThis box confirms here once it's added.");
             }
         };
@@ -308,7 +308,7 @@ public class MainActivity extends Activity {
                             public void run() {
                                 render.run();
                                 if (!was && Remote.paired(MainActivity.this))
-                                    Toast.makeText(MainActivity.this, "Added at snowglass.ca", Toast.LENGTH_LONG).show();
+                                    Toast.makeText(MainActivity.this, "Added at snowglasstv.com", Toast.LENGTH_LONG).show();
                                 if (reload) remoteChanged(true);
                                 if (d.isShowing()) handler.postDelayed(poll[0], 10000);
                             }

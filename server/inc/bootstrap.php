@@ -361,7 +361,7 @@ function customer_config(array $o): array {
 function page_head(string $title, ?array $u = null): void {
     $f = flash();
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?4">',
+        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?5">',
         '<link rel="icon" href="assets/icon.png"></head><body><header class="top"><a class="brand" href="./">',
         '<img class="wordmark" src="assets/logo.png" alt="Snowglass TV"></a>';
     if ($u) {

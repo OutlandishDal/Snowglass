@@ -33,6 +33,6 @@ page_head('Sign in');
     <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
     <button>Sign in</button>
   </form>
-  <p class="muted small">Forgot your password? Ask Snowglass for a new sign-in link.</p>
+  <p class="muted small">New here? <a href="signup.php">Create your free account</a>. Forgot your password? Ask Snowglass for a new sign-in link.</p>
 </section>
 <?php page_foot();

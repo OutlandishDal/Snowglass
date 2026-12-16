@@ -1465,7 +1465,7 @@ function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
 // phone remote: the options menu shows a QR code; the phone page (remote.html) sends commands through ntfy.sh, a free
 // public relay, on a random topic kept on this screen (no account, no server of ours). Owner key remote:false turns it off.
-const REMOTE_PAGE='https://outlandishdal.github.io/Snowglass/remote.html',RELAY='https://ntfy.sh/';
+const REMOTE_PAGE='https://tv.snowglasstv.com/remote.html',RELAY='https://ntfy.sh/';
 const remote={es:null,
   topic(){let t='';try{t=localStorage.getItem('sgRemote')||''}catch(e){}if(!/^sg-[a-z0-9]{20}$/.test(t)){const a=new Uint8Array(20);crypto.getRandomValues(a);t='sg-'+[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem('sgRemote',t)}catch(e){}}return t},
   link(){return REMOTE_PAGE+'#'+this.topic()},

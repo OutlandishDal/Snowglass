@@ -7,7 +7,7 @@ $CFG = [
     'data_dir'  => dirname(__DIR__) . '/data',            // SQLite database (keep it private)
     'files_dir' => dirname(__DIR__) . '/files',           // uploaded logos and QR codes (public)
     'site_url'  => 'https://snowglasstv.com',                 // this site, no trailing slash
-    'tv_page'   => 'https://outlandishdal.github.io/Snowglass/tv.html', // the page TVs show
+    'tv_page'   => 'https://tv.snowglasstv.com/tv.html', // the page TVs show
 ];
 if (is_file(__DIR__ . '/config.php')) {
     $over = require __DIR__ . '/config.php';

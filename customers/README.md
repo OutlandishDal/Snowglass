@@ -49,6 +49,6 @@ Alert sources are set in `scripts/update.py` (`alert` entry of that resort).
 This repository is public: put no email addresses, phone numbers or other personal details here.
 Keep the list of which owner has which id somewhere private.
 
-`layout`: `'retro'` (BigCams with the webcam inside an old wooden TV), `'classic'` (default: scene, globe or frame, condition tiles) or `'live'` (big webcam on the left; new-snow ring + lifts, events and the booking card stacked on the right). The screen's options menu can switch it (remembered on that screen), and `?layout=live` on the link overrides both.
+`layout`: `'retro'` (BigCams with the webcam inside an old wooden TV), `'classic'` (scene, globe or frame, condition tiles) or `'live'` (default, BigCams: big webcam on the left; new-snow ring + lifts, events and the booking card stacked on the right). The screen's options menu can switch it (remembered on that screen), and `?layout=live` on the link overrides both.
 
 `camsLabelled`: `{hillId: true|false}`. In the live webcam layout, a hill whose webcam pictures already show the cam's name (Big White) gets only the picture time on the bar under the webcam; other hills (Sun Peaks, Whistler, ...) also get the cam name on the left. Set this only to override the built-in setting.

@@ -82,6 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $bools = ['tour' => 'tour', 'events' => 'events', 'eventScroll' => 'event_scroll', 'alerts' => 'alerts'];
         foreach ($bools as $k => $col) if (isset($c[$k])) $set[$col] = $c[$k] ? 1 : 0;
         if (isset($c['eventCount'])) $set['event_count'] = (int)$c['eventCount'] === 4 ? 4 : 2;
+        if (isset($c['layout'])) $set['layout'] = in_array($c['layout'], ['live', 'retro', 'classic'], true) ? $c['layout'] : 'live';
         if (isset($c['look'])) $set['look'] = $c['look'] === 'frame' ? 'frame' : 'globe';
         if (isset($c['mapLogos'])) $set['map_logos'] = $c['mapLogos'] === 'both' ? 'both' : 'owner';
         if (array_key_exists('welcome', $c)) {
@@ -116,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $known = ['name', 'link', 'linkLabel', 'qrLabel', 'hill', 'hills', 'tour', 'logo', 'qr', 'welcome', 'welcomeSeconds',
             'hillLogos', 'adEvery', 'camEvery', 'maps', 'mapEvery', 'mapSeconds', 'mapLogos', 'look', 'events', 'eventCount',
-            'eventScroll', 'eventDays', 'alerts', 'swapEvery', 'eventSources'];
+            'eventScroll', 'eventDays', 'alerts', 'swapEvery', 'eventSources', 'layout'];
         $skipped = array_values(array_diff(array_keys($c), $known));
         // replace, then tidy up the pictures the account had before
         foreach (['logo', 'qr'] as $col) if (isset($set[$col]) && $o[$col] && $o[$col] !== $set[$col]) remove_file($o, $o[$col]);

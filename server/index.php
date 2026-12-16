@@ -72,8 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
         } elseif ($a === 'screen') {
-            $pdo->prepare('UPDATE owners SET look=?, welcome=?, welcome_text=?, welcome_seconds=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
-                ->execute([($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', empty($_POST['welcome']) ? 0 : 1,
+            $pdo->prepare('UPDATE owners SET layout=?, look=?, welcome=?, welcome_text=?, welcome_seconds=?, swap_every=?, ad_every=?, cam_every=?, updated_at=? WHERE id=?')
+                ->execute([in_array($_POST['layout'] ?? '', ['live', 'retro', 'classic'], true) ? $_POST['layout'] : 'live',
+                    ($_POST['look'] ?? '') === 'frame' ? 'frame' : 'globe', empty($_POST['welcome']) ? 0 : 1,
                     mb_substr(trim((string)($_POST['welcome_text'] ?? '')), 0, 40) ?: 'Welcome to',
                     max(2, min(60, (int)($_POST['welcome_seconds'] ?? 10))), max(5, min(300, (int)($_POST['swap_every'] ?? 18))),
                     max(0, min(20, (int)($_POST['ad_every'] ?? 3))), max(3, min(120, (int)($_POST['cam_every'] ?? 8))), time(), $oid]);
@@ -428,7 +429,11 @@ page_head($o['name'] ?: 'Your TVs', $u);
   <h2>Screen</h2>
   <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="screen">
     <div class="row">
-      <label>Webcam look<select name="look">
+      <label>Layout<select name="layout">
+        <option value="live" <?= ($o['layout'] ?? 'live') === 'live' ? 'selected' : '' ?>>BigCams (big webcam, cards beside it)</option>
+        <option value="retro" <?= ($o['layout'] ?? '') === 'retro' ? 'selected' : '' ?>>Retro TV (BigCams in an old wooden TV)</option>
+        <option value="classic" <?= ($o['layout'] ?? '') === 'classic' ? 'selected' : '' ?>>Classic (scene, globe or frame, tiles)</option></select></label>
+      <label>Webcam look <small>(Classic layout)</small><select name="look">
         <option value="globe" <?= $o['look'] !== 'frame' ? 'selected' : '' ?>>Snow globe</option>
         <option value="frame" <?= $o['look'] === 'frame' ? 'selected' : '' ?>>Picture frame (calmer)</option></select></label>
       <label>Panels take turns every <small>(seconds)</small><input type="number" name="swap_every" min="5" max="300" value="<?= (int)$o['swap_every'] ?>"></label>

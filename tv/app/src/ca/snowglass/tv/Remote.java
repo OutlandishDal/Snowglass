@@ -19,7 +19,7 @@ import java.net.URL;
 
 /**
  * Remote management from home, with no inbound connection to the box:
- * - settings: the owner site (snowglass.ca). The app checks in with its own random id and the
+ * - settings: the owner site (snowglasstv.com). The app checks in with its own random id and the
  *   pairing code it shows in the owner menu; once an owner adds the TV with that code, the site
  *   answers with this TV's settings. A TV not added to anyone still follows tv-config.json in the
  *   GitHub repo (how TVs were run before the owner site), and an added TV keeps its last settings
@@ -32,7 +32,7 @@ public class Remote {
     static final String BASE = "https://raw.githubusercontent.com/OutlandishDal/Snowglass/main/";
     static final String CONFIG = BASE + "tv-config.json";
     static final String LATEST = BASE + "tv/latest.json";
-    static final String SITE = "https://snowglass.ca/api/tv.php";
+    static final String SITE = "https://snowglasstv.com/api/tv.php";
     static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I
 
     /** This TV's own random id (made once, kept). */
@@ -48,7 +48,7 @@ public class Remote {
         return id;
     }
 
-    /** The code an owner types at snowglass.ca to add this TV, e.g. "K7P2QX" (shown as K7P-2QX). */
+    /** The code an owner types at snowglasstv.com to add this TV, e.g. "K7P2QX" (shown as K7P-2QX). */
     static synchronized String pairCode(Context c) {
         String code = prefs(c).getString("pairCode", null);
         if (code == null) {

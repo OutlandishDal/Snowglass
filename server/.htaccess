@@ -1,4 +1,4 @@
-# Snowglass owner site (snowglass.ca)
+# Snowglass owner site (snowglasstv.com)
 Options -Indexes
 DirectoryIndex index.php
 <IfModule mod_rewrite.c>

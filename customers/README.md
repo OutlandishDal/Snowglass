@@ -1,7 +1,7 @@
 # Owner branding
 
-Owners now manage their branding themselves at **https://snowglass.ca** (see `server/README.md`).
-The TV page reads it from there first; the folders below are the fallback when snowglass.ca can't be reached.
+Owners now manage their branding themselves at **https://snowglasstv.com** (see `server/README.md`).
+The TV page reads it from there first; the folders below are the fallback when snowglasstv.com can't be reached.
 
 Each owner gets a folder here named with a short id (letters, digits, dashes), for example `bwsc`.
 

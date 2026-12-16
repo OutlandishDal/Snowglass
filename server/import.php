@@ -61,7 +61,60 @@ function js_object(string $js): array {
 
 $done = []; $skipped = []; $err = '';
 $owners = db()->query('SELECT id, slug, name FROM owners ORDER BY name')->fetchAll();
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+/**
+ * Copies one rental's screen settings and pictures to another. Pictures are copied into the target's own
+ * folder (files/<TV id>/), so the two rentals never share a file. Not copied: the name, TV id, TVs and the
+ * booking calendar (iCal link, stays, checkout time, time zone, auto reset).
+ */
+function copy_owner(array $from, array $to): array {
+    $skip = ['id', 'slug', 'name', 'created_at', 'updated_at', 'ical_url', 'ical_stays', 'ical_fetched', 'ical_error',
+        'checkout_time', 'tz', 'auto_reset'];
+    $dir = cfg('files_dir');
+    if (!is_dir("$dir/{$to['slug']}")) mkdir("$dir/{$to['slug']}", 0755, true);
+    $cp = function (?string $f) use ($from, $to, $dir): ?string {
+        if (!$f || preg_match('~^https://~', $f)) return $f;
+        if (!preg_match('/^[a-z]+-[0-9a-f]+\.(png|jpg)$/', $f)) return null;
+        $src = "$dir/{$from['slug']}/$f";
+        if (!is_file($src)) return null;
+        $new = explode('-', $f)[0] . '-' . bin2hex(random_bytes(5)) . '.' . pathinfo($f, PATHINFO_EXTENSION);
+        if (!copy($src, "$dir/{$to['slug']}/$new")) throw new RuntimeException("Could not copy $f");
+        return $new;
+    };
+    $set = []; $done = [];
+    foreach ($from as $col => $v) if (!in_array($col, $skip, true) && !is_int($col)) $set[$col] = $v;
+    $set['logo'] = $cp($from['logo']); if ($set['logo']) $done[] = 'logo';
+    $set['qr'] = $cp($from['qr']); if ($set['qr']) $done[] = 'QR code';
+    $hl = [];
+    foreach (hill_logos($from) as $id => $f) if ($n = $cp($f)) { $hl[$id] = $n; $done[] = SG_HILLS[$id] . ' logo'; }
+    $set['hill_logos'] = json_encode($hl);
+    $mp = [];
+    foreach (owner_maps($from) as $id => $list) foreach ($list as $m) if ($n = $cp($m['file'])) {
+        $mp[$id][] = ['file' => $n, 'label' => $m['label']]; $done[] = SG_HILLS[$id] . ' map: ' . $m['label'];
+    }
+    $set['maps'] = json_encode($mp);
+    // the target's old pictures go
+    foreach (['logo', 'qr'] as $col) remove_file($to, $to[$col]);
+    foreach (hill_logos($to) as $f) remove_file($to, $f);
+    foreach (owner_maps($to) as $list) foreach ($list as $m) remove_file($to, $m['file']);
+    $set['updated_at'] = time();
+    $cols = implode(', ', array_map(fn($k) => "$k = ?", array_keys($set)));
+    db()->prepare("UPDATE owners SET $cols WHERE id = ?")->execute([...array_values($set), $to['id']]);
+    db()->prepare('UPDATE tvs SET reload = reload + 1 WHERE owner_id = ?')->execute([$to['id']]);
+    $done[] = 'layout, look, links, events and other settings';
+    return $done;
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'copy') {
+    check_csrf();
+    try {
+        $from = owner((int)($_POST['from'] ?? 0)); $o = owner((int)($_POST['o'] ?? 0));
+        if (!$from || !$o) throw new RuntimeException('Pick both rentals.');
+        if ($from['id'] === $o['id']) throw new RuntimeException('Pick two different rentals.');
+        $done = copy_owner($from, $o);
+    } catch (Throwable $e) {
+        $err = $e->getMessage();
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     try {
         $o = owner((int)($_POST['o'] ?? 0));
@@ -132,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = $e->getMessage();
     }
 }
-page_head('Import from repo', $u);
+page_head('Import and copy', $u);
 ?>
 <section class="card narrow">
   <h1>Import settings from the repo</h1>
@@ -144,6 +197,19 @@ page_head('Import from repo', $u);
   <form method="post"><?= csrf_field() ?>
     <label>Rental<select name="o"><?php foreach ($owners as $x): ?><option value="<?= (int)$x['id'] ?>"><?= h($x['name']) ?> (<?= h($x['slug']) ?>)</option><?php endforeach; ?></select></label>
     <button>Import</button>
+  </form>
+</section>
+<section class="card narrow">
+  <h2>Copy from another rental</h2>
+  <p class="muted">Gives a rental its own copy of another rental's screen: layout, look, logo, QR code, booking link, hill logos,
+    maps, events and timings. The pictures are copied into its own folder, so later changes to one don't touch the other.
+    Its name, TVs and booking calendar stay as they are.</p>
+  <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="copy">
+    <div class="row">
+    <label>Copy from<select name="from"><?php foreach ($owners as $x): ?><option value="<?= (int)$x['id'] ?>"><?= h($x['name']) ?> (<?= h($x['slug']) ?>)</option><?php endforeach; ?></select></label>
+    <label>To<select name="o"><?php foreach ($owners as $i => $x): ?><option value="<?= (int)$x['id'] ?>" <?= $i === 1 ? 'selected' : '' ?>><?= h($x['name']) ?> (<?= h($x['slug']) ?>)</option><?php endforeach; ?></select></label>
+    </div>
+    <button>Copy</button>
   </form>
 </section>
 <?php page_foot();

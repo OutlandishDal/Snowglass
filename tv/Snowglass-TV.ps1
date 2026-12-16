@@ -7,7 +7,7 @@
 
 param(
   [string]$TvIp = '',
-  [string]$Url = 'https://outlandishdal.github.io/Snowglass/tv.html',
+  [string]$Url = 'https://tv.snowglasstv.com/tv.html',
   [switch]$OpenOnly
 )
 

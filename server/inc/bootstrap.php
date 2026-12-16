@@ -7,7 +7,7 @@ $CFG = [
     'data_dir'  => dirname(__DIR__) . '/data',            // SQLite database (keep it private)
     'files_dir' => dirname(__DIR__) . '/files',           // uploaded logos and QR codes (public)
     'site_url'  => 'https://snowglasstv.com',                 // this site, no trailing slash
-    'tv_page'   => 'https://outlandishdal.github.io/Snowglass/tv.html', // the page TVs show
+    'tv_page'   => 'https://tv.snowglasstv.com/tv.html', // the page TVs show
 ];
 if (is_file(__DIR__ . '/config.php')) {
     $over = require __DIR__ . '/config.php';
@@ -163,6 +163,10 @@ function migrate(PDO $pdo): void {
     if ($v < 10) {
         // events source per hill: {"whistler":"https://...","bigwhite":"resort","apex":false}; missing = default
         $pdo->exec("ALTER TABLE owners ADD COLUMN event_sources TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version = 10;");
+    }
+    if ($v < 11) {
+        // screen layout: 'live' (BigCams, the default), 'retro' (BigCams in an old TV) or 'classic'
+        $pdo->exec("ALTER TABLE owners ADD COLUMN layout TEXT NOT NULL DEFAULT 'live'; PRAGMA user_version = 11;");
     }
 }
 
@@ -334,6 +338,7 @@ function customer_config(array $o): array {
         'eventCount' => (int)$o['event_count'] === 4 ? 4 : 2, 'eventScroll' => (bool)$o['event_scroll'],
         'adEvery' => (int)$o['ad_every'], 'camEvery' => (int)$o['cam_every'],
         'alerts' => (bool)$o['alerts'], 'look' => $o['look'] === 'frame' ? 'frame' : 'globe',
+        'layout' => in_array($o['layout'] ?? 'live', ['live', 'retro', 'classic'], true) ? ($o['layout'] ?? 'live') : 'live',
         'welcome' => $o['welcome'] ? $o['welcome_text'] : false, 'welcomeSeconds' => (int)$o['welcome_seconds'],
         'swapEvery' => (int)$o['swap_every']];
     $hl = [];

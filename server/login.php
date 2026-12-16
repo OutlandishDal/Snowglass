@@ -1,6 +1,5 @@
 <?php
 require __DIR__ . '/inc/bootstrap.php';
-if ((int)db()->query('SELECT COUNT(*) FROM users')->fetchColumn() === 0) redirect('setup.php');
 if (current_user()) redirect('./');
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

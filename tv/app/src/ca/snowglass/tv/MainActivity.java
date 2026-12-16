@@ -29,7 +29,7 @@ import android.widget.TextView;
  * from network drops and browser crashes, and always shows guests how to get to TV.
  */
 public class MainActivity extends Activity {
-    static final String URL = "https://outlandishdal.github.io/Snowglass/tv.html";
+    static final String URL = "https://tv.snowglasstv.com/tv.html";
     static final int NAVY = 0xFF0C1A2C;  // matches the page's welcome screen
     private FrameLayout root;
     private WebView web;
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
             private boolean leave(android.net.Uri u) {
                 String host = u.getHost();
                 String home = android.net.Uri.parse(loadedUrl == null ? URL : loadedUrl).getHost();
-                if (host != null && (host.endsWith("outlandishdal.github.io") || host.equals(home))) return false;
+                if (host != null && (host.endsWith("outlandishdal.github.io") || host.endsWith(".snowglasstv.com") || host.equals(home))) return false;
                 Toast.makeText(MainActivity.this, "Open on your phone: " + u, Toast.LENGTH_LONG).show();
                 return true;
             }
@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
                 if (web == null) return;
                 String u = web.getUrl(), h = u == null ? null : android.net.Uri.parse(u).getHost();
                 String home = android.net.Uri.parse(Remote.url(MainActivity.this)).getHost();
-                if (h == null || !(h.endsWith("outlandishdal.github.io") || h.equals(home))) return;
+                if (h == null || !(h.endsWith("outlandishdal.github.io") || h.endsWith(".snowglasstv.com") || h.equals(home))) return;
                 long until = Remote.pauseDays(MainActivity.this, days);
                 String day = new java.text.SimpleDateFormat("EEEE MMM d", java.util.Locale.CANADA).format(new java.util.Date(until));
                 Toast.makeText(MainActivity.this, "Snowglass is off until " + day + ". Open Snowglass from Apps to turn it back on.", Toast.LENGTH_LONG).show();

@@ -43,7 +43,10 @@ Owner emails, passwords and uploads live only on the host, never in this reposit
 
 `.github/workflows/owner-site.yml` uploads `server/` over SFTP when it changes on `main`.
 Set repository secrets `IONOS_SFTP_HOST`, `IONOS_SFTP_USER` and `IONOS_SFTP_PASSWORD`. snowglasstv.com
-points to the webspace folder `/snowglasstv`, the workflow's default (set `IONOS_SITE_DIR` only for another folder). Then open
-`https://snowglasstv.com/setup.php` once to make the admin account.
+points to the webspace folder `/snowglasstv`, the workflow's default (set `IONOS_SITE_DIR` only for another folder). To make the admin account on a
+fresh site, add a secret `SNOWGLASS_SETUP_KEY` (any random text, 16+ characters), run the deploy, then
+open `https://snowglasstv.com/setup.php?key=<that key>`. Without the key the page answers "Not found",
+and once any account exists it stays "Not found" and the key file on the host is deleted. Remove the
+secret afterwards.
 
 Local test: `php -S 127.0.0.1:8099 -t server` (put `<?php return ['site_url'=>'http://127.0.0.1:8099'];` in `server/inc/config.php`).

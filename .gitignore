@@ -4,3 +4,4 @@ server/inc/config.php
 server/data/*
 !server/data/.htaccess
 server/files/*/
+server/inc/setup-key.txt

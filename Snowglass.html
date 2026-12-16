@@ -1020,7 +1020,7 @@ var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{}
     this.n=(this.n||0)+1;const C=window.SG_CUSTOMER||{},ae=C.adEvery==null?3:+C.adEvery,ad=b.classList.contains('ad-rot')&&ae>0&&this.n%ae===0;
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
-    if(b.classList.contains('lay-live')){b.classList.toggle('lv-alt');events.show();layout.face(true);this.ride();return}
+    if(b.classList.contains('lay-live')){b.classList.toggle('lv-alt');events.show();requestAnimationFrame(()=>layout.page(false));layout.face(true);this.ride();return}
     if(events.side())events.show();else if(b.classList.contains('show-events'))events.hide();else events.show();this.ride()},
   ride(){const k=RIDERS[(this.ri=(this.ri==null?0:this.ri+1))%RIDERS.length];rideTrack('#ptrack','#rider',prints,this.ms,k)}};
 const events={i:0,t:0,on:false,
@@ -1069,7 +1069,7 @@ function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)&&R.lifts&&
   const firsts=S.filter(l=>l.o!=null).map(l=>l.o).sort((a,b)=>a-b);
   const fmt=m=>{const hh=Math.floor(m/60),mm=m%60;return(hh%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(hh<12?'am':'pm')};
   const head=run?`${run} of ${L.length} running`:sched?`${sched} due to run · waiting for today's report`:soon?`${soon} opening soon`:firsts.length?`Closed · first lift ${fmt(firsts[0])}`:'No lifts running';
-  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head}</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}"><i></i><span>${esc(l.name)}</span>${l.tag?`<em>${esc(l.tag)}</em>`:''}</div>`).join('')}</div>`}
+  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head}</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}"><i></i><span>${esc(l.name)}</span>${l.tag?`<em>${esc(l.tag)}</em>`:''}</div>`).join('')}</div>`;if(typeof layout!=='undefined')requestAnimationFrame(()=>layout.page(false))}
 let resort={};
 const numOr=v=>v==null||v===''||isNaN(+v)?null:+v;
 const normT=t=>t&&t.replace(/&#8451;?/g,'℃').replace(/&#8457;?/g,'℉').replace(/&amp;/g,'&').replace(/&#176;?/g,'°');
@@ -1584,10 +1584,12 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
   face(step){const c2=$('#lvC2');if(!c2)return;const F=[];if($('#evcard').innerHTML.trim())F.push('f-ev');if($('#fcMini').innerHTML.trim())F.push('f-fc');if($('#bars')&&[...document.querySelectorAll('#bars em')].some(e=>e.textContent.trim()))F.push('f-ch');
     if(step)this.k2=(this.k2||0)+1;const f=F.length?F[(this.k2||0)%F.length]:'';for(const c of['f-ev','f-fc','f-ch'])c2.classList.toggle(c,c===f);if(f==='f-ev')requestAnimationFrame(()=>events.fit())},
   // long lift lists page through, a few rows at a time
-  page(){if(this.cur!=='live'||document.body.classList.contains('lv-alt'))return;const L=$('#lifts'),g=L&&L.querySelector('.lbg');if(!g)return;const r=g.querySelector('.lb');if(!r)return;
-    const rowH=r.getBoundingClientRect().height+2,room=L.getBoundingClientRect().bottom-g.getBoundingClientRect().top,rows=Math.max(1,Math.floor(room/rowH)),n=g.children.length;
-    if(n<=rows){g.style.maxHeight='';g.scrollTop=0;this.pg=0;return}g.style.maxHeight=rows*rowH+'px';g.style.overflow='hidden';this.pg=((this.pg||0)+1)%Math.ceil(n/rows);
-    g.style.opacity=0;setTimeout(()=>{g.scrollTop=this.pg*rows*rowH;g.style.opacity=1},400)},
+  page(adv=true){if(this.cur!=='live'||document.body.classList.contains('lv-alt'))return;const L=$('#lifts'),g=L&&L.querySelector('.lbg');if(!g)return;const R=[...g.children];if(!R.length)return;
+    // whole rows only: show one page of lifts at a time (no scrolling, so a row is never cut in half)
+    R.forEach(e=>e.style.display='');g.style.maxHeight='';g.scrollTop=0;const lb=L.getBoundingClientRect().bottom,cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length);
+    let fit=R.filter(e=>e.getBoundingClientRect().bottom<=lb+1).length;fit=Math.max(cols,fit-fit%cols);
+    if(R.length<=fit){this.pg=0;return}const pages=Math.ceil(R.length/fit);this.pg=((this.pg||0)+(adv?1:0))%pages;const a=this.pg*fit;
+    const show=()=>R.forEach((e,k)=>e.style.display=k>=a&&k<a+fit?'':'none');if(!adv){show();return}R.forEach((e,k)=>{if(k>=fit)e.style.display='none'});g.style.opacity=0;setTimeout(()=>{show();g.style.opacity=1},400)},
   sync(){if(this.cur!=='live')return;const cam=$('#cam'),img=$('#lvImg'),u=cam&&cam.dataset.src;
     if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;$('#lvBg').src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML='';

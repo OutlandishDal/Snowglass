@@ -85,7 +85,7 @@ page_head('Admin', $u);
     <label>TV id <small>(short, e.g. sunpeakslodge)</small><input name="slug" required pattern="[a-z0-9][a-z0-9\-]{1,30}"></label>
     <button>Add rental</button>
   </form>
-  <p class="muted"><a href="import.php">Import a rental's settings from the repo</a> (customers/&lt;TV id&gt;/config.js and its pictures).</p>
+  <p class="muted"><a href="import.php">Import a rental's settings from the repo, or copy one rental's screen to another</a>.</p>
 </section>
 
 <section class="card">

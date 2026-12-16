@@ -51,3 +51,6 @@ button.link{background:none;color:var(--muted);padding:.3rem;font-weight:400;tex
 .hills{columns:3 180px;margin:0 0 1rem}.hills label{break-inside:avoid;margin-bottom:.35rem}
 table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.5rem .4rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}
 code,.code{font-family:ui-monospace,Consolas,monospace;background:#0b1426;padding:.1rem .35rem;border-radius:5px;word-break:break-all}
+
+.hero{text-align:center}.hero .hero-logo{max-width:420px;width:80%;height:auto;margin:.5rem auto 1rem;display:block}.hero p{max-width:46rem;margin:0 auto .8rem}.hero .actions{justify-content:center}
+.steps li{margin:.5rem 0;line-height:1.5}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}

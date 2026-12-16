@@ -1,7 +1,8 @@
 <?php
 // Owner dashboard: branding (logo, booking link + QR), hills, and the owner's TVs.
 require __DIR__ . '/inc/bootstrap.php';
-$u = require_user();
+$u = current_user();
+if (!$u) { require __DIR__ . '/home.php'; exit; }
 $pdo = db();
 
 // Which owner: your own; the admin can open any (?o=<id>).

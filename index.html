@@ -692,7 +692,7 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
 html.pre,html.pre body{background:#000!important}</style>
 <script>/* wall screens start on plain black (same as the TV app) and the whole screen fades in once when ready */
-(function(){const START_MODE = 'app';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
+(function(){const START_MODE = 'wallpaper';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
 try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catch(e){}
 if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre');r.classList.add('boot')})();</script>
 </head>
@@ -754,7 +754,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <section id="fc" hidden></section>
 <script>
 {
-const START_MODE = 'app';
+const START_MODE = 'wallpaper';
 const HILLS = [
  ['whistler','Whistler Blackcomb','BC','Coast Mountains',50.068,-122.948,1850],
  ['cypress','Cypress Mountain','BC','North Shore',49.396,-123.204,1200],

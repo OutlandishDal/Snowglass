@@ -2,8 +2,8 @@
 
 A snow globe snow report for BC and Alberta ski hills: resort snow reports, forecasts, lift status and webcams, with Open-Meteo weather as a fallback.
 
-- **Dashboard:** https://tv.snowglasstv.com/
-- **TV / wallpaper view:** https://tv.snowglasstv.com/tv.html
+- **TV view (BigCams), also the home page:** https://tv.snowglasstv.com/ (same as /tv.html; `index.html` is a copy of `tv.html`)
+- **All-hills dashboard:** https://tv.snowglasstv.com/Snowglass.html
 
 A GitHub Action (`.github/workflows/site.yml`) runs every 15 minutes, fetches the resort pages and weather with `scripts/update.py`, writes `resort-data.js` and `weather-data.js`, and republishes the site.
 

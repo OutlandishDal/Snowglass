@@ -688,6 +688,8 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 .ptrack.go .pout .roll{animation:rollOut var(--dur,18s) linear forwards}@keyframes rollOut{0%,86%{transform:translateY(0)}90%,99%{transform:translateY(-22px)}100%{transform:translateY(0)}}
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
+body.cam-off #lvImg,body.cam-off #lvBg,body.cam-off #cam{visibility:hidden}
+.lvoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;color:#dfe9f5;font:600 3.2vh 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-align:center;z-index:2;background:radial-gradient(circle,#13253c,#0a1524)}.lvoff[hidden]{display:none}.lvoff small{font-size:2vh;font-weight:400;opacity:.7}
 </style>
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
 html.pre,html.pre body{background:#000!important}</style>
@@ -737,7 +739,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
-      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvoff" id="lvOff" hidden>Webcam offline right now<small>back soon</small></span><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
@@ -833,7 +835,9 @@ const CAMS={bigwhite:{name:'Big White',labelled:true,base:'https://www.bigwhite.
   sunpeaks:{name:'Sun Peaks',base:'https://www.sunpeaksresort.com/sites/default/files/spr_website_data/webcams/',list:[['view of mt todd','Mt. Tod from Morrisey'],['sundance','Sundance'],['ele_view_of_morrisey','Elevation'],['ele_view_of_OSV','Base of OSV'],['Village Day Lodge Slopeside','Village Day Lodge'],['Village Clock Tower','Village Clock Tower'],['Valley','Valley']]},
   revelstoke:{name:'Revelstoke',base:'https://www.revelstokemountainresort.com/uploads/gnorm/',list:[['gnorm','Gnorm powder cam']]},
   whistler:{name:'Whistler',base:'',by:'Tourism Whistler',list:[['https://live7.brownrice.com/cam-images/whistlerpeak.jpg','Whistler Peak'],['https://live9.brownrice.com/cam-images/whistlerroundhouse.jpg','Roundhouse'],['https://streamer8.brownrice.com/cam-images/whistlerblackcomb.jpg','Rendezvous'],['https://streamer5.brownrice.com/cam-images/whistlersnowstack.jpg','Snow Ruler'],['https://live5.brownrice.com/cam-images/whistlervillagefitz.jpg',"Skier's Plaza"],['https://player.brownrice.com/snapshot/whistlervillage.jpg','Blackcomb Base'],['https://live9.brownrice.com/cam-images/whistlercreekside.jpg','Creekside'],['https://cdn.whistler.com/downloads/olympic_plaza.jpg','Olympic Plaza']]},
-  silverstar:{name:'SilverStar',base:'',list:[['https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/SnowCam.jpg','Pow Cam'],['https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/webcam.jpg','Village Cam']]}};
+  silverstar:{name:'SilverStar',base:'',list:[['https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/SnowCam.jpg','Pow Cam'],['https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/webcam.jpg','Village Cam']]},
+  // Mt Seymour's own public still (shown on mtseymour.ca/the-mountain/todays-conditions-hours). The camera turns clients away when busy ("maximum number of clients"), so it can be offline for a while
+  seymour:{name:'Mt Seymour',base:'',list:[['https://mysterypeak.mtseymour.ca/jpg/image.jpg','Mystery Peak']]}};
 const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},
   revelstoke:{report:'https://www.revelstokemountainresort.com/conditions/snow-report',forecast:'https://www.revelstokemountainresort.com/conditions/snow-report',by:'RWDI'},
   sunpeaks:{report:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',forecast:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',by:'Sun Peaks Resort'}};
@@ -1099,11 +1103,13 @@ const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',min
 function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').textContent;fitPlaque()}
 function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
+// a hill whose webcams all fail to load shows 'Webcam offline right now' (BigCams) instead of a broken picture
+const camOff={fail:{},set(on){document.body.classList.toggle('cam-off',on);const o=document.getElementById('lvOff');if(o)o.hidden=!on}};
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
-  if(!on)return;const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
+  if(!on){camOff.set(false);return}const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
   if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // load the next still off-screen, then fade it in so the globe never flashes empty
-    const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src===src){img.src=src}};pre.src=src}$('#camName').textContent=c.name+' webcam: '+it[1];
+    const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=/^https?:/.test(x[0])?x[0]:c.base+encodeURIComponent(x[0])+'.jpg';return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){state.camI++;camRender();return}camOff.set(true);img.src=src};pre.onload=(f=>()=>{if(img.dataset.src===src)camOff.set(false);f()})(pre.onload);pre.src=src}$('#camName').textContent=c.name+' webcam: '+it[1];
   $('#gTop').textContent=c.name.toUpperCase()+' · '+it[1].toUpperCase();$('#gName').textContent=it[1].toUpperCase();
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
   const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');plaqueLine();
@@ -1418,7 +1424,7 @@ const scene=(()=>{
 // ---------- controls ----------
 function cyc(on){state.cycling=on;$('#cycle').setAttribute('aria-pressed',on);clearInterval(state.timer);
   if(on)state.timer=setInterval(()=>{const pool=state.favs.length?hillsShown().filter(h=>state.favs.includes(h.id)):hillsShown();if(!pool.length)return;const i=pool.findIndex(h=>h.id===state.sel);select(pool[(i+1)%pool.length].id)},+$('#every').value*1000)}
-function step(dir){if(START_MODE==='wallpaper'&&TOUR.length>1){const i=TOUR.indexOf(state.sel);select(TOUR[(i+dir+TOUR.length)%TOUR.length]);tour.start();return}const a=hillsShown(),i=a.findIndex(h=>h.id===state.sel);select(a[(i+dir+a.length)%a.length].id)}
+function step(dir){if(START_MODE==='wallpaper'&&(TOUR.length>1||camsOnly())){const P=hillPool(),i=P.indexOf(state.sel);select(P[(i+dir+P.length)%P.length]);tour.start();return}if(START_MODE==='wallpaper'&&TOUR.length>1){const i=TOUR.indexOf(state.sel);select(TOUR[(i+dir+TOUR.length)%TOUR.length]);tour.start();return}const a=hillsShown(),i=a.findIndex(h=>h.id===state.sel);select(a[(i+dir+a.length)%a.length].id)}
 let wake=null;async function glance(on){document.body.classList.toggle('glance',on);
   try{if(on&&!document.fullscreenElement&&START_MODE==='app')await document.documentElement.requestFullscreen();if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
   try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');else if(wake){wake.release();wake=null}}catch(e){}
@@ -1436,7 +1442,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.c
   if(t.dataset.sort){state.sort=t.dataset.sort;store.set('sort',state.sort);render();return}
   if(t.classList.contains('row')){select(t.dataset.id);return}
   if(t.id==='camBtn')setView(state.view==='cam'?'scene':'cam');if(t.id==='camNext'||t.id==='camPrev'||t.id==='gNext'||t.id==='gPrev'){state.camI+=/Next/.test(t.id)?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart()}
-  if(t.id==='wPrev'||t.id==='wNext'||t.id==='hillPrev'||t.id==='hillNext'){const P=TOUR.length>1?TOUR:HILLS.map(h=>h.id),i=P.indexOf(state.sel),n=P[(i+(/Next/.test(t.id)?1:-1)+P.length)%P.length];select(n);store.set('wallsel',n);tour.start()}
+  if(t.id==='wPrev'||t.id==='wNext'||t.id==='hillPrev'||t.id==='hillNext'){const P=hillPool(),i=P.indexOf(state.sel),n=P[(i+(/Next/.test(t.id)?1:-1)+P.length)%P.length];select(n);store.set('wallsel',n);tour.start()}
   if(t.id==='wTour'){tour.on=!tour.on;tour.start()}
   if(t.id==='wView')setView(state.view==='cam'?'scene':'cam');
   if(t.id==='cycle')cyc(!state.cycling);if(t.id==='glance')glance(true);if(t.id==='exit')glance(false);if(t.id==='refresh')load(true)});
@@ -1454,6 +1460,14 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))retu
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&START_MODE==='app')document.body.classList.remove('glance')});
 // Wallpaper: tour a few hills (default Big White and Whistler), a new hill every 30 s, webcams every 5 s
 const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=>HILLS.some(h=>h.id===id));
+// Owner key camsOnly:true (or ?camsonly=1) keeps the hill rotation to mountains with live webcams (in CAMS). It never
+// empties the list: if none of the owner's hills has cams, it uses every hill that does.
+const camsOnly=()=>{const q=qs.get('camsonly');return q?q!=='0':(window.SG_CUSTOMER||{}).camsOnly===true};
+const camHills=()=>HILLS.map(h=>h.id).filter(id=>CAMS[id]);
+function camFilter(){if(!camsOnly())return;const L=TOUR.filter(id=>CAMS[id]);TOUR.splice(0,TOUR.length,...(L.length?L:camHills()))}
+camFilter();
+// hills the arrows and the phone remote step through
+const hillPool=()=>TOUR.length>1?TOUR:camsOnly()?camHills():HILLS.map(h=>h.id);
 // Owner branding for TVs in rentals: ?c=<id> loads the owner's settings, which set window.SG_CUSTOMER =
 // {name, logo, link, hill, hills, tour, qr, ...}. They come from the owner site (snowglasstv.com, where owners edit
 // them); if that can't be reached, from customers/<id>/config.js in this repo. A script (not JSON), so it
@@ -1475,7 +1489,7 @@ const remote={es:null,
   on(){return START_MODE==='wallpaper'&&(window.SG_CUSTOMER||{}).remote!==false&&qs.get('remote')!=='0'&&typeof EventSource!=='undefined'},
   start(){if(!this.on()||this.es)return;$('#mRemote').hidden=false;this.corner();try{this.es=new EventSource(RELAY+this.topic()+'/sse');this.es.onmessage=e=>{try{const m=JSON.parse(e.data).message||'';if(m.startsWith('c:'))this.cmd(m.slice(2))}catch(x){}}}catch(e){}},
   send(s){fetch(RELAY+this.topic(),{method:'POST',body:'s:'+JSON.stringify(s)}).catch(()=>{})},
-  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=(TOUR.length>1?TOUR:HILLS.map(x=>x.id));this.send({hill:h.name||'',id:h.id,view:state.view,layout:layout.name||layout.cur,canLayout:START_MODE==='wallpaper',tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
+  state(){const h=HILLS.find(x=>x.id===state.sel)||{},P=hillPool();this.send({hill:h.name||'',id:h.id,view:state.view,layout:layout.name||layout.cur,canLayout:START_MODE==='wallpaper',tour:!!tour.on,canTour:TOUR.length>1,map:!!trailMap.src(),cams:!!CAMS[state.sel],hills:P.map(id=>{const x=HILLS.find(y=>y.id===id);return[id,x?x.name:id]}),owner:(window.SG_CUSTOMER||{}).name||''})},
   cmd(c){const w=$('#welcome');if(w&&!w.hidden&&c!=='hello'){w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}
     if(c==='hello'){this.hide();note('Phone remote connected')}
     else if(c==='next'||c==='prev'){$(c==='next'?'#hillNext':'#hillPrev').click()}
@@ -1560,8 +1574,9 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
+    camFilter();
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());const hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
+      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
 const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
@@ -1611,7 +1626,7 @@ if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
   start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'Cycle mountains: On':'Cycle mountains: Off';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
 const camIdx={};
-if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(qs.get('cycle'))cyc(true);
+if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(camsOnly()&&!qs.get('hill')&&!CAMS[state.sel])state.sel=hillPool()[0];if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');

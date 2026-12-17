@@ -67,8 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // the start hill goes first, the rest keep the list order
             $hills = array_values(array_unique(array_merge([$hill], $hills)));
             $days = max(1, min(365, (int)($_POST['event_days'] ?? 21)));
-            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, events=?, event_days=?, event_count=?, event_scroll=?, alerts=?, updated_at=? WHERE id=?')
-                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $days, (int)($_POST['event_count'] ?? 2) === 4 ? 4 : 2, empty($_POST['event_scroll']) ? 0 : 1,
+            $pdo->prepare('UPDATE owners SET hills=?, hill=?, tour=?, cams_only=?, events=?, event_days=?, event_count=?, event_scroll=?, alerts=?, updated_at=? WHERE id=?')
+                ->execute([json_encode($hills), $hill, empty($_POST['tour']) ? 0 : 1, empty($_POST['cams_only']) ? 0 : 1, empty($_POST['events']) ? 0 : 1, $days, (int)($_POST['event_count'] ?? 2) === 4 ? 4 : 2, empty($_POST['event_scroll']) ? 0 : 1,
                     empty($_POST['alerts']) ? 0 : 1, time(), $oid]);
             bump_reload($oid);
             flash('Saved. Your TVs will show it within 10 minutes.');
@@ -337,11 +337,13 @@ page_head($o['name'] ?: 'Your TVs', $u);
   <h2>Hills</h2>
   <form method="post"><?= csrf_field() . $ou() ?><input type="hidden" name="action" value="hills">
     <p class="muted small">Guests step through these with the arrows on the remote.</p>
-    <div class="hills">
-      <?php foreach (SG_HILLS as $id => $nm): ?>
-        <label class="check"><input type="checkbox" name="hills[]" value="<?= $id ?>" <?= in_array($id, $hills, true) ? 'checked' : '' ?>> <?= h($nm) ?></label>
+    <label class="check"><input type="checkbox" name="cams_only" value="1" id="camsOnly" <?= ($o['cams_only'] ?? 1) ? 'checked' : '' ?>> Only mountains with live webcams <small class="muted">(the others don't have webcams yet, so their screens aren't finished)</small></label>
+    <div class="hills" id="hillPick">
+      <?php foreach (SG_HILLS as $id => $nm): $cam = in_array($id, SG_CAM_HILLS, true); ?>
+        <label class="check<?= $cam ? '' : ' nocam' ?>"><input type="checkbox" name="hills[]" value="<?= $id ?>" <?= in_array($id, $hills, true) ? 'checked' : '' ?>> <?= h($nm) ?><?= $cam ? ' <small class="muted">· webcams</small>' : '' ?></label>
       <?php endforeach; ?>
     </div>
+    <p class="muted small" id="camsNote" hidden>Hills without webcams are skipped on the TV while this is on. If none of your hills has webcams, the TV shows all the hills that do.</p>
     <div class="row">
       <label>Start on<select name="hill"><?php foreach (SG_HILLS as $id => $nm) echo '<option value="', $id, '"', $id === $o['hill'] ? ' selected' : '', '>', h($nm), '</option>'; ?></select></label>
       <label class="check"><input type="checkbox" name="tour" value="1" <?= $o['tour'] ? 'checked' : '' ?>> Change hill by itself every 30 seconds</label>
@@ -451,5 +453,5 @@ page_head($o['name'] ?: 'Your TVs', $u);
   </form>
 </section>
 <script src="assets/qrcode.js"></script>
-<script src="assets/app.js?2"></script>
+<script src="assets/app.js?3"></script>
 <?php page_foot();

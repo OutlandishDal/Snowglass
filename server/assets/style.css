@@ -54,3 +54,4 @@ code,.code{font-family:ui-monospace,Consolas,monospace;background:#0b1426;paddin
 
 .hero{text-align:center}.hero .hero-logo{max-width:420px;width:80%;height:auto;margin:.5rem auto 1rem;display:block}.hero p{max-width:46rem;margin:0 auto .8rem}.hero .actions{justify-content:center}
 .steps li{margin:.5rem 0;line-height:1.5}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hills.camsonly .nocam{opacity:.45}

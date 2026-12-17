@@ -25,6 +25,8 @@ const SG_HILLS = [
     'lakelouise' => 'Lake Louise', 'sunshine' => 'Sunshine Village', 'norquay' => 'Mt Norquay',
     'marmot' => 'Marmot Basin', 'nakiska' => 'Nakiska', 'castle' => 'Castle Mountain',
 ];
+// hills with live webcams on the TV page (CAMS in tv.html); keep the two lists in step
+const SG_CAM_HILLS = ['bigwhite', 'whistler', 'sunpeaks', 'silverstar', 'revelstoke'];
 const SG_MODES = [
     'wake' => 'Every time the TV turns on',
     'boot' => 'Only after a power cut or restart',
@@ -167,6 +169,10 @@ function migrate(PDO $pdo): void {
     if ($v < 11) {
         // screen layout: 'live' (BigCams, the default), 'retro' (BigCams in an old TV) or 'classic'
         $pdo->exec("ALTER TABLE owners ADD COLUMN layout TEXT NOT NULL DEFAULT 'live'; PRAGMA user_version = 11;");
+    }
+    if ($v < 12) {
+        // hill rotation only through mountains with live webcams (on by default: hills without cams aren't finished)
+        $pdo->exec("ALTER TABLE owners ADD COLUMN cams_only INTEGER NOT NULL DEFAULT 1; PRAGMA user_version = 12;");
     }
 }
 
@@ -334,6 +340,7 @@ function remove_file(array $o, ?string $f): void {
 function customer_config(array $o): array {
     $c = ['name' => $o['name'], 'link' => $o['link'], 'linkLabel' => $o['link_label'],
         'hill' => $o['hill'], 'hills' => owner_hills($o), 'tour' => (bool)$o['tour'],
+        'camsOnly' => (bool)($o['cams_only'] ?? 1),
         'events' => (bool)$o['events'], 'eventDays' => (int)$o['event_days'],
         'eventCount' => (int)$o['event_count'] === 4 ? 4 : 2, 'eventScroll' => (bool)$o['event_scroll'],
         'adEvery' => (int)$o['ad_every'], 'camEvery' => (int)$o['cam_every'],
@@ -361,7 +368,7 @@ function customer_config(array $o): array {
 function page_head(string $title, ?array $u = null): void {
     $f = flash();
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?5">',
+        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?6">',
         '<link rel="icon" href="assets/icon.png"></head><body><header class="top"><a class="brand" href="./">',
         '<img class="wordmark" src="assets/logo.png" alt="Snowglass TV"></a>';
     if ($u) {

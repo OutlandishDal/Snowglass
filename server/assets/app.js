@@ -33,3 +33,11 @@
     pv.src = URL.createObjectURL(f); pv.hidden = false; if (none) none.hidden = true;
   });
 })();
+
+// Hills card: with "Only mountains with live webcams" ticked, grey out the hills without webcams and show the note
+(function () {
+  var c = document.getElementById('camsOnly'), p = document.getElementById('hillPick'), n = document.getElementById('camsNote');
+  if (!c || !p) return;
+  function f() { p.classList.toggle('camsonly', c.checked); if (n) n.hidden = !c.checked; }
+  c.addEventListener('change', f); f();
+})();

@@ -8,6 +8,7 @@ window.SG_CUSTOMER = {
   qrLabel: 'Book your stay',
   hill: 'bigwhite',                                          // hill shown at start
   hills: ['bigwhite', 'whistler', 'sunpeaks'],               // hills the arrows step through
+  camsOnly: true,                                            // only mountains with live webcams (skips hills without cams)
   welcome: false,                                            // welcome screen is off (owner choice); 'Welcome to' shows it only with ?welcome=1
   welcomeSeconds: 10,
   hillLogos: { bigwhite: 'bigwhite-logo.png', sunpeaks: 'sunpeaks-logo.png', whistler: 'whistler-logo.png' },           // optional logo shown instead of a hill's name (file in this folder)

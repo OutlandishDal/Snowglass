@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'copy'
         $ints = ['adEvery' => 'ad_every', 'camEvery' => 'cam_every', 'mapEvery' => 'map_every', 'mapSeconds' => 'map_seconds',
             'welcomeSeconds' => 'welcome_seconds', 'eventDays' => 'event_days', 'swapEvery' => 'swap_every'];
         foreach ($ints as $k => $col) if (isset($c[$k]) && is_numeric($c[$k])) $set[$col] = (int)$c[$k];
-        $bools = ['tour' => 'tour', 'events' => 'events', 'eventScroll' => 'event_scroll', 'alerts' => 'alerts'];
+        $bools = ['tour' => 'tour', 'camsOnly' => 'cams_only', 'events' => 'events', 'eventScroll' => 'event_scroll', 'alerts' => 'alerts'];
         foreach ($bools as $k => $col) if (isset($c[$k])) $set[$col] = $c[$k] ? 1 : 0;
         if (isset($c['eventCount'])) $set['event_count'] = (int)$c['eventCount'] === 4 ? 4 : 2;
         if (isset($c['layout'])) $set['layout'] = in_array($c['layout'], ['live', 'retro', 'classic'], true) ? $c['layout'] : 'live';
@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'copy'
         }
         $known = ['name', 'link', 'linkLabel', 'qrLabel', 'hill', 'hills', 'tour', 'logo', 'qr', 'welcome', 'welcomeSeconds',
             'hillLogos', 'adEvery', 'camEvery', 'maps', 'mapEvery', 'mapSeconds', 'mapLogos', 'look', 'events', 'eventCount',
-            'eventScroll', 'eventDays', 'alerts', 'swapEvery', 'eventSources', 'layout'];
+            'eventScroll', 'eventDays', 'alerts', 'swapEvery', 'eventSources', 'layout', 'camsOnly'];
         $skipped = array_values(array_diff(array_keys($c), $known));
         // replace, then tidy up the pictures the account had before
         foreach (['logo', 'qr'] as $col) if (isset($set[$col]) && $o[$col] && $o[$col] !== $set[$col]) remove_file($o, $o[$col]);

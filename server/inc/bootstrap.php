@@ -26,7 +26,7 @@ const SG_HILLS = [
     'marmot' => 'Marmot Basin', 'nakiska' => 'Nakiska', 'castle' => 'Castle Mountain',
 ];
 // hills with live webcams on the TV page (CAMS in tv.html); keep the two lists in step
-const SG_CAM_HILLS = ['bigwhite', 'whistler', 'sunpeaks', 'silverstar', 'revelstoke'];
+const SG_CAM_HILLS = ['bigwhite', 'whistler', 'sunpeaks', 'silverstar', 'revelstoke', 'seymour'];
 const SG_MODES = [
     'wake' => 'Every time the TV turns on',
     'boot' => 'Only after a power cut or restart',

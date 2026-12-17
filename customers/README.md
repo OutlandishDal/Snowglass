@@ -13,7 +13,7 @@ customers/<id>/logo.png    light logo on a transparent background (about 900 x 1
 The owner's TV opens `https://tv.snowglasstv.com/tv.html?c=<id>`.
 
 Settings in `config.js`: `name`, `logo`, `link` (opened by the logo), `linkLabel`, `hill` (start hill),
-`hills` (hills the arrows step through), `tour` (change hill on its own), `camsOnly` (true = the hills rotation only uses mountains with live webcams: Big White, Whistler, Sun Peaks, SilverStar, Revelstoke; if none of `hills` has cams, every cam hill is used), `qr` (optional QR code image of the link, shown on TVs; make one with any QR generator) and `qrLabel`.
+`hills` (hills the arrows step through), `tour` (change hill on its own), `camsOnly` (true = the hills rotation only uses mountains with live webcams: Big White, Whistler, Sun Peaks, SilverStar, Revelstoke, Mt Seymour; if none of `hills` has cams, every cam hill is used), `qr` (optional QR code image of the link, shown on TVs; make one with any QR generator) and `qrLabel`.
 
 `remote`: true/false (default true): Options → Phone remote shows a QR code; guests scan it to switch mountains, scene/webcams, webcams, the trail map and the tour from their phone (remote.html, relayed through the free public ntfy.sh service on a random code kept on that screen).
 

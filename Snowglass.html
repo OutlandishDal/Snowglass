@@ -223,6 +223,7 @@ body.wall .liftboard:not([hidden]){display:block;position:absolute;left:27vw;top
   opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .lbh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,220,160,.14);padding-bottom:.5vh;margin-bottom:.7vh;letter-spacing:1.5px}
 .lbh b{font-size:clamp(13px,1.7vh,20px);color:#ffd27a;opacity:.85}.lbh span{font-size:clamp(11px,1.35vh,16px);opacity:.75;letter-spacing:.5px}
+.lbu{font-size:clamp(9px,1.1vh,12px);opacity:.5;letter-spacing:.04em;margin-top:.5vh;text-align:right}
 .lbg{display:grid;grid-template-columns:1fr 1fr;gap:.45vh 1.2vw}
 .lb{display:flex;align-items:center;gap:.5vw;font-size:clamp(11px,1.4vh,16px);white-space:nowrap;overflow:hidden;letter-spacing:.3px;opacity:.9}
 .lb span{overflow:hidden;text-overflow:ellipsis}
@@ -891,11 +892,12 @@ function parseLifts(t,id){if(!t||!LIFTS[id])return null;t=normT(t).replace(/’/
   // the board's own "last updated" date, so yesterday's statuses are not shown as today's
   let asof=null;{const now=new Date(),ref={y:now.getFullYear(),m:now.getMonth()};const a=t.match(/Last Updated:?\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})/i),b=t.match(/Printable Grooming Map\s+(\d{4})-(\d\d)-(\d\d)/);
     if(a)asof=seasonDate(a[1],a[2],ref);else if(b)asof=ymd(+b[1],+b[2]-1,+b[3]);else if(id==='sunpeaks')asof='live'}
+  const tm=t.match(/Last Updated:?[^:]{0,40}?(\d{1,2}:\d\d\s?[AP]M)/i),at=tm?tm[1].replace(/\s/g,'').toLowerCase():null;
   // each lift's text runs from its name to the next lift's name: status = first status word in it
   const hits=[],st0=Math.max(0,t.search(/Last Updated|Printable Grooming Map|Lift Status Lift Name/i));LIFTS[id].forEach(([n,k])=>{const i=t.indexOf(k||n,st0);if(i>=0)hits.push({n,i,k:k||n})});hits.sort((a,b)=>a.i-b.i);
   const out=hits.map((h,j)=>{const seg=t.slice(h.i+h.k.length,j+1<hits.length?hits[j+1].i:h.i+260),sm=seg.match(ST),b=((sm||[])[1]||'').toLowerCase();
     const od=seg.match(/Opening\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})\b/i),tbc=/to be confirmed|Opening (?:Winter|Spring|Summer|TBD|TBC)/i.test(seg);
-    return{name:h.n,st:/^open/.test(b)?'open':/stand|hold|delay/.test(b)?'hold':'closed',seg:sm?seg.slice(0,sm.index+sm[0].length+40):seg,od:od?[od[1],od[2]]:null,tbc,asof}});
+    return{name:h.n,st:/^open/.test(b)?'open':/stand|hold|delay/.test(b)?'hold':'closed',seg:sm?seg.slice(0,sm.index+sm[0].length+40):seg,od:od?[od[1],od[2]]:null,tbc,asof,at}});
   const ord=LIFTS[id].map(x=>x[0]);out.sort((a,b)=>ord.indexOf(a.name)-ord.indexOf(b.name));return out.length?out:null}
 const hm2min=s=>{const m=s&&s.match(/(\d{1,2})(?::(\d\d))?\s?([ap]m)/i);if(!m)return null;let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;return h*60+(+m[2]||0)};
 const hillNow=h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':');return +p[0]*60+ +p[1]};
@@ -918,8 +920,9 @@ function parseLiftJson(t){let j;try{j=JSON.parse(t)}catch(e){return null}const L
   const h12=x=>{const m=String(x||'').match(/^(\d{1,2}):(\d\d)/);if(!m)return'';const h=+m[1];return(h%12||12)+':'+m[2]+(h<12?'am':'pm')};
   const src=L.map(l=>l.sourceLastUpdated).filter(Boolean).sort().pop()||j.generated;let asof=null;
   if(src){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(src)).forEach(x=>p[x.type]=x.value);asof=ymd(+p.year,+p.month-1,+p.day)}
+  const at=src?new Date(src).toLocaleTimeString('en-US',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase():null;
   return L.map(l=>{const b=String(l.status||'').toLowerCase(),o=h12(l.openTime),c=h12(l.closeTime);
-    return{name:String(l.name||'').replace(/\s+-\s+/,' '),st:/^open/.test(b)?'open':/hold|stand|delay|wind/.test(b)?'hold':/sched|expect|anticip/.test(b)?'sched':'closed',seg:o&&c?o+' - '+c:'',od:null,tbc:false,asof,mtn:l.mountain||''}})
+    return{name:String(l.name||'').replace(/\s+-\s+/,' '),st:/^open/.test(b)?'open':/hold|stand|delay|wind/.test(b)?'hold':/sched|expect|anticip/.test(b)?'sched':'closed',seg:o&&c?o+' - '+c:'',od:null,tbc:false,asof,at,mtn:l.mountain||''}})
     .sort((a,b)=>a.mtn.localeCompare(b.mtn))}
 // ---------- per-hill extras: events calendar and the resort's alert bar (raw HTML saved by the data jobs) ----------
 const SITE_BASE={bigwhite:'https://www.bigwhite.com',sunpeaks:'https://www.sunpeaksresort.com'};
@@ -1069,7 +1072,11 @@ function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)&&R.lifts&&
   const firsts=S.filter(l=>l.o!=null).map(l=>l.o).sort((a,b)=>a-b);
   const fmt=m=>{const hh=Math.floor(m/60),mm=m%60;return(hh%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(hh<12?'am':'pm')};
   const head=run?`${run} of ${L.length} running`:sched?`${sched} due to run · waiting for today's report`:soon?`${soon} opening soon`:firsts.length?`Closed · first lift ${fmt(firsts[0])}`:'No lifts running';
-  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head}</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}"><i></i><span>${esc(l.name)}</span>${l.tag?`<em>${esc(l.tag)}</em>`:''}</div>`).join('')}</div>`;if(typeof layout!=='undefined')requestAnimationFrame(()=>layout.page(false))}
+  el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head}</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}"><i></i><span>${esc(l.name)}</span>${l.tag?`<em>${esc(l.tag)}</em>`:''}</div>`).join('')}</div>${liftUpd(h,R,L)}`;if(typeof layout!=='undefined')requestAnimationFrame(()=>layout.page(false))}
+// when the lift board was last updated: the resort's own time if it gives one, else when we fetched it; date added if not today
+function liftUpd(h,R,L){const tz=h.reg==='AB'?'America/Edmonton':'America/Vancouver',x=L.find(l=>l.at)||L[0],dt=hillDate(h);let t=x.at,d=typeof x.asof==='number'?x.asof:null;
+  if(!t&&R.fetched){const w=new Date(R.fetched),p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(w).forEach(q=>p[q.type]=q.value);d=ymd(+p.year,+p.month-1,+p.day);t=w.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase()}
+  if(!t)return'';const day=d&&d!==dt.n?MON[Math.floor(d/100)%100-1].replace(/^./,c=>c.toUpperCase())+' '+d%100+', ':'';return`<div class="lbu">Updated ${day}${t}</div>`}
 let resort={};
 const numOr=v=>v==null||v===''||isNaN(+v)?null:+v;
 const normT=t=>t&&t.replace(/&#8451;?/g,'℃').replace(/&#8457;?/g,'℉').replace(/&amp;/g,'&').replace(/&#176;?/g,'°');
@@ -1586,7 +1593,7 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
   // long lift lists page through, a few rows at a time
   page(adv=true){if(this.cur!=='live'||document.body.classList.contains('lv-alt'))return;const L=$('#lifts'),g=L&&L.querySelector('.lbg');if(!g)return;const R=[...g.children];if(!R.length)return;
     // whole rows only: show one page of lifts at a time (no scrolling, so a row is never cut in half)
-    R.forEach(e=>e.style.display='');g.style.maxHeight='';g.scrollTop=0;const lb=L.getBoundingClientRect().bottom,cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length);
+    R.forEach(e=>e.style.display='');g.style.maxHeight='';g.scrollTop=0;const u=L.querySelector('.lbu'),lb=L.getBoundingClientRect().bottom-(u?u.offsetHeight+parseFloat(getComputedStyle(u).marginTop):0),cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length);
     let fit=R.filter(e=>e.getBoundingClientRect().bottom<=lb+1).length;fit=Math.max(cols,fit-fit%cols);
     if(R.length<=fit){this.pg=0;return}const pages=Math.ceil(R.length/fit);this.pg=((this.pg||0)+(adv?1:0))%pages;const a=this.pg*fit;
     const show=()=>R.forEach((e,k)=>e.style.display=k>=a&&k<a+fit?'':'none');if(!adv){show();return}R.forEach((e,k)=>{if(k>=fit)e.style.display='none'});g.style.opacity=0;setTimeout(()=>{show();g.style.opacity=1},400)},

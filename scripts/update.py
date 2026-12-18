@@ -19,6 +19,9 @@ def text(h, anchor='', maxlen=6000):
     # status shown only as icons (Sun Peaks lift table): turn them into words before stripping tags
     h = re.sub(r'<span class="icon-open"></span>', ' Open ', h)
     h = re.sub(r'<span class="icon-close"></span>', ' Closed ', h)
+    # Big White marks standby lifts only with a yellow triangle (div class slow_zone_icon) and still says "Open" in words
+    h = re.sub(r'(?s)(<div class="[^"]*\bslow_zone_icon\b[^"]*">)(.*?)(</div>)',
+               lambda m: m.group(1) + re.sub(r'\bOpen\b', 'Standby', m.group(2)) + m.group(3), h)
     h = re.sub(r'<[^>]+>', ' ', h)
     h = re.sub(r'\s+', ' ', html.unescape(h)).strip()
     if anchor:

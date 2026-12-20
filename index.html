@@ -500,6 +500,10 @@ body.wall .harr:hover,body.wall .harr:focus-visible{opacity:1;background:rgba(92
 body.wall.portrait .hrow{justify-content:center}
 body.wall .wbar #wPrev,body.wall .wbar #wNext{display:none}
 /* options menu top left (three lines) beside the Snowglass logo, which has no box behind it */
+.sgclock{display:none}
+body.wall:not(.portrait) .sgclock{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);top:1.6vh;height:clamp(28px,7.4vh,84px);z-index:8;pointer-events:none;color:#f4f8fc;font:600 clamp(22px,5.6vh,64px)/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.65),0 0 2px rgba(0,0,0,.5);white-space:nowrap}
+.sgclock small{font-size:.42em;font-weight:600;letter-spacing:.12em;margin-left:.3em;align-self:flex-end;padding-bottom:.32em;opacity:.85}
+body.wall.os:not(.portrait) .sgclock{top:4.2vh}body.wall.has-alert:not(.portrait) .sgclock,body.wall.os.has-alert:not(.portrait) .sgclock{top:calc(var(--ab,6vh) + 1.6vh)}
 .sgmenu{display:none}
 body.wall .sgmenu{display:flex;align-items:center;gap:1vw;position:absolute;left:2vw;top:1.6vh;z-index:8}
 body.wall.os:not(.portrait) .sgmenu{left:3.2vw;top:4.2vh}body.wall.has-alert:not(.portrait) .sgmenu{top:7.6vh}body.wall.os.has-alert:not(.portrait) .sgmenu{top:8.6vh}body.wall.has-alert:not(.portrait) .sgmenu,body.wall.os.has-alert:not(.portrait) .sgmenu{top:calc(var(--ab,6vh) + 1.6vh)}
@@ -723,6 +727,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
     <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
+    <div class="sgclock" id="sgClock" aria-label="Current time"></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
     <div class="note" id="note"></div>
@@ -1680,6 +1685,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.dat
 // TV coming back on (or the page shown again): always the main screen, no map or big webcam left over; the next map comes a full mapEvery later
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;trailMap.hide();clearTimeout(trailMap.t);if(START_MODE==='wallpaper'&&window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()});
 }
+</script>
+<script>
+/* Clock, top middle of the TV screen: the screen's own local time, redrawn on each new minute */
+(function(){var el=document.getElementById('sgClock');if(!el)return;
+function draw(){var d=new Date(),h=d.getHours(),m=d.getMinutes();el.innerHTML=(h%12||12)+':'+(m<10?'0':'')+m+'<small>'+(h<12?'AM':'PM')+'</small>';return d}
+function tick(){var d=draw();setTimeout(tick,60300-d.getSeconds()*1000-d.getMilliseconds())}
+tick();document.addEventListener('visibilitychange',function(){if(!document.hidden)draw()})})();
 </script>
 </body>
 </html>

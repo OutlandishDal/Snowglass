@@ -871,7 +871,8 @@ function parseSunPeaks(t){if(!t)return{};t=normT(t);
 const LIFTS={bigwhite:[["Lara's Gondola"],['Bullet Express'],['Ridge Rocket Express'],['Plaza Quad'],['Beginner Area Lifts','Beginner Area'],['Black Forest Express'],['Snow Ghost Express'],['Gem Lake Express'],['Powder Quad'],['Alpine T-Bar'],['Cliff Chair'],['Falcon Double','Falcon'],['TELUS Park Chair','TELUS Park'],['Tube Park Lift','Tube Park']],
   revelstoke:[['Revelation Gondola (lower)','Revelation Lodge to Village Base'],['Revelation Gondola (upper)','Stoke Base to Revelation Lodge'],['Stoke Chair'],['Ripper Chair'],['Stellar Chair']],
   sunpeaks:[['Sundance Express','Sundance Express Chairlift'],['Sunburst Express','Sunburst Express Chairlift'],['Morrisey Express','Morrisey Express Chairlift'],['West Bowl Express','West Bowl Express Chairlift'],['Burfield','Burfield Chairlift'],['Crystal','Crystal Chairlift'],['Elevation','Elevation Chairlift'],['Orient','Orient Chairlift'],['Morrisey Platter'],['Village Platter'],['Learning Zone Carpet'],['Upper Carpet'],['Lower Carpet']]};
-const ST=/\b(Open|Opened|Closed|Standby|Stand-by|On Hold|Hold|Delayed|Scheduled|Expected)\b/i;
+// "Closed 4 PM Dec 24" is an early-closing note, not the lift's status
+const ST=/\b(Open|Opened|Closed(?!\s+(?:at\s+|from\s+)?\d)|Standby|Stand-by|On Hold|Hold|Delayed|Scheduled|Expected)\b/i;
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],DOW=['sun','mon','tue','wed','thu','fri','sat'];
 const ymd=(y,m,d)=>y*10000+(m+1)*100+d;
 // "December 9" / "Dec 9" -> yyyymmdd in the season (Dec in this year, Jan-Apr next year)
@@ -882,13 +883,20 @@ function hillDate(h,add=0){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:
 const DAYRX=/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\.?(?:\s*(-|–|&|and|to)\s*(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\.?)?/i;
 function daySet(m){const a=DOW.indexOf(m[1].slice(0,3).toLowerCase());if(!m[3])return[a];const b=DOW.indexOf(m[3].slice(0,3).toLowerCase());if(/&|and/i.test(m[2]))return[a,b];const s=[];for(let i=a;;i=(i+1)%7){s.push(i);if(i===b)break}return s}
 // which of the lift's listed hours apply on a date: a dated line beats "starting <date>", which beats day-of-week, which beats plain hours
+// "December 18th - January 2nd: 9:15am - 8:00pm" only counts inside those dates; "Closed 4 PM Dec 24 & 31" ends those days early
+const isMon=s=>MON.includes(String(s).slice(0,3).toLowerCase());
 function hoursOn(seg,dt){const RX=/(\d{1,2}(?::\d\d)?\s?[ap]m)\s*(?:-|–|to)\s*(\d{1,2}(?::\d\d)?\s?[ap]m)/gi,all=[...seg.matchAll(RX)];let best=null,bp=-1;
   all.forEach((r,i)=>{const end=i+1<all.length?all[i+1].index:seg.length,ctx=seg.slice(r.index+r[0].length,end).slice(0,40);let p=0;
-    const st=ctx.match(/starting\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})/i),dd=!st&&ctx.match(/^\W*([A-Za-z]{3,9})\.?\s+(\d{1,2})\b/),dw=ctx.match(DAYRX);
-    if(st){if(dt.n<seasonDate(st[1],st[2],dt))return;p=2}
+    const pre=seg.slice(i?all[i-1].index+all[i-1][0].length:0,r.index),rg=pre.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|–|to|until)\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*:?\s*$/i);
+    const st=ctx.match(/starting\s+([A-Za-z]{3,9})\.?\s+(\d{1,2})/i),dd=!st&&ctx.match(/^\W*([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/),dw=ctx.match(DAYRX);
+    if(rg&&isMon(rg[1])&&isMon(rg[3])){const a=seasonDate(rg[1],rg[2],dt),b=seasonDate(rg[3],rg[4],dt);if(dt.n<a||dt.n>b)return;p=3}
+    else if(st){if(dt.n<seasonDate(st[1],st[2],dt))return;p=2}
     else if(dd&&MON.includes(dd[1].slice(0,3).toLowerCase())){if(seasonDate(dd[1],dd[2],dt)!==dt.n)return;p=3}
     else if(dw&&ctx.trim().search(DAYRX)<3){if(!daySet(dw).includes(dt.dow))return;p=1}
     if(p>bp){bp=p;best={from:r[1],to:r[2]}}});
+  if(best)for(const c of seg.matchAll(/Clos(?:ed|es|ing)\s+(?:at\s+)?(\d{1,2}(?::\d\d)?\s?[ap]\.?m)\.?\s+(?:on\s+)?([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?((?:\s*(?:&|,|and)\s*\d{1,2}(?:st|nd|rd|th)?)*)/gi)){
+    if(!isMon(c[2]))continue;const days=[c[3],...(c[4].match(/\d{1,2}/g)||[])];
+    if(days.some(d=>seasonDate(c[2],d,dt)===dt.n))best={from:best.from,to:c[1].replace(/\./g,'')}}
   return best}
 function parseLifts(t,id){if(!t||!LIFTS[id])return null;t=normT(t).replace(/’/g,"'");
   // the board's own "last updated" date, so yesterday's statuses are not shown as today's
@@ -943,8 +951,12 @@ function parseEvents(h,id){if(!h)return null;const d=new DOMParser().parseFromSt
     out.push({title,url:abs(a.getAttribute('href')),start:st.textContent.trim(),end:(en?.textContent||'').trim(),body:body.length>170?body.slice(0,165).replace(/\s\S*$/,'')+'…':body,full:body.slice(0,900),img:abs(img&&img.getAttribute('src'))})});
   return out.length?out:null}
 function parseAlert(h){if(!h)return null;const d=new DOMParser().parseFromString(h,'text/html'),bar=d.querySelector('.notice_bar');if(!bar)return null;
-  const t=bar.textContent.trim().replace(/\s+/g,' ');if(!t)return null;const c=[...bar.querySelectorAll('[class]')].map(e=>e.className).join(' ').match(/\b(Red|Orange|Pink|Blue|Green|Light_Blue|Lime)\b/);
-  const a=bar.querySelector('a[href]');return{text:t,color:c?c[1]:'Red',link:a?a.href:''}}
+  const t=bar.textContent.trim().replace(/\s+/g,' ');if(!t)return null;
+  // the colour is a class on the bar's own wrapper divs (Big White: <div class="Red">); classes on links or text inside are ignored, and red is the default like on the resort site
+  const C={red:'Red',orange:'Orange',pink:'Pink',blue:'Blue',green:'Green',light_blue:'Light_Blue',lime:'Lime'};let color=null;
+  for(let e=bar;e&&!color;e=e.firstElementChild){if(!/^(DIV|SECTION|P)$/.test(e.tagName)&&e!==bar)break;
+    for(const k of String(e.getAttribute('class')||'').replace(/light[\s_-]+blue/i,'light_blue').toLowerCase().split(/\s+/))if(C[k]){color=C[k];break}}
+  const a=bar.querySelector('a[href]');return{text:t,color:color||'Red',link:a?a.href:''}}
 // events source per hill. Defaults below; an owner profile can override any hill with eventSources:{hillId:'https://…'} (false = no events).
 // 'resort' = the resort calendar saved by the data jobs. A URL may be a JSON list (Tourism Whistler format, or [{title,start,end,url,img,body}]) or an iCal (.ics) feed.
 // The page reads a URL directly when the site allows it; otherwise the data jobs save a copy (resort-data.js _events) that is used instead.

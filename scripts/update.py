@@ -22,6 +22,11 @@ def text(h, anchor='', maxlen=6000):
     # Big White marks standby lifts only with a yellow triangle (div class slow_zone_icon) and still says "Open" in words
     h = re.sub(r'(?s)(<div class="[^"]*\bslow_zone_icon\b[^"]*">)(.*?)(</div>)',
                lambda m: m.group(1) + re.sub(r'\bOpen\b', 'Standby', m.group(2)) + m.group(3), h)
+    # Big White gives some running lifts only a green icon (div class open_icon) and a note such as
+    # "Opening times may vary pending conditions": put the icon's word in front of the note
+    h = re.sub(r'(?s)(<div class="[^"]*\b(open|closed)_icon\b[^"]*">(?:(?!</div>).)*?<i>)((?:(?!</div>).)*?)(</i>)',
+               lambda m: m.group(0) if re.search(r'\b(Open|Opened|Closed|Standby|Stand-by|Hold|Delayed)\b', m.group(3), re.I)
+               else m.group(1) + m.group(2).title() + ' - ' + m.group(3) + m.group(4), h)
     h = re.sub(r'<[^>]+>', ' ', h)
     h = re.sub(r'\s+', ' ', html.unescape(h)).strip()
     if anchor:

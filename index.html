@@ -671,7 +671,10 @@ body.wall.lay-live .lvcol>.adcard .adin{padding:1vh 1vw;gap:1vw}body.wall.lay-li
 body.wall.lay-live .lvcol>.adcard .adtx b{font-size:clamp(11px,2.3vh,24px)}body.wall.lay-live .lvcol>.adcard .adlogo{max-height:4.4vh}
 .lvpill,.lvcam,.lvcol{display:none}
 .moff{display:flex;flex-direction:column;gap:.6vh;padding:.6vh .4vw 0;border-top:1px solid rgba(255,255,255,.15);margin-top:.6vh}
-.moff[hidden]{display:none}.moff span{font-size:clamp(11px,1.9vh,18px);line-height:1.3;color:#eaf3fb;opacity:.9;max-width:30vw}
+.moff[hidden]{display:none}
+body.wall .mpop button.wv.mhk{display:flex;align-items:center;gap:.7vw}.mhk i{flex:none;width:clamp(14px,2.4vh,24px);height:clamp(14px,2.4vh,24px);border:2px solid rgba(234,243,251,.7);border-radius:5px;position:relative;font-style:normal}
+.mhk[aria-checked="true"] i{background:#e9c46a;border-color:#e9c46a}.mhk[aria-checked="true"] i::after{content:"";position:absolute;left:30%;top:8%;width:28%;height:55%;border:solid #10223a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+#mHillsList{display:flex;flex-direction:column;gap:.3vh}.moff span{font-size:clamp(11px,1.9vh,18px);line-height:1.3;color:#eaf3fb;opacity:.9;max-width:30vw}
 #mOffYes{color:#ffb3a8!important}
 .cornerqr{display:none}
 body.wall:not(.portrait) .cornerqr:not([hidden]){display:flex;flex-direction:row-reverse;align-items:center;gap:.6vw;position:absolute;right:2.6vw;bottom:calc(var(--tb0) + .5vh);z-index:4;padding:.35vh .35vh .35vh .7vw;border-radius:8px;background:rgba(10,21,36,.72);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
@@ -726,7 +729,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span>Tick the hills to cycle through</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
     <div class="sgclock" id="sgClock" aria-label="Current time"></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
@@ -1450,7 +1453,7 @@ const scene=(()=>{
 // ---------- controls ----------
 function cyc(on){state.cycling=on;$('#cycle').setAttribute('aria-pressed',on);clearInterval(state.timer);
   if(on)state.timer=setInterval(()=>{const pool=state.favs.length?hillsShown().filter(h=>state.favs.includes(h.id)):hillsShown();if(!pool.length)return;const i=pool.findIndex(h=>h.id===state.sel);select(pool[(i+1)%pool.length].id)},+$('#every').value*1000)}
-function step(dir){if(START_MODE==='wallpaper'&&(TOUR.length>1||camsOnly())){const P=hillPool(),i=P.indexOf(state.sel);select(P[(i+dir+P.length)%P.length]);tour.start();return}if(START_MODE==='wallpaper'&&TOUR.length>1){const i=TOUR.indexOf(state.sel);select(TOUR[(i+dir+TOUR.length)%TOUR.length]);tour.start();return}const a=hillsShown(),i=a.findIndex(h=>h.id===state.sel);select(a[(i+dir+a.length)%a.length].id)}
+function step(dir){if(START_MODE==='wallpaper'&&(TOUR.length>1||camsOnly()||hillPick.saved())){const P=hillPool(),i=P.indexOf(state.sel);select(P[(i+dir+P.length)%P.length]);tour.start();return}if(START_MODE==='wallpaper'&&TOUR.length>1){const i=TOUR.indexOf(state.sel);select(TOUR[(i+dir+TOUR.length)%TOUR.length]);tour.start();return}const a=hillsShown(),i=a.findIndex(h=>h.id===state.sel);select(a[(i+dir+a.length)%a.length].id)}
 let wake=null;async function glance(on){document.body.classList.toggle('glance',on);
   try{if(on&&!document.fullscreenElement&&START_MODE==='app')await document.documentElement.requestFullscreen();if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch(e){}
   try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');else if(wake){wake.release();wake=null}}catch(e){}
@@ -1490,10 +1493,25 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 // empties the list: if none of the owner's hills has cams, it uses every hill that does.
 const camsOnly=()=>{const q=qs.get('camsonly');return q?q!=='0':(window.SG_CUSTOMER||{}).camsOnly===true};
 const camHills=()=>HILLS.map(h=>h.id).filter(id=>CAMS[id]);
+// Options > Hills to cycle: a tick box per hill (every hill with webcams when camsOnly is on, else every hill).
+// All ticked until someone changes them; the ticks are kept on this screen and decide the rotation (?hills= on the link still wins).
+const hillPick={all:()=>camsOnly()?camHills():HILLS.map(h=>h.id),
+  saved(){const s=store.get('hillsOn',null);return Array.isArray(s)&&s.length?s:null},
+  apply(){if(qs.get('hills'))return;const A=this.all(),s=this.saved(),L=s?A.filter(id=>s.includes(id)):A;TOUR.splice(0,TOUR.length,...(L.length?L:A));this.label()},
+  label(){const b=$('#mHills');if(!b)return;const n=this.all().filter(id=>TOUR.includes(id)).length,A=this.all().length;b.textContent='Hills to cycle: '+(n>=A?'all '+A:n+' of '+A)},
+  list(){const box=$('#mHillsList');box.innerHTML='';for(const id of this.all()){const h=HILLS.find(x=>x.id===id),b=document.createElement('button');b.className='wv mhk';b.dataset.hill=id;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',TOUR.includes(id));
+    const i=document.createElement('i');b.append(i,document.createTextNode(h?h.name:id));box.append(b)}},
+  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
+    if(on){this.list();menu.open(true);setTimeout(()=>knav.set($('#mHillsList button')),30)}},
+  toggle(id){const A=this.all();let L=A.filter(x=>TOUR.includes(x));if(L.includes(id)){if(L.length<2)return;L=L.filter(x=>x!==id)}else L=A.filter(x=>x===id||L.includes(x));
+    store.set('hillsOn',L.length>=A.length?null:L);TOUR.splice(0,TOUR.length,...L);this.label();this.list();const b=$('#mHillsList [data-hill="'+id+'"]');if(b)knav.set(b);
+    if(!TOUR.includes(state.sel))select(TOUR[0]);if(typeof tour!=='undefined'){tour.on=tour.on&&TOUR.length>1;tour.start()}}};
+addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mHills,#mHillsDone,#mHillsList button');if(!t)return;e.stopImmediatePropagation();
+  if(t.id==='mHills')hillPick.open(true);else if(t.id==='mHillsDone'){hillPick.open(false);menu.open(false);knav.el&&knav.set($('#menuBtn'))}else{hillPick.toggle(t.dataset.hill);menu.open(true)}},true);
 function camFilter(){if(!camsOnly())return;const L=TOUR.filter(id=>CAMS[id]);TOUR.splice(0,TOUR.length,...(L.length?L:camHills()))}
-camFilter();
+camFilter();hillPick.apply();
 // hills the arrows and the phone remote step through
-const hillPool=()=>TOUR.length>1?TOUR:camsOnly()?camHills():HILLS.map(h=>h.id);
+const hillPool=()=>TOUR.length>1||hillPick.saved()?TOUR:camsOnly()?camHills():HILLS.map(h=>h.id);
 // Owner branding for TVs in rentals: ?c=<id> loads the owner's settings, which set window.SG_CUSTOMER =
 // {name, logo, link, hill, hills, tour, qr, ...}. They come from the owner site (snowglasstv.com, where owners edit
 // them); if that can't be reached, from customers/<id>/config.js in this repo. A script (not JSON), so it
@@ -1534,7 +1552,7 @@ const remote={es:null,
     if(typeof qrcode==='function')go();else{const s=document.createElement('script');s.src='js/qrcode.js';s.onload=go;document.head.append(s)}}};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mRemote')){remote.show();return}if(e.target.closest&&e.target.closest('#remoteQr'))remote.hide()});
 // options menu (three lines, top left): view and tour; closes after a choice, on a click elsewhere, or after 10 s
-const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};
+const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;if(!on&&typeof hillPick!=='undefined'&&!$('#mHillsBox').hidden)hillPick.open(false);p.hidden=!on;b.setAttribute('aria-expanded',on);clearTimeout(this.t);if(on)this.t=setTimeout(()=>this.open(false),10000)}};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menuBtn');if(b){menu.open($('#menuPop').hidden);return}if(e.target.closest&&e.target.closest('#menuPop button'))setTimeout(()=>menu.open(false),150);else if(!(e.target.closest&&e.target.closest('#menuPop')))menu.open(false)},true);
 // TV remote: the arrows move a gold highlight between the buttons on screen, OK presses it.
 const knav={el:null,t:0,
@@ -1600,12 +1618,12 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length)TOUR.splice(0,TOUR.length,...L)}
-    camFilter();
+    camFilter();hillPick.apply();
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
-const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
+const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
 if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
   if(t.id==='mOff'){offMenu.ask(true);return}

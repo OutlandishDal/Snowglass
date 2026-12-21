@@ -699,6 +699,7 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 body.cam-off #lvImg,body.cam-off #lvBg,body.cam-off #cam{visibility:hidden}
+body.cam-none .lvoff small,body.cam-none .lvlive,body.cam-none .lvarr,body.cam-none #lvDots,body.cam-none #lvName{display:none}
 .lvoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;color:#dfe9f5;font:600 3.2vh 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-align:center;z-index:2;background:radial-gradient(circle,#13253c,#0a1524)}.lvoff[hidden]{display:none}.lvoff small{font-size:2vh;font-weight:400;opacity:.7}
 </style>
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
@@ -1133,9 +1134,10 @@ function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').tex
 function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
 // a hill whose webcams all fail to load shows 'Webcam offline right now' (BigCams) instead of a broken picture
-const camOff={fail:{},set(on){document.body.classList.toggle('cam-off',on);const o=document.getElementById('lvOff');if(o)o.hidden=!on}};
+// a hill with no webcams at all shows 'No webcam for this hill yet' there, not the last hill's picture
+const camOff={fail:{},set(on,none){const B=document.body.classList;B.toggle('cam-off',on);B.toggle('cam-none',!!(on&&none));const o=document.getElementById('lvOff');if(o){o.hidden=!on;o.firstChild.textContent=none?'No webcam for this hill yet':'Webcam offline right now'}}};
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
-  if(!on){camOff.set(false);return}const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
+  if(!on){camOff.set(!c,!c);return}const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
   if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // load the next still off-screen, then fade it in so the globe never flashes empty
     const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=/^https?:/.test(x[0])?x[0]:c.base+encodeURIComponent(x[0])+'.jpg';return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){state.camI++;camRender();return}camOff.set(true);img.src=src};pre.onload=(f=>()=>{if(img.dataset.src===src)camOff.set(false);f()})(pre.onload);pre.src=src}$('#camName').textContent=c.name+' webcam: '+it[1];
@@ -1655,7 +1657,7 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML='';
     const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
     $('#lvCur').textContent='';const rg=document.querySelector('#lvC1 .ring');const nr=!!rg&&rg.classList.contains('zero'),lb=$('#lifts');$('#lvC1').classList.toggle('nr',nr);$('#lvC1').classList.toggle('st',nr&&(!lb||lb.hidden||!lb.querySelector('.lb')));
-    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}}};
+    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}else if(!c){$('#lvName').textContent='';if(d)d.innerHTML=''}}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
   if(t.id==='wLayout'){const n=({classic:'live',live:'retro',retro:'classic'})[layout.name||'classic'];store.set('layout',n);layout.set(n)}
   else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});

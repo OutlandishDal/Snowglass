@@ -674,6 +674,8 @@ body.wall.lay-live .lvcol>.adcard .adtx b{font-size:clamp(11px,2.3vh,24px)}body.
 .moff[hidden]{display:none}
 body.wall .mpop button.wv.mhk{display:flex;align-items:center;gap:.7vw}.mhk i{flex:none;width:clamp(14px,2.4vh,24px);height:clamp(14px,2.4vh,24px);border:2px solid rgba(234,243,251,.7);border-radius:5px;position:relative;font-style:normal}
 .mhk[aria-checked="true"] i{background:#e9c46a;border-color:#e9c46a}.mhk[aria-checked="true"] i::after{content:"";position:absolute;left:30%;top:8%;width:28%;height:55%;border:solid #10223a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.mhk svg{flex:none;width:clamp(14px,2.2vh,22px);height:auto;fill:#8fd3ff;margin-left:auto}.mhk em+svg{margin-left:.5vw}.mhk em{margin-left:auto;flex:none;font:700 clamp(9px,1.4vh,14px)/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#10223a;background:#e9c46a;border-radius:4px;padding:.3vh .4vw}
+.mhnote{font-size:clamp(10px,1.6vh,15px);opacity:.75}
 #mHillsList{display:flex;flex-direction:column;gap:.3vh;max-height:62vh;overflow-y:auto;overscroll-behavior:contain}.moff span{font-size:clamp(11px,1.9vh,18px);line-height:1.3;color:#eaf3fb;opacity:.9;max-width:30vw}
 #mOffYes{color:#ffb3a8!important}
 .cornerqr{display:none}
@@ -699,6 +701,7 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 body.cam-off #lvImg,body.cam-off #lvBg,body.cam-off #cam{visibility:hidden}
+body.cam-none .lvoff small,body.cam-none .lvlive,body.cam-none .lvarr,body.cam-none #lvDots,body.cam-none #lvName{display:none}
 .lvoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;color:#dfe9f5;font:600 3.2vh 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-align:center;z-index:2;background:radial-gradient(circle,#13253c,#0a1524)}.lvoff[hidden]{display:none}.lvoff small{font-size:2vh;font-weight:400;opacity:.7}
 </style>
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
@@ -729,7 +732,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span>Tick the hills to cycle through</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><button class="wv" id="mHome">Home mountain</button><button class="wv" id="mHomeEvery">Back home: off</button><span>Tick the hills to cycle through</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
     <div class="sgclock" id="sgClock" aria-label="Current time"></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
@@ -1133,9 +1136,10 @@ function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').tex
 function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('#gNew')]){el.style.fontSize='';const w=el.parentElement.clientWidth;if(!w)continue;let f=parseFloat(getComputedStyle(el).fontSize);
   while(el.scrollWidth>w&&f>6){f-=.5;el.style.fontSize=f+'px'}}})}
 // a hill whose webcams all fail to load shows 'Webcam offline right now' (BigCams) instead of a broken picture
-const camOff={fail:{},set(on){document.body.classList.toggle('cam-off',on);const o=document.getElementById('lvOff');if(o)o.hidden=!on}};
+// a hill with no webcams at all shows 'No webcam for this hill yet' there, not the last hill's picture
+const camOff={fail:{},set(on,none){const B=document.body.classList;B.toggle('cam-off',on);B.toggle('cam-none',!!(on&&none));const o=document.getElementById('lvOff');if(o){o.hidden=!on;o.firstChild.textContent=none?'No webcam for this hill yet':'Webcam offline right now'}}};
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
-  if(!on){camOff.set(false);return}const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
+  if(!on){camOff.set(!c,!c);return}const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=(/^https?:/.test(it[0])?it[0]:c.base+encodeURIComponent(it[0])+'.jpg')+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
   if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // load the next still off-screen, then fade it in so the globe never flashes empty
     const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=/^https?:/.test(x[0])?x[0]:c.base+encodeURIComponent(x[0])+'.jpg';return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){state.camI++;camRender();return}camOff.set(true);img.src=src};pre.onload=(f=>()=>{if(img.dataset.src===src)camOff.set(false);f()})(pre.onload);pre.src=src}$('#camName').textContent=c.name+' webcam: '+it[1];
@@ -1495,19 +1499,32 @@ const camsOnly=()=>{const q=qs.get('camsonly');return q?q!=='0':(window.SG_CUSTO
 const camHills=()=>HILLS.map(h=>h.id).filter(id=>CAMS[id]);
 // Options > Hills to cycle: a tick box per hill (every hill with webcams when camsOnly is on, else every hill).
 // Starts from the owner's hills (dashboard list, ?c=) on TVs, or all ticked without an owner; the ticks are kept on this screen and decide the rotation (?hills= on the link still wins).
-const hillPick={all:()=>camsOnly()?camHills():HILLS.map(h=>h.id),base:null,
+const hillPick={all:()=>camsOnly()?camHills():HILLS.map(h=>h.id),base:null,start:null,away:-1,since:0,
+  // Home mountain (a ticked hill; starts as the owner's start hill) and how often the tour comes back to it:
+  // every Nth hill shown is home (0 = off), e.g. 3 = home, A, B, home, C, D ... Kept on this screen.
+  home(){const h=store.get('home',null)||this.start;return TOUR.includes(h)?h:TOUR[0]},
+  every(){return +store.get('homeEvery',0)||0},
+  next(){const H=this.home(),n=this.every(),O=TOUR.filter(id=>id!==H);if(!n||!O.length||TOUR.length<3){const i=TOUR.indexOf(state.sel);return TOUR[(i+1)%TOUR.length]}
+    if(state.sel!==H){const i=O.indexOf(state.sel);if(i>=0)this.away=i;this.since++}else this.since=0;
+    if(state.sel!==H&&this.since>=n-1){this.since=0;return H}this.away=(this.away+1)%O.length;return O[this.away]},
+  homeLabel(){const h=HILLS.find(x=>x.id===this.home()),n=this.every();$('#mHome').textContent='Home mountain: '+(h?h.name:'');$('#mHomeEvery').textContent='Back home: '+(n?'every '+n+({2:'nd',3:'rd'}[n]||'th')+' hill':'off')},
+  cam:'<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 4h4l2-3h8l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm10 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg>',
   def(){const A=this.all(),L=this.base?A.filter(id=>this.base.includes(id)):A;return L.length?L:A},
   saved(){const s=store.get('hillsOn',null);return Array.isArray(s)&&s.length?s:null},
   apply(){if(qs.get('hills'))return;const A=this.all(),s=this.saved(),L=s?A.filter(id=>s.includes(id)):this.def();TOUR.splice(0,TOUR.length,...(L.length?L:A));this.label()},
   label(){const b=$('#mHills');if(!b)return;const n=this.all().filter(id=>TOUR.includes(id)).length,A=this.all().length;b.textContent='Hills to cycle: '+(n>=A?'all '+A:n+' of '+A)},
   list(){const box=$('#mHillsList');box.innerHTML='';for(const id of this.all()){const h=HILLS.find(x=>x.id===id),b=document.createElement('button');b.className='wv mhk';b.dataset.hill=id;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',TOUR.includes(id));
-    const i=document.createElement('i');b.append(i,document.createTextNode(h?h.name:id));box.append(b)}},
+    const i=document.createElement('i');b.append(i,document.createTextNode(h?h.name:id));if(id===this.home()){const m=document.createElement('em');m.textContent='Home';b.append(m)}
+    if(CAMS[id]){b.insertAdjacentHTML('beforeend',this.cam);b.title='Has webcams';b.setAttribute('aria-label',(h?h.name:id)+(id===this.home()?', home':'')+', has webcams')}box.append(b)}
+    if(!camsOnly()&&!$('#mHillsBox .mhnote')){const n=document.createElement('span');n.className='mhnote';n.innerHTML=this.cam.replace('<svg','<svg style="width:1.2em;fill:#8fd3ff;vertical-align:-.15em"')+' = has webcams';box.after(n)}this.homeLabel()},
   open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
-    if(on){this.list();menu.open(true);setTimeout(()=>knav.set($('#mHillsList button')),30)}},
+    if(on){this.list();menu.open(true);setTimeout(()=>knav.set($('#mHome')),30)}},
   toggle(id){const A=this.all();let L=A.filter(x=>TOUR.includes(x));if(L.includes(id)){if(L.length<2)return;L=L.filter(x=>x!==id)}else L=A.filter(x=>x===id||L.includes(x));
     const D=this.def();store.set('hillsOn',L.length===D.length&&L.every(x=>D.includes(x))?null:L);TOUR.splice(0,TOUR.length,...L);this.label();this.list();const b=$('#mHillsList [data-hill="'+id+'"]');if(b)knav.set(b);
     if(!TOUR.includes(state.sel))select(TOUR[0]);if(typeof tour!=='undefined'){tour.on=tour.on&&TOUR.length>1;tour.start()}}};
-addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mHills,#mHillsDone,#mHillsList button');if(!t)return;e.stopImmediatePropagation();
+addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mHills,#mHillsDone,#mHillsList button,#mHome,#mHomeEvery');if(!t)return;e.stopImmediatePropagation();
+  if(t.id==='mHome'){const i=TOUR.indexOf(hillPick.home());store.set('home',TOUR[(i+1)%TOUR.length]);hillPick.since=0;hillPick.list();menu.open(true);return}
+  if(t.id==='mHomeEvery'){const V=[0,2,3,4,5,6],i=V.indexOf(hillPick.every());store.set('homeEvery',V[(i+1)%V.length]);hillPick.since=0;hillPick.homeLabel();menu.open(true);return}
   if(t.id==='mHills')hillPick.open(true);else if(t.id==='mHillsDone'){hillPick.open(false);menu.open(false);knav.el&&knav.set($('#menuBtn'))}else{hillPick.toggle(t.dataset.hill);menu.open(true)}},true);
 function camFilter(){if(!camsOnly())return;const L=TOUR.filter(id=>CAMS[id]);TOUR.splice(0,TOUR.length,...(L.length?L:camHills()))}
 camFilter();hillPick.apply();
@@ -1618,10 +1635,10 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
   sc.onload=()=>{if(over)return;if(!window.SG_CUSTOMER&&fallback){sc.onerror();return}over=true;clearTimeout(slow);setTimeout(()=>{window.SG_CUST_DONE=true},50);const C=window.SG_CUSTOMER||{};const b=$('#brand');const F=f=>/^https:\/\//.test(f)?f:base+f;window.SG_RES=F;welcome(C,F);
     if(C.qr){$('#brandQr').src=F(C.qr);$('#brandQr').alt='QR code: '+(C.linkLabel||C.link||'');$('#brandQr').hidden=false;$('#brandQrLab').textContent='← '+(C.qrLabel||'Scan to book')+' on your phone';$('#brandQrLab').hidden=false;document.body.classList.add('has-qr')}
     if(C.logo){$('#brandLogo').src=F(C.logo);$('#brandLogo').alt=C.name||'';b.title=C.linkLabel||C.name||'';if(C.link)b.href=C.link;else b.removeAttribute('href');b.hidden=false}
-    if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length){TOUR.splice(0,TOUR.length,...L);hillPick.base=L}}
+    if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length){TOUR.splice(0,TOUR.length,...L);hillPick.base=L}}if(C.hill)hillPick.start=C.hill;
     camFilter();hillPick.apply();
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
+      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(store.get('home',null)?hillPick.home():C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
 const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
@@ -1655,7 +1672,7 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML='';
     const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
     $('#lvCur').textContent='';const rg=document.querySelector('#lvC1 .ring');const nr=!!rg&&rg.classList.contains('zero'),lb=$('#lifts');$('#lvC1').classList.toggle('nr',nr);$('#lvC1').classList.toggle('st',nr&&(!lb||lb.hidden||!lb.querySelector('.lb')));
-    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}}};
+    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}else if(!c){$('#lvName').textContent='';if(d)d.innerHTML=''}}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
   if(t.id==='wLayout'){const n=({classic:'live',live:'retro',retro:'classic'})[layout.name||'classic'];store.set('layout',n);layout.set(n)}
   else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});
@@ -1669,9 +1686,9 @@ if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
 // the hill tour runs on the PC wallpaper; on the website/TV it stays on the first hill (Big White) until someone presses the arrows (?tour=1 turns it on)
 const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':location.protocol==='file:')&&TOUR.length>1,t:0,
-  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>{const i=TOUR.indexOf(state.sel);select(TOUR[(i+1)%TOUR.length])},(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'Cycle mountains: On':'Cycle mountains: Off';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
+  start(){clearInterval(this.t);if(this.on)this.t=setInterval(()=>select(hillPick.next()),(+qs.get('hillsec')||30)*1000);$('#wTour').textContent=this.on?'Cycle mountains: On':'Cycle mountains: Off';$('#wTour').title=this.on?'Pause the tour':'Resume the tour'}};
 const camIdx={};
-if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(camsOnly()&&!qs.get('hill')&&!CAMS[state.sel])state.sel=hillPool()[0];if(qs.get('cycle'))cyc(true);
+if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(store.get('home',null)&&TOUR.includes(store.get('home',null))?store.get('home',null):null)||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(camsOnly()&&!qs.get('hill')&&!CAMS[state.sel])state.sel=hillPool()[0];if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
   else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');

@@ -801,6 +801,10 @@ const HILLS = [
  ['nakiska','Nakiska','AB','Kananaskis',50.942,-115.151,1900],
  ['castle','Castle Mountain','AB','Southwest Alberta',49.317,-114.412,1750]
 ].map(([id,name,reg,area,lat,lon,elev])=>({id,name,reg,area,lat,lon,elev}));
+// BC (UTC-7) and Alberta (UTC-6) stopped changing their clocks in 2026. Fixed offsets, because older browsers and TVs still have the
+// old rules for America/Vancouver and America/Edmonton and would be an hour off all winter. (In Etc/ names the sign is reversed.)
+const PACIFIC='Etc/GMT+7',MOUNTAIN='Etc/GMT+6',BC_MOUNTAIN=['kickinghorse','fernie','kimberley','panorama']; // southeast BC keeps Alberta's time
+const hillTz=h=>h&&(h.reg==='AB'||BC_MOUNTAIN.includes(h.id))?MOUNTAIN:PACIFIC;
 const WMO={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem('sg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sg.'+k,JSON.stringify(v))}catch(e){}}};
@@ -884,7 +888,7 @@ function parseSunPeaks(t){if(!t)return{};t=normT(t);
   while((m=re.exec(t))){const txt=m[3],am=txt.match(/Amounts (\d+)(?: to (\d+))?\s*cm/i);
     periods.push({name:m[1][0].toUpperCase()+m[1].slice(1)+(m[2]||''),sky:(txt.split('.')[0]||'').trim(),snow:am?(am[2]?am[1]+'-'+am[2]:am[1])+' cm':null,wind:/windy/i.test(txt)?'windy':null,fl:null,
       hi:m[2]?null:+m[5],lo:+m[4]})}
-  {const today=new Date().toLocaleDateString('en-CA',{weekday:'long',timeZone:'America/Vancouver'}).toLowerCase(),k=periods.findIndex(q=>q.name.toLowerCase().startsWith(today));
+  {const today=new Date().toLocaleDateString('en-CA',{weekday:'long',timeZone:PACIFIC}).toLowerCase(),k=periods.findIndex(q=>q.name.toLowerCase().startsWith(today));
    if(k>0)periods.splice(0,k);if(k>=0){periods.forEach(q=>{const n=q.name.toLowerCase();if(n===today)q.name='Today';else if(n===today+' night')q.name='Tonight'})}}
   return{report,fc:periods.length?{updated:report.updated,periods,detail:pick(t,/Synopsis (.*?)(?: Extended Outlook|$)/)}:null}}
 // Lift status pages: known lift names per resort (display name, text on the page)
@@ -898,7 +902,7 @@ const ymd=(y,m,d)=>y*10000+(m+1)*100+d;
 // "December 9" / "Dec 9" -> yyyymmdd in the season (Dec in this year, Jan-Apr next year)
 function seasonDate(mon,day,ref){const m=MON.indexOf(mon.slice(0,3).toLowerCase());if(m<0)return null;let y=ref.y;if(ref.m>=8&&m<6)y++;else if(ref.m<6&&m>=8)y--;return ymd(y,m,+day)}
 // date parts of now (or tomorrow) at the hill
-function hillDate(h,add=0){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(Date.now()+add*864e5)).forEach(x=>p[x.type]=x.value);
+function hillDate(h,add=0){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:hillTz(h),year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(new Date(Date.now()+add*864e5)).forEach(x=>p[x.type]=x.value);
   const y=+p.year,m=+p.month-1,d=+p.day;return{y,m,d,n:ymd(y,m,d),dow:DOW.indexOf(p.weekday.slice(0,3).toLowerCase())}}
 const DAYRX=/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\.?(?:\s*(-|–|&|and|to)\s*(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\.?)?/i;
 function daySet(m){const a=DOW.indexOf(m[1].slice(0,3).toLowerCase());if(!m[3])return[a];const b=DOW.indexOf(m[3].slice(0,3).toLowerCase());if(/&|and/i.test(m[2]))return[a,b];const s=[];for(let i=a;;i=(i+1)%7){s.push(i);if(i===b)break}return s}
@@ -930,7 +934,7 @@ function parseLifts(t,id){if(!t||!LIFTS[id])return null;t=normT(t).replace(/’/
     return{name:h.n,st:/^open/.test(b)?'open':/stand|hold|delay/.test(b)?'hold':'closed',seg:sm?seg.slice(0,sm.index+sm[0].length+40):seg,od:od?[od[1],od[2]]:null,tbc,asof,at}});
   const ord=LIFTS[id].map(x=>x[0]);out.sort((a,b)=>ord.indexOf(a.name)-ord.indexOf(b.name));return out.length?out:null}
 const hm2min=s=>{const m=s&&s.match(/(\d{1,2})(?::(\d\d))?\s?([ap]m)/i);if(!m)return null;let h=+m[1]%12;if(/p/i.test(m[3]))h+=12;return h*60+(+m[2]||0)};
-const hillNow=h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':');return +p[0]*60+ +p[1]};
+const hillNow=h=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:hillTz(h),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':');return +p[0]*60+ +p[1]};
 const tshort=s=>s?s.replace(/\s/g,'').replace(':00','').toLowerCase().replace(/am$/,''):'';
 // Lights follow the lift hours. Until 30 minutes before a lift opens it is dark with its opening time;
 // from then until closing the resort's status counts, with the closing time beside a running lift.
@@ -949,8 +953,8 @@ function liftState(l,h){const dt=hillDate(h),n=hillNow(h);
 function parseLiftJson(t){let j;try{j=JSON.parse(t)}catch(e){return null}const L=j&&j.lifts;if(!Array.isArray(L)||!L.length)return null;
   const h12=x=>{const m=String(x||'').match(/^(\d{1,2}):(\d\d)/);if(!m)return'';const h=+m[1];return(h%12||12)+':'+m[2]+(h<12?'am':'pm')};
   const src=L.map(l=>l.sourceLastUpdated).filter(Boolean).sort().pop()||j.generated;let asof=null;
-  if(src){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Vancouver',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(src)).forEach(x=>p[x.type]=x.value);asof=ymd(+p.year,+p.month-1,+p.day)}
-  const at=src?new Date(src).toLocaleTimeString('en-US',{timeZone:'America/Vancouver',hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase():null;
+  if(src){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:PACIFIC,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(src)).forEach(x=>p[x.type]=x.value);asof=ymd(+p.year,+p.month-1,+p.day)}
+  const at=src?new Date(src).toLocaleTimeString('en-US',{timeZone:PACIFIC,hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase():null;
   return L.map(l=>{const b=String(l.status||'').toLowerCase(),o=h12(l.openTime),c=h12(l.closeTime);
     return{name:String(l.name||'').replace(/\s+-\s+/,' '),st:/^open/.test(b)?'open':/hold|stand|delay|wind/.test(b)?'hold':/sched|expect|anticip/.test(b)?'sched':'closed',seg:o&&c?o+' - '+c:'',od:null,tbc:false,asof,at,mtn:l.mountain||''}})
     .sort((a,b)=>a.mtn.localeCompare(b.mtn))}
@@ -1108,7 +1112,7 @@ function liftRender(h){const el=$('#lifts'),R=resort[h.id],L=fresh(R)&&R.lifts&&
   const head=run?`${run} of ${L.length} running`:sched?`${sched} due to run · waiting for today's report`:soon?`${soon} opening soon`:firsts.length?`Closed · first lift ${fmt(firsts[0])}`:'No lifts running';
   el.innerHTML=`<div class="lbh"><b>LIFTS</b><span>${head}</span></div><div class="lbg">${S.map(l=>`<div class="lb ${l.now}" title="${esc(l.name)}"><i></i><span>${esc(l.name)}</span>${l.tag?`<em>${esc(l.tag)}</em>`:''}</div>`).join('')}</div>${liftUpd(h,R,L)}`;if(typeof layout!=='undefined')requestAnimationFrame(()=>layout.page(false))}
 // when the lift board was last updated: the resort's own time if it gives one, else when we fetched it; date added if not today
-function liftUpd(h,R,L){const tz=h.reg==='AB'?'America/Edmonton':'America/Vancouver',x=L.find(l=>l.at)||L[0],dt=hillDate(h);let t=x.at,d=typeof x.asof==='number'?x.asof:null;
+function liftUpd(h,R,L){const tz=hillTz(h),x=L.find(l=>l.at)||L[0],dt=hillDate(h);let t=x.at,d=typeof x.asof==='number'?x.asof:null;
   if(!t&&R.fetched){const w=new Date(R.fetched),p={};new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(w).forEach(q=>p[q.type]=q.value);d=ymd(+p.year,+p.month-1,+p.day);t=w.toLocaleTimeString('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).replace(/\s/g,'').toLowerCase()}
   if(!t)return'';const day=d&&d!==dt.n?MON[Math.floor(d/100)%100-1].replace(/^./,c=>c.toUpperCase())+' '+d%100+', ':'';return`<div class="lbu">Updated ${day}${t}</div>`}
 let resort={};
@@ -1134,7 +1138,7 @@ function loadResort(){const old=document.getElementById('rd');if(old)old.remove(
   s.onload=()=>{const all=window.SG_RESORT||{};resort={};bwCams();for(const[id,v]of Object.entries(all)){try{if(PARSE[id])resort[id]={fetched:v.fetched,...PARSE[id](v)};if(resort[id]&&(v.events||v.alert!=null)){resort[id].events=parseEvents(v.events,id);resort[id].alert=parseAlert(v.alert)}}catch(e){console.warn('resort parse',id,e)}}render();camStamp()};
   s.onerror=()=>{};document.head.append(s)}
 const fresh=R=>R&&R.fetched&&Date.now()-new Date(R.fetched).getTime()<12*3600e3;
-const hhmm=d=>new Date(d).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
+const hhmm=(d,h)=>new Date(d).toLocaleString([], {timeZone:hillTz(h),weekday:'short',hour:'numeric',minute:'2-digit'});
 // shrink plaque text until it fits inside the red plate
 // the plaque's second line is the cam picture's date and time (user); the floating time pill is hidden where there is a plaque
 function plaqueLine(){const gn=$('#gNew');if(gn)gn.textContent=$('#camTime').textContent;fitPlaque()}
@@ -1171,10 +1175,10 @@ function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=R
   if(!f||!f.periods.length){$('#fcLine').textContent='';$('#fcMini').innerHTML='';el.innerHTML=`<div class="fcc"><b>Add ${esc(h.name)}'s own snow report and alpine forecast</b><p>Double-click <b>Install-updater.cmd</b> in the Snowglass folder once. It saves the resort's report beside this file every 15 minutes, and this panel fills in.</p></div>`;return}
   el.innerHTML=`<div class="fch"><h2>${esc(h.name)} alpine forecast</h2><span>By ${esc(src.by)} for ${esc(h.name)}${f.updated?' · issued '+esc(f.updated):''}</span></div>
   <div class="fcg">${f.periods.map(p=>`<div class="fcc"><b>${esc(p.name)}</b><div class="fs">${esc(p.snow||'No snow')}</div><p>${esc(p.sky)}</p><small>${[p.hi!=null?'High '+p.hi+'°C':'',p.lo!=null?'Low '+p.lo+'°C':''].filter(Boolean).join(' · ')}${p.wind?'<br>Ridge wind '+esc(p.wind):''}${p.fl?'<br>Freezing level '+esc(p.fl):''}</small></div>`).join('')}</div>
-  ${f.detail?`<p class="fcd">${esc(f.detail)}</p>`:''}<p class="fcs">From <a href="${src.forecast}" target="_blank" rel="noopener">the resort's weather forecast</a> and <a href="${src.report}" target="_blank" rel="noopener">daily snow report</a>, fetched ${esc(hhmm(R.fetched))}.</p>`;
+  ${f.detail?`<p class="fcd">${esc(f.detail)}</p>`:''}<p class="fcs">From <a href="${src.forecast}" target="_blank" rel="noopener">the resort's weather forecast</a> and <a href="${src.report}" target="_blank" rel="noopener">daily snow report</a>, fetched ${esc(hhmm(R.fetched,h))}.</p>`;
   // the resort forecast can be short (Sun Peaks: 2 periods): fill the 6 cards with the weather model's next days
   const P=f.periods.slice(0,6),x=state.data?.hills?.[h.id],WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  if(P.length<6&&x&&x.days){const have=new Set(P.map(p=>p.name)),tz=h.reg==='AB'?'America/Edmonton':'America/Vancouver',tday=new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date());
+  if(P.length<6&&x&&x.days){const have=new Set(P.map(p=>p.name)),tz=hillTz(h),tday=new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date());
     for(const d of x.days){if(P.length>=6)break;if(d.t<=tday)continue;const nm=WD[new Date(d.t+'T12:00').getDay()],lbl=have.has('Tomorrow')&&d.t===x.days.find(q=>q.t>tday)?.t?'Tomorrow':nm;if(have.has(nm)||have.has(lbl))continue;have.add(nm);
       P.push({name:lbl,snow:d.cm>=.5?Math.round(d.cm)+' cm':null,sky:WMO[d.code]||'',hi:d.hi!=null?Math.round(d.hi):null,lo:d.lo!=null?Math.round(d.lo):null,model:1})}}
   $('#fcMini').innerHTML=P.map(p=>`<div><b>${esc(p.name)}</b><i>${esc(p.snow?p.snow.replace(/Trace to /i,'0-'):'0 cm')}</i><span class="sk">${esc(p.sky)}</span><div class="h">${[p.hi!=null?'H '+p.hi+'°':'',p.lo!=null?'L '+p.lo+'°':''].filter(Boolean).join(' · ')}${p.wind&&/\d/.test(p.wind)?'<span class="rw"><br>Ridge '+esc(p.wind.replace(/ gusting to /,', gusts ').replace(/,? ?(in the morning|then).*$/,''))+'</span>':''}</div></div>`).join('');
@@ -1248,7 +1252,7 @@ function render(){
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(document.body.classList.contains('portrait')||document.body.classList.contains('show-events'))events.show();
   if(!x){document.querySelector('.ring').classList.add('zero');$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
-  const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'';
+  const upd=state.data?.at?new Date(state.data.at).toLocaleTimeString([], {timeZone:hillTz(h),hour:'numeric',minute:'2-digit'}):'';
   $('#hSub').textContent=rp?`${[rp.skies&&'Skies '+rp.skies.toLowerCase(),rp.vis&&'visibility '+rp.vis.toLowerCase(),rp.cond].filter(Boolean).join(' · ')||WMO[x.code]||''} · resort report${rp.updated?' '+rp.updated:''}`
     :`${WMO[x.code]||'—'} · ${h.area}, ${h.reg==='BC'?'BC':'Alberta'} · at ${h.elev.toLocaleString()} m · updated ${upd}`;
   const n24=rp?rp.n24:x.new24;
@@ -1323,7 +1327,7 @@ const scene=(()=>{
   const ry=(L,x)=>{const p=ridges[L];const i=Math.max(0,Math.min(p.length-2,Math.floor(x/W*(p.length-1))));const a=p[i],b=p[i+1],k=(x-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*k};
   function phase(){
     // Use the real clock (model data may be hours old); Alberta hills are an hour ahead of BC.
-    const hm=new Intl.DateTimeFormat('en-GB',{timeZone:hill?.reg==='AB'?'America/Edmonton':'America/Vancouver',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':'),now=+hm[0]*60+ +hm[1];
+    const hm=new Intl.DateTimeFormat('en-GB',{timeZone:hillTz(hill),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now())).split(':'),now=+hm[0]*60+ +hm[1];
     const m=s=>s?+s.slice(11,13)*60+ +s.slice(14,16):null;let sr=m(w?.sunrise),ss=m(w?.sunset);if(sr==null){sr=465;ss=975}
     const ramp=60;const day=Math.max(0,Math.min(1,Math.min((now-sr+ramp/2)/ramp,(ss-now+ramp/2)/ramp)));
     return{day,warm:Math.max(0,1-Math.min(Math.abs(now-sr),Math.abs(now-ss))/70)};
@@ -1522,6 +1526,7 @@ const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.i
   // Home mountain (a ticked hill; starts as the owner's start hill) and how often the tour comes back to it:
   // every Nth hill shown is home (0 = off), e.g. 3 = home, A, B, home, C, D ... Kept on this screen.
   home(){const h=store.get('home',null)||this.start;return TOUR.includes(h)?h:TOUR[0]},
+  tz(){const id=qs.get('hill')||this.home();return hillTz(HILLS.find(h=>h.id===id))},
   every(){return +store.get('homeEvery',0)||0},
   next(){const H=this.home(),n=this.every(),O=TOUR.filter(id=>id!==H);if(!n||!O.length||TOUR.length<3){const i=TOUR.indexOf(state.sel);return TOUR[(i+1)%TOUR.length]}
     if(state.sel!==H){const i=O.indexOf(state.sel);if(i>=0)this.away=i;this.since++}else this.since=0;
@@ -1546,7 +1551,7 @@ const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.i
   setTicks(L){const D=this.def();store.set('hillsOn',L.length===D.length&&L.every(x=>D.includes(x))?null:L);TOUR.splice(0,TOUR.length,...L);this.label();this.list();
     if(!TOUR.includes(state.sel))select(this.home());if(typeof tour!=='undefined'){tour.on=tour.on&&TOUR.length>1;tour.start()}}};
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mHills,#mHillsDone,#mHillsList button,#mHomeEvery,#mCamsTick');if(!t)return;e.stopImmediatePropagation();
-  if(t.dataset.home){store.set('home',t.dataset.home);hillPick.since=0;hillPick.list();const b=$('#mHillsList [data-home="'+t.dataset.home+'"]');if(b)knav.set(b);menu.open(true);return}
+  if(t.dataset.home){store.set('home',t.dataset.home);hillPick.since=0;if(window.SG_CLOCK)SG_CLOCK();hillPick.list();const b=$('#mHillsList [data-home="'+t.dataset.home+'"]');if(b)knav.set(b);menu.open(true);return}
   if(t.id==='mCamsTick'){const L=hillPick.all().filter(id=>CAMS[id]);if(L.length){hillPick.setTicks(L);if(tour){tour.on=tour.on&&TOUR.length>1;tour.start()}}knav.set(t);menu.open(true);return}
   if(t.id==='mHomeEvery'){const V=[0,2,3,4,5,6],i=V.indexOf(hillPick.every());store.set('homeEvery',V[(i+1)%V.length]);hillPick.since=0;hillPick.homeLabel();menu.open(true);return}
   if(t.id==='mHills')hillPick.open(true);else if(t.id==='mHillsDone'){hillPick.open(false);menu.open(false);knav.el&&knav.set($('#menuBtn'))}else{hillPick.toggle(t.dataset.hill);menu.open(true)}},true);
@@ -1662,7 +1667,7 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
     if(Array.isArray(C.hills)){const L=C.hills.filter(id=>HILLS.some(h=>h.id===id));if(L.length){TOUR.splice(0,TOUR.length,...L);hillPick.base=L}}if(C.hill)hillPick.start=C.hill;
     camFilter();hillPick.apply();
     if(START_MODE==='wallpaper'){if(typeof C.tour==='boolean'&&!qs.get('tour')){tour.on=C.tour&&TOUR.length>1;tour.start()}
-      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(store.get('home',null)?hillPick.home():C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
+      adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(store.get('home',null)?hillPick.home():C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render();if(window.SG_CLOCK)SG_CLOCK()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
 const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
@@ -1744,7 +1749,7 @@ setInterval(load,30*60*1000);setInterval(loadResort,5*60*1000);setInterval(()=>{
 const camTimes={};
 const camKey=u=>u.replace(/[?&]t=\d+$/,'');
 function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=HILLS.find(x=>x.id===state.sel);if(!src||!h)return;el.textContent='';
-  const show=t=>{if(img.dataset.src!==src||!t||isNaN(t))return;el.textContent=new Intl.DateTimeFormat('en-CA',{timeZone:h.reg==='AB'?'America/Edmonton':'America/Vancouver',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(t).replace(/\./g,'');el.title='When this webcam image was taken'};
+  const show=t=>{if(img.dataset.src!==src||!t||isNaN(t))return;el.textContent=new Intl.DateTimeFormat('en-CA',{timeZone:hillTz(h),month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(t).replace(/\./g,'');el.title='When this webcam image was taken'};
   const rec=()=>{const T=(window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.times)||{},v=T[camKey(src)];return v?new Date(v):null};
   if(src in camTimes)return show(camTimes[src]||rec());
   fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');camTimes[src]=lm&&!isNaN(Date.parse(lm))?new Date(lm):null;show(camTimes[src]||rec())}).catch(()=>{camTimes[src]=null;show(rec())})}
@@ -1757,14 +1762,15 @@ const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(y
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 // TV coming back on (or the page shown again): always the main screen, no map or big webcam left over; the next map comes a full mapEvery later
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;trailMap.hide();clearTimeout(trailMap.t);if(START_MODE==='wallpaper'&&window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()});
+window.SG_CLOCK_TZ=()=>hillPick.tz();
 }
 </script>
 <script>
-/* Clock, top middle of the TV screen: the screen's own local time, redrawn on each new minute */
+/* Clock, top middle of the TV screen: the time at the home mountain (not the screen's own time zone, which is often set wrong), redrawn on each new minute */
 (function(){var el=document.getElementById('sgClock');if(!el)return;
-function draw(){var d=new Date(),h=d.getHours(),m=d.getMinutes();el.innerHTML=(h%12||12)+':'+(m<10?'0':'')+m+'<small>'+(h<12?'AM':'PM')+'</small>';return d}
+function draw(){var d=new Date(),h=d.getHours(),m=d.getMinutes();if(window.SG_CLOCK_TZ)try{var p=new Intl.DateTimeFormat('en-GB',{timeZone:SG_CLOCK_TZ(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d).split(':');h=+p[0];m=+p[1]}catch(e){}el.innerHTML=(h%12||12)+':'+(m<10?'0':'')+m+'<small>'+(h<12?'AM':'PM')+'</small>';return d}
 function tick(){var d=draw();setTimeout(tick,60300-d.getSeconds()*1000-d.getMilliseconds())}
-tick();document.addEventListener('visibilitychange',function(){if(!document.hidden)draw()})})();
+window.SG_CLOCK=draw;tick();document.addEventListener('visibilitychange',function(){if(!document.hidden)draw()})})();
 </script>
 </body>
 </html>

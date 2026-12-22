@@ -707,6 +707,24 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 body.cam-off #lvImg,body.cam-off #lvBg,body.cam-off #cam{visibility:hidden}
 body.cam-none .lvoff small,body.cam-none .lvlive,body.cam-none .lvarr,body.cam-none #lvDots,body.cam-none #lvName{display:none}
 .lvoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;color:#dfe9f5;font:600 3.2vh 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-align:center;z-index:2;background:radial-gradient(circle,#13253c,#0a1524)}.lvoff[hidden]{display:none}.lvoff small{font-size:2vh;font-weight:400;opacity:.7}
+.setup{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;overflow-y:auto;display:flex;padding:20px;background:linear-gradient(170deg,#0b1a2e,#12304f 60%,#0a1524);color:#eaf3fb}
+.setup[hidden],.setup [hidden]{display:none!important}
+html.boot body>.setup{opacity:1!important}html.bootin body>.setup{animation:none}
+.suin{margin:auto;width:100%;max-width:760px;text-align:center}
+.suin>img{height:clamp(44px,9vh,84px);max-width:80%}
+.suin h1{font:700 clamp(28px,6vh,46px)/1.1 "Barlow Condensed",sans-serif;margin:14px 0 6px}
+.suin p{margin:0 auto 18px;max-width:34em;font-size:clamp(16px,2.6vh,19px);line-height:1.45;color:#c6d7e8}
+.sulist{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 12px}
+.sulist button,.subtn,.sulink{font:600 clamp(18px,3vh,23px)/1.2 "Barlow Condensed",sans-serif;letter-spacing:.02em;color:#eaf3fb;cursor:pointer;border-radius:12px}
+.sulist button{min-height:56px;padding:8px 14px;border:1px solid rgba(160,200,240,.32);background:rgba(234,243,251,.08);display:flex;align-items:center;text-align:left}
+.sulist button span{flex:1}.sulist svg{flex:none;width:20px;fill:#8fd3ff;margin-left:8px}
+.sulist button:hover,.sulink:hover{background:rgba(92,196,255,.25)}
+.subtn{min-height:54px;padding:8px 28px;border:0;background:#e9c46a;color:#10223a}.subtn:hover{background:#f3d582}
+.sulink{min-height:46px;padding:6px 16px;border:0;background:none;color:#a9d8ff}
+.setup button:focus-visible,.setup button.kf{outline:3px solid #e9c46a;outline-offset:3px}
+.sucap{font-weight:600;margin:0 0 8px;font-size:15px;color:#9fb6cc}
+.suico{display:block;margin:0 auto;width:96px;height:96px!important;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.suin ol{display:inline-block;text-align:left;margin:0 0 18px;padding-left:1.4em;font-size:clamp(16px,2.6vh,19px);line-height:1.6}
 </style>
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
 html.pre,html.pre body{background:#000!important}</style>
@@ -716,6 +734,14 @@ try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catc
 if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre');r.classList.add('boot')})();</script>
 </head>
 <body>
+<div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suTitle" hidden><div class="suin"><img id="suLogo" src="img/snowglasstv-logo.png" alt="Snowglass">
+  <div id="suHome"><h1 id="suTitle">Choose your home mountain</h1><p>Snowglass opens here every time. You can change it later under Options.</p>
+    <div class="sucap">With live webcams</div><div class="sulist" id="suCams"></div>
+    <button class="sulink" id="suMore" aria-expanded="false">Show mountains without webcams</button><div class="sulist" id="suOther" hidden></div>
+    <div><button class="sulink" id="suSkip">Skip for now</button></div></div>
+  <div id="suCut" hidden><img class="suico" src="img/app-192.png" alt=""><h1 id="suCutTitle">Save a shortcut?</h1><p id="suCutText"></p><ol id="suSteps" hidden></ol>
+    <div><button class="subtn" id="suSave" hidden>Save shortcut</button></div><div><button class="sulink" id="suDone">Not now</button></div></div>
+</div></div>
 <div class="welcome" id="welcome" hidden><div class="wc-in"><h1 id="wcText"></h1><img id="wcLogo" alt=""></div><img class="wc-sg" src="img/snowglasstv-logo.png" alt="Snowglass"></div>
 <script>(function(){var w=document.getElementById('welcome'),q=location.search,a=0;try{a=+localStorage.getItem('sgAlive')||0}catch(e){}
 /* a reload of a screen that was already running (remote refresh, update): plain navy cover until the scene is drawn, no welcome replay */
@@ -736,7 +762,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span class="mhhome" id="mHome">Home mountain</span><button class="wv" id="mHomeEvery">Back home: off</button><button class="wv" id="mCamsTick" hidden>Tick only webcam hills</button><span>Tick the hills to cycle through. Press the house to make one the home mountain.</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span class="mhhome" id="mHome">Home mountain</span><button class="wv" id="mHomeEvery">Back home: off</button><button class="wv" id="mCamsTick" hidden>Tick only webcam hills</button><span>Tick the hills to cycle through. Press the house to make one the home mountain.</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mShortcut" hidden>Save a shortcut</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
     <div class="sgclock" id="sgClock" aria-label="Current time"></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
@@ -1515,10 +1541,14 @@ const TOUR=(qs.get('hills')||'bigwhite,whistler,sunpeaks').split(',').filter(id=
 // empties the list: if none of the owner's hills has cams, it uses every hill that does.
 const camsOnly=()=>{const q=qs.get('camsonly');return q?q!=='0':(window.SG_CUSTOMER||{}).camsOnly===true};
 const camHills=()=>HILLS.map(h=>h.id).filter(id=>CAMS[id]);
+// The plain web version: opened from the website with no owner (?c=), outside the TV app and the PC wallpaper.
+// It starts with only the webcam hills ticked (the others can be ticked under Hills to cycle), asks for the home
+// mountain on the first visit and offers a shortcut (see setup below).
+const WEB=START_MODE==='wallpaper'&&/^https?:$/.test(location.protocol)&&!qs.get('c')&&!window.SnowglassApp;
 // Options > Hills to cycle: a tick box per hill (every hill with webcams when camsOnly is on, else every hill).
-// Starts from the owner's hills (dashboard list, ?c=) on TVs, or all ticked without an owner; the ticks are kept on this screen and decide the rotation (?hills= on the link still wins).
+// Starts from the owner's hills (dashboard list, ?c=) on TVs, or the webcam hills without an owner (WEB); the ticks are kept on this screen and decide the rotation (?hills= on the link still wins).
 const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.id).filter(id=>!CAMS[id])], // webcam hills first
-  house:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" stroke-linejoin="round"/></svg>',base:null,start:null,away:-1,since:0,
+  house:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" stroke-linejoin="round"/></svg>',base:WEB?camHills():null,start:null,away:-1,since:0,
   // Home mountain (a ticked hill; starts as the owner's start hill) and how often the tour comes back to it:
   // every Nth hill shown is home (0 = off), e.g. 3 = home, A, B, home, C, D ... Kept on this screen.
   home(){const h=store.get('home',null)||this.start;return TOUR.includes(h)?h:TOUR[0]},
@@ -1539,7 +1569,7 @@ const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.i
     r.append(b,hb);box.append(r)}
     const ct=$('#mCamsTick');if(ct)ct.hidden=camsOnly()||this.all().every(id=>CAMS[id]);
     if(!camsOnly()&&!$('#mHillsBox .mhnote')){const n=document.createElement('span');n.className='mhnote';n.innerHTML=this.cam.replace('<svg','<svg style="width:1.2em;fill:#8fd3ff;vertical-align:-.15em"')+' = has webcams';box.after(n)}this.homeLabel()},
-  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
+  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
     if(on){this.list();menu.open(true);setTimeout(()=>knav.set($('#mHillsList button')),30)}},
   toggle(id){const A=this.all();let L=A.filter(x=>TOUR.includes(x));if(L.includes(id)){if(L.length<2)return;L=L.filter(x=>x!==id)}else L=A.filter(x=>x===id||L.includes(x));
     this.setTicks(L);const b=$('#mHillsList [data-hill="'+id+'"]');if(b)knav.set(b)},
@@ -1598,12 +1628,12 @@ const menu={open(on){const p=$('#menuPop'),b=$('#menuBtn');if(!p)return;if(!on&&
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menuBtn');if(b){menu.open($('#menuPop').hidden);return}if(e.target.closest&&e.target.closest('#menuPop button'))setTimeout(()=>menu.open(false),150);else if(!(e.target.closest&&e.target.closest('#menuPop')))menu.open(false)},true);
 // TV remote: the arrows move a gold highlight between the buttons on screen, OK presses it.
 const knav={el:null,t:0,
-  vis(b){if(b.disabled||b.hidden)return false;const r=b.getBoundingClientRect();if(b.matches('.evr')&&r.width>=4)return !$('#evList').hidden;if(r.width<4||r.height<4||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;
+  vis(b){if(b.disabled||b.hidden)return false;const r=b.getBoundingClientRect();if(b.matches('.evr')&&r.width>=4)return !$('#evList').hidden;if(b.matches('#setup button'))return r.width>=4;if(r.width<4||r.height<4||r.right<0||r.bottom<0||r.left>innerWidth||r.top>innerHeight)return false;
     for(let n=b;n&&n!==document.body;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.1||n.hidden)return false}return true},
-  scope(){const v=$('#evView');if(v&&!v.hidden)return v;const q=$('#remoteQr');if(q&&!q.hidden)return q;const p=$('#menuPop');if(p&&!p.hidden)return p;return document.body},
+  scope(){const su=$('#setup');if(su&&!su.hidden)return su;const v=$('#evView');if(v&&!v.hidden)return v;const q=$('#remoteQr');if(q&&!q.hidden)return q;const p=$('#menuPop');if(p&&!p.hidden)return p;return document.body},
   items(){return[...this.scope().querySelectorAll('button,[data-knav]')].filter(b=>this.vis(b))},
-  first(L){const pick=['#rqClose','#menuPop button.wv','#globe','#hillNext','#menuBtn'];for(const q of pick){const e=L.find(b=>b.matches(q));if(e)return e}return L[0]},
-  set(e){if(this.el&&this.el!==e)this.el.classList.remove('kf');this.el=e;if(!e)return;e.classList.add('kf');try{e.focus({preventScroll:true})}catch(_){}if(e.matches('.evr')&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});
+  first(L){const pick=['#suCams button','#suSave','#suDone','#rqClose','#menuPop button.wv','#globe','#hillNext','#menuBtn'];for(const q of pick){const e=L.find(b=>b.matches(q));if(e)return e}return L[0]},
+  set(e){if(this.el&&this.el!==e)this.el.classList.remove('kf');this.el=e;if(!e)return;e.classList.add('kf');try{e.focus({preventScroll:true})}catch(_){}if(e.matches('.evr,#setup button')&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});
     clearTimeout(this.t);this.t=setTimeout(()=>this.hide(),15000);if(this.scope().id==='menuPop')menu.open(true)},
   hide(){if(this.el)this.el.classList.remove('kf');clearTimeout(this.t)},
   shown(){return this.el&&this.el.classList.contains('kf')&&this.items().includes(this.el)},
@@ -1618,6 +1648,7 @@ const knav={el:null,t:0,
 addEventListener('keydown',e=>{if(!document.body.classList.contains('wall')||e.target.matches&&e.target.matches('input,select,textarea'))return;
   if(bigcam.on||$('#mapview').classList.contains('on'))return;
   const k=e.key,q=$('#remoteQr'),p=$('#menuPop');
+  if(k==='Escape'&&!$('#setup').hidden){setup.close();e.preventDefault();e.stopImmediatePropagation();return}
   if(k==='Escape'){const V=$('#evView');if(V&&!V.hidden){if(!evView.back())knav.set($('#menuBtn'))}else if(q&&!q.hidden){remote.hide();knav.set($('#menuBtn'))}else if(p&&!p.hidden){menu.open(false);knav.set($('#menuBtn'))}else if(knav.shown())knav.hide();else return;e.preventDefault();e.stopImmediatePropagation();return}
   if(/^Arrow/.test(k)){knav.move(k);e.preventDefault();e.stopImmediatePropagation();return}
   if((k==='Enter'||k===' ')&&knav.shown()){knav.press();e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -1665,7 +1696,7 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(store.get('home',null)?hillPick.home():C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
-const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
+const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
 if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
   if(t.id==='mOff'){offMenu.ask(true);return}
@@ -1714,9 +1745,53 @@ const tour={on:START_MODE==='wallpaper'&&(qs.get('tour')?qs.get('tour')!=='0':lo
 const camIdx={};
 if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const ws=qs.get('hill')||(store.get('home',null)&&TOUR.includes(store.get('home',null))?store.get('home',null):null)||(TOUR.length>1?TOUR[0]:store.get('wallsel',null))||'bigwhite';if(ws&&HILLS.some(h=>h.id===ws))state.sel=ws;if(camsOnly()&&!qs.get('hill')&&!CAMS[state.sel])state.sel=hillPool()[0];if(qs.get('cycle'))cyc(true);
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
-  if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs,{once:true});addEventListener('keydown',fs,{once:true})}
+  if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=e=>{if(!$('#setup').hidden)return; /* first-visit setup needs the browser's own buttons in view */removeEventListener(e.type,fs);if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs);addEventListener('keydown',fs)}
   else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');
   state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));layout.set(layout.want());setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
+// First visit to the web version: choose the home mountain, then offer a shortcut (desktop, phone or tablet).
+// Browsers don't let a page put a file on the desktop itself. Chrome and Edge hand over an install question
+// (beforeinstallprompt), often only after about 30 s on the page; until then, and in other browsers, show the steps.
+// ?setup=1 always asks, ?setup=0 never does. A link that names a hill (?hill= / ?hills=) doesn't ask.
+const setup={ask:null,used:false,
+  installed:()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement||navigator.standalone===true,
+  init(){if(!WEB)return;
+    const l=(rel,href)=>{const e=document.createElement('link');e.rel=rel;e.href=href;document.head.append(e)};l('manifest','snowglass.webmanifest');l('apple-touch-icon','img/app-180.png');l('icon','img/app-192.png');
+    const m=document.createElement('meta');m.name='apple-mobile-web-app-title';m.content='Snowglass';document.head.append(m);
+    addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.ask=e;if(!$('#suCut').hidden)this.cutText()});
+    addEventListener('appinstalled',()=>{this.ask=null;$('#mShortcut').hidden=true;this.close()});
+    $('#mShortcut').hidden=this.installed();
+    addEventListener('click',e=>this.click(e),true);
+    const q=qs.get('setup');if(q==='0'||q!=='1'&&(qs.get('hill')||qs.get('hills')||store.get('setupDone',false)||store.get('home',null)))return;
+    const row=id=>{const h=HILLS.find(x=>x.id===id),b=document.createElement('button'),n=document.createElement('span');b.dataset.suhome=id;n.textContent=h.name;b.append(n);if(CAMS[id])b.insertAdjacentHTML('beforeend',hillPick.cam);return b};
+    $('#suCams').append(...camHills().map(row));$('#suOther').append(...HILLS.map(h=>h.id).filter(id=>!CAMS[id]).map(row));
+    $('#setup').hidden=false;
+    // a screen nobody is standing at (a shop TV, a kiosk): carry on without an answer after 2 minutes, and ask again next time
+    setTimeout(()=>{if(!this.used)$('#setup').hidden=true},120e3)},
+  click(e){const t=e.target.closest&&e.target.closest('#setup,#mShortcut');if(!t)return;this.used=true;const b=e.target.closest('button');if(!b)return;
+    if(b.id==='mShortcut'){this.cut();return}
+    if(b.dataset.suhome){this.home(b.dataset.suhome);return}
+    if(b.id==='suMore'){const o=$('#suOther');o.hidden=!o.hidden;b.setAttribute('aria-expanded',!o.hidden);b.textContent=o.hidden?'Show mountains without webcams':'Hide mountains without webcams';return}
+    if(b.id==='suSave'){this.save();return}
+    if(b.id==='suSkip'||b.id==='suDone')this.close()},
+  home(id){store.set('home',id);if(!TOUR.includes(id))hillPick.setTicks(hillPick.all().filter(x=>x===id||TOUR.includes(x)));hillPick.since=0;select(id);
+    if(this.installed())this.close();else this.cut()},
+  cut(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}); // the steps point at the browser's own buttons
+    $('#suHome').hidden=true;$('#suLogo').hidden=true;$('#suCut').hidden=false;$('#setup').setAttribute('aria-labelledby','suCutTitle');this.cutText();$('#setup').hidden=false;$('#setup').scrollTop=0},
+  steps(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1;
+    if(ios)return['Tap the Share button in your browser','Choose Add to Home Screen','Tap Add'];
+    if(/Android/.test(u))return['Open the browser menu (three dots or lines)','Choose Add to Home screen or Install app','Confirm'];
+    if(/Edg\//.test(u))return['Open the Edge menu (three dots, top right)','Choose More tools, then Apps, then Install this site as an app','Click Install, then tick Create desktop shortcut'];
+    if(/Chrome\//.test(u))return['Open the Chrome menu (three dots, top right)','Choose Cast, save, and share','Choose Install page as app, then click Install'];
+    if(/Macintosh/.test(u)&&/Safari\//.test(u))return['Open the File menu','Choose Add to Dock','Click Add'];
+    return['Make this window smaller so you can see your desktop','Drag the icon at the left end of the address bar onto the desktop']},
+  cutText(){const a=!!this.ask,ph=/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent);
+    $('#suCutTitle').textContent=ph?'Add Snowglass to your home screen?':'Save a shortcut to your desktop?';
+    $('#suCutText').textContent=a?'It opens Snowglass in its own window. Your browser will ask you to confirm.':'Your browser needs you to do this part:';
+    const o=$('#suSteps');o.hidden=a;o.replaceChildren(...(a?[]:this.steps()).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+    $('#suSave').hidden=!a;$('#suDone').textContent=a?'Not now':'Continue to Snowglass'},
+  async save(){const a=this.ask;if(!a)return;this.ask=null;try{a.prompt();await a.userChoice}catch(e){}this.close()},
+  close(){this.used=true;store.set('setupDone',true);$('#setup').hidden=true}};
+setup.init();
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap

@@ -71,3 +71,10 @@ code,.code{font-family:ui-monospace,Consolas,monospace;background:#0b1426;paddin
 .signin summary::-webkit-details-marker{display:none}
 .signin details p{margin:.1rem 0 .6rem}
 .signin-new{text-align:center;color:var(--muted);margin:.4rem 0 0}.signin-new a{display:inline-block;padding:.6rem 0}
+
+/* "See this TV": the picture sits right under the TV's name, as wide as the card */
+.see{margin:0 0 1rem}.see [hidden]{display:none}.see p{margin:.6rem 0 0}
+.see-pane{margin-top:.8rem}
+.see-pic{display:block;border:6px solid #05080f;border-radius:12px;background:#000;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.see-pic img{display:block;width:100%;height:auto}
+.see-more{margin-top:.6rem}

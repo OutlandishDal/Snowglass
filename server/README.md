@@ -12,10 +12,12 @@ Plain PHP 8 + SQLite, made for IONOS shared web hosting (no build step, no Compo
 | `setup.php` | first run only: makes the admin account (closed once any account exists) |
 | `login.php`, `invite.php`, `account.php` | sign-in, invite/reset link, change password |
 | `api/tv.php` | the TV app checks in here every 10 minutes |
+| `api/shot.php` | "See this TV": the app (2.8+) asks here every 15 s while Snowglass is on screen, and sends a picture when the owner wants one |
+| `screen.php` | gives the signed-in owner that picture |
 | `tv/` | snowglasstv.com/tv: short link for the Downloader app, redirects to the latest APK |
 | `api/customer.php?c=<id>` | an owner's branding for `tv.html?c=<id>` (script, or `&f=json`) |
 | `inc/` | shared code; `inc/config.php` (host only) overrides settings, see `config.sample.php` |
-| `data/` | the SQLite database (host only, blocked from the web) |
+| `data/` | the SQLite database and the newest picture of each TV, `shots/` (host only, blocked from the web) |
 | `files/<id>/` | uploaded logos and QR codes (public) |
 
 Owner emails, passwords and uploads live only on the host, never in this repository.
@@ -28,6 +30,14 @@ Owner emails, passwords and uploads live only on the host, never in this reposit
 3. The owner holds OK on the remote for 3 s, chooses *Manage from a phone or PC*, and types the code under
    *Add TV* at snowglasstv.com. From then on the site sends the TV its mode, on/off, page address and reload counter.
    If the site is down, the TV keeps its last settings.
+
+## See this TV
+
+*See this TV* on the dashboard shows what the TV really has on screen, refreshed every few seconds while it is open
+(it stops after two minutes). The TV app copies its own window only, so the picture can never hold what guests watch
+in other apps, and it sends one only while the owner has the picture open. Only the newest picture is kept, and it is
+deleted when the TV is removed from the account. The same quick check makes Reset, Reload and other changes reach a
+TV that is showing Snowglass in about 15 seconds instead of 10 minutes.
 
 ## Guests, resets and the booking calendar
 

@@ -163,6 +163,7 @@ public class Remote {
             }
             e.putString("resetToken", rs);
         }
+        e.putString("cfg", j.optString("cfg", "")); // Look checks in at once when the site's differs
         e.putLong("configSeen", System.currentTimeMillis());
         e.apply();
         return reload;

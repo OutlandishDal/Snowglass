@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
         }
     }
     private final Handler handler = new Handler();
+    private final Look look = new Look(this); // the owner's "See this TV"
     private final Runnable retry = new Runnable() {
         public void run() { if (web != null) web.loadUrl(loadedUrl); }
     };
@@ -395,6 +396,7 @@ public class MainActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         if (web != null) { web.onResume(); web.resumeTimers(); web.requestFocus(); }
         Saver.hold(this);
+        look.start();
         if (checkSetupOnResume && Setup.canAutoStart(this)) {
             checkSetupOnResume = false;
             Toast.makeText(this, "Done: Snowglass will open by itself when the TV turns on.", Toast.LENGTH_LONG).show();
@@ -408,6 +410,7 @@ public class MainActivity extends Activity {
         // stays quick for TV. It carries on from where it was when it comes back: no reload.
         if (web != null) { web.onPause(); web.pauseTimers(); }
         onScreen = false;
+        look.stop();
         Saver.release(this);
         super.onPause();
     }

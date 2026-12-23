@@ -174,6 +174,13 @@ function migrate(PDO $pdo): void {
         // hill rotation only through mountains with live webcams (on by default: hills without cams aren't finished)
         $pdo->exec("ALTER TABLE owners ADD COLUMN cams_only INTEGER NOT NULL DEFAULT 1; PRAGMA user_version = 12;");
     }
+    if ($v < 13) {
+        // "See this TV": when an owner last asked for a picture, when the newest one was taken, and when the app
+        // last asked (it only asks while Snowglass is on the screen)
+        $pdo->exec("ALTER TABLE tvs ADD COLUMN shot_want INTEGER;
+            ALTER TABLE tvs ADD COLUMN shot_at INTEGER;
+            ALTER TABLE tvs ADD COLUMN shot_seen INTEGER; PRAGMA user_version = 13;");
+    }
 }
 
 // ---------- sessions, sign-in, CSRF ----------
@@ -292,6 +299,38 @@ function reset_tv(int $id, string $why): void {
     db()->prepare('UPDATE tvs SET reset = reset + 1, reload = reload + 1, enabled = 1, guest_until = NULL, reset_at = ?, reset_why = ? WHERE id = ?')
         ->execute([time(), $why, $id]);
 }
+// ---------- pictures of a TV's screen ("See this TV") ----------
+const SG_SHOT_APP = '2.8';          // first app version that can send one
+const SG_SHOT_WANT = 20;            // an owner's page asks every 3 s; after this many seconds nobody is looking
+const SG_SHOT_MAX = 1024 * 1024;
+function shot_file(int $tv): string { return cfg('data_dir') . '/shots/' . $tv . '.jpg'; }
+/** The app asks every 15 s while Snowglass is on the screen. */
+function tv_on_screen(array $t): bool { return (int)$t['shot_seen'] > time() - 50; }
+/** How soon a TV hears about a change. */
+function tv_soon(array $t): string { return tv_on_screen($t) ? 'in about 15 seconds' : 'within 10 minutes'; }
+/** Changes whenever the settings api/tv.php sends this TV change. */
+function tv_cfg(array $t, array $o): string {
+    return substr(md5(json_encode([$t['name'], $t['mode'], (int)$t['enabled'], $t['url'] ?: tv_url($o), (int)$t['reload'], (int)$t['reset']])), 0, 12);
+}
+/** Keeps a TV's newest picture, re-drawn so nothing but the picture itself is stored. False if it isn't a JPEG. */
+function save_shot(int $tv, string $bytes): bool {
+    $info = @getimagesizefromstring($bytes);
+    if (!$info || $info[2] !== IMAGETYPE_JPEG || $info[0] > 2000 || $info[1] > 2000) return false;
+    if (function_exists('imagecreatefromstring')) {
+        $im = @imagecreatefromstring($bytes);
+        if (!$im) return false;
+        ob_start(); imagejpeg($im, null, 82); $bytes = (string)ob_get_clean();
+    }
+    $f = shot_file($tv);
+    if (!is_dir(dirname($f))) @mkdir(dirname($f), 0700, true);
+    $tmp = $f . '.' . bin2hex(random_bytes(4)); // written aside first, so nobody is sent half a picture
+    return file_put_contents($tmp, $bytes) !== false && rename($tmp, $f);
+}
+/** A TV that leaves (or joins) an account takes no picture along. */
+function forget_shot(int $tv): void {
+    @unlink(shot_file($tv));
+    db()->prepare('UPDATE tvs SET shot_want = NULL, shot_at = NULL WHERE id = ?')->execute([$tv]);
+}
 function when(?int $t, string $tz = 'America/Vancouver'): string {
     if (!$t) return '';
     $d = (new DateTime('@' . $t))->setTimezone(new DateTimeZone($tz));
@@ -369,7 +408,7 @@ function customer_config(array $o): array {
 function page_head(string $title, ?array $u = null, bool $bare = false): void {
     $f = flash();
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?7">',
+        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?8">',
         '<link rel="icon" href="assets/icon.png"></head>';
     if ($bare) {
         echo '<body class="bare"><main>';

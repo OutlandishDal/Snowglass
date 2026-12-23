@@ -4,10 +4,11 @@
 //   (&guest=<unix time> while a guest has paused Snowglass on the TV until then, 0 when not)
 // Answers {"paired":false,"code":...} until an owner adds the TV with that code, then the TV's settings:
 //   {"paired":true,"mode":"wake|boot|off","enabled":true,"url":"https://...","reload":3,"reset":1,
-//    "pauseUntil":1765000000,"name":"..."}
+//    "pauseUntil":1765000000,"name":"...","cfg":"..."}
 // reset: when it changes, the TV goes back to normal (Snowglass on, guest pause cleared, owner's mode,
 // page reloaded with fresh settings). It changes when the owner presses Reset, and at each checkout in
 // the owner's booking calendar. pauseUntil: how long a guest's "pause" on the TV lasts (next checkout).
+// cfg: changes with these settings; api/shot.php sends it too, so a TV on screen notices a change in seconds.
 require dirname(__DIR__) . '/inc/bootstrap.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -57,4 +58,5 @@ echo json_encode([
     'reload' => (int)$t['reload'],
     'reset' => (int)$t['reset'],
     'pauseUntil' => $pause,
+    'cfg' => tv_cfg($t, $o),
 ], JSON_UNESCAPED_SLASHES);

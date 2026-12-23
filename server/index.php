@@ -172,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($a === 'reset') {
             $t = my_tv($oid, (int)$_POST['id']);
             reset_tv((int)$t['id'], 'owner');
-            flash('“' . $t['name'] . '” will go back to normal within 10 minutes: Snowglass on, guest pause cleared, your settings.');
+            flash('“' . $t['name'] . '” will go back to normal ' . tv_soon($t) . ': Snowglass on, guest pause cleared, your settings.');
         } elseif ($a === 'resetall') {
             $st = $pdo->prepare('SELECT id FROM tvs WHERE owner_id = ?'); $st->execute([$oid]);
             foreach ($st->fetchAll() as $t) reset_tv((int)$t['id'], 'owner');
@@ -203,10 +203,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($a === 'reload') {
             $t = my_tv($oid, (int)$_POST['id']);
             $pdo->prepare('UPDATE tvs SET reload=reload+1 WHERE id=?')->execute([$t['id']]);
-            flash('“' . $t['name'] . '” will reload within 10 minutes.');
+            flash('“' . $t['name'] . '” will reload ' . tv_soon($t) . '.');
         } elseif ($a === 'unpair') {
             $t = my_tv($oid, (int)$_POST['id']);
             $pdo->prepare('UPDATE tvs SET owner_id=NULL, url=\'\' WHERE id=?')->execute([$t['id']]);
+            forget_shot((int)$t['id']);
             flash('“' . $t['name'] . '” was removed from your account.');
         }
     } catch (RuntimeException $e) {
@@ -241,10 +242,23 @@ page_head($o['name'] ?: 'Your TVs', $u);
         <strong><?= h($t['name']) ?></strong>
         <span class="muted small">checked in <?= h(ago($t['last_seen'] ? (int)$t['last_seen'] : null)) ?><?= $t['app_version'] ? ' · app ' . h($t['app_version']) : '' ?></span>
         <?php $paused = $t['guest_until'] && $t['guest_until'] > time(); ?>
-        <span class="pill <?= !$t['enabled'] ? 'stop' : ($paused ? 'warn' : 'ok') ?>"><?= !$t['enabled'] ? 'Turned off' : ($paused ? 'Paused by guest' : 'Showing Snowglass') ?></span>
+        <span class="pill <?= !$t['enabled'] ? 'stop' : ($paused ? 'warn' : 'ok live') ?>"><?= !$t['enabled'] ? 'Turned off' : ($paused ? 'Paused by guest' : (tv_on_screen($t) ? 'On screen now' : 'Snowglass is on')) ?></span>
       </div>
       <?php if ($paused): ?><p class="small muted">A guest paused Snowglass on this TV until <?= h(when((int)$t['guest_until'], $o['tz'])) ?>. <b>Reset TV</b> turns it back on now.</p><?php endif; ?>
       <?php if ($t['reset_at']): ?><p class="small muted">Last reset <?= h(when((int)$t['reset_at'], $o['tz'])) ?> (<?= $t['reset_why'] === 'checkout' ? 'after checkout' : 'by you' ?>).</p><?php endif; ?>
+      <div class="see" data-tv="<?= (int)$t['id'] ?>" data-csrf="<?= h(csrf()) ?>">
+        <?php if (version_compare($t['app_version'] ?: '0', SG_SHOT_APP, '>=')): ?>
+          <button type="button" class="see-btn" aria-expanded="false">See this TV</button>
+          <div class="see-pane" hidden>
+            <a class="see-pic" target="_blank" rel="noopener" title="Open the picture full size" hidden><img alt="What <?= h($t['name']) ?> is showing"></a>
+            <p class="see-msg small" role="status"></p>
+            <button type="button" class="see-more ghost" hidden>Keep watching</button>
+            <p class="small muted">Only Snowglass itself is ever pictured, never what guests are watching.</p>
+          </div>
+        <?php else: ?>
+          <p class="small muted">Seeing this TV's screen here needs Snowglass app <?= SG_SHOT_APP ?>. Most TVs update themselves after being turned off. If this one stays on the old version, install Snowglass on it again from snowglasstv.com/tv.</p>
+        <?php endif; ?>
+      </div>
       <form method="post" class="row"><?= csrf_field() . $ou() ?>
         <input type="hidden" name="action" value="tv"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>">
         <label>Name<input name="name" value="<?= h($t['name']) ?>" maxlength="60"></label>
@@ -446,4 +460,5 @@ page_head($o['name'] ?: 'Your TVs', $u);
 </section>
 <script src="assets/qrcode.js"></script>
 <script src="assets/app.js?4"></script>
+<script src="assets/screen.js?1"></script>
 <?php page_foot();

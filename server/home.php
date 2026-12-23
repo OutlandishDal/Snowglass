@@ -9,8 +9,8 @@ page_head('Live snow reports for your rental\'s TV');
   <p>Snowglass turns any Android TV, Google TV or Fire TV into a live ski-hill screen: big webcams, new snow, lifts,
     resort events and the forecast, with <b>your</b> logo and a QR code guests scan to book their next stay.
     It shows itself when the TV turns on and gets out of the way when guests press Home.</p>
-  <p class="actions"><a class="btn" href="signup.php">Create your free account</a> <a class="btn ghost" href="login.php">Sign in</a>
-    <a class="btn ghost" href="https://tv.snowglasstv.com/" target="_blank" rel="noopener">See it live</a></p>
+  <p class="actions"><a class="btn" href="demo.php">Try it with your rental's name</a> <a class="btn ghost" href="signup.php">Create your free account</a>
+    <a class="btn ghost" href="login.php">Sign in</a></p>
 </section>
 
 <section class="card">

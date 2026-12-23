@@ -436,6 +436,7 @@ body.wall.show-ad:not(.portrait) .fcm,body.wall.show-ad:not(.portrait) .chart{op
 .adin{display:flex;align-items:center;gap:1.6vw;padding:1.4vh 1.4vw;border-radius:14px;background:linear-gradient(160deg,rgba(21,40,63,.92),rgba(10,21,36,.94));border:1px solid rgba(160,200,240,.22);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#eaf3fb;text-decoration:none}
 .adqr{height:clamp(70px,17vh,190px);aspect-ratio:1;border-radius:8px;background:#fff;padding:.5vh}
 .adtx{display:flex;flex-direction:column;gap:.8vh;min-width:0}.adlogo{max-width:100%;max-height:7vh;object-fit:contain;object-position:left}
+.adname{font:700 clamp(16px,3.8vh,38px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.03em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .adtx b{font:600 clamp(14px,3vh,30px)/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em}.adtx em{font-style:normal;font-size:clamp(10px,1.8vh,16px);opacity:.75}
 /* room under the bottom panels for the snowboarder countdown */
 body.wall:not(.portrait) .fcm,body.wall:not(.portrait) .chart,body.wall.ad-rot:not(.portrait) .adcard{bottom:calc(var(--tb) + 46px + 3.6vh)}
@@ -833,7 +834,9 @@ const HILLS = [
 ].map(([id,name,reg,area,lat,lon,elev])=>({id,name,reg,area,lat,lon,elev}));
 const WMO={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 const $=s=>document.querySelector(s);
-const store={get(k,d){try{const v=localStorage.getItem('sg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sg.'+k,JSON.stringify(v))}catch(e){}}};
+// ?demo=1: the TV inside the demo page (snowglasstv.com/demo.php). It remembers nothing on the visitor's device.
+const DEMO=/[?&]demo=1(&|$)/.test(location.search)&&parent!==window;
+const store=DEMO?{m:{},get(k,d){return k in this.m?this.m[k]:d},set(k,v){this.m[k]=v}}:{get(k,d){try{const v=localStorage.getItem('sg.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sg.'+k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search);
 let state={data:store.get('data',null),sel:qs.get('hill')||store.get('sel','whistler'),reg:store.get('reg','all'),sort:store.get('sort','new'),favs:store.get('favs',[]),cycling:false,timer:null,view:qs.get('view')||(START_MODE==='wallpaper'?'cam':store.get('view','scene')),camI:0};
@@ -1084,7 +1087,7 @@ function park(t,r,k){t.querySelectorAll('.obst').forEach(e=>e.remove());r.style.
 var swap={ms:18000,start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};this.ms=(+qs.get('swapsec')||+qs.get('eventsec')||+C.swapEvery||+C.eventEvery||18)*1000;
   this.iv=setInterval(()=>this.tick(),this.ms);this.ride()},
   tick(){const b=document.body;if(b.classList.contains('portrait'))return;const f=$('#fcMini'),c=$('#bars');
-    this.n=(this.n||0)+1;const C=window.SG_CUSTOMER||{},ae=C.adEvery==null?3:+C.adEvery,ad=b.classList.contains('ad-rot')&&ae>0&&this.n%ae===0;
+    this.n=(this.n||0)+1;const C=window.SG_CUSTOMER||{},ae=C.adEvery==null?3:+C.adEvery,ad=b.classList.contains('ad-rot')&&(ae>0&&this.n%ae===0||DEMO&&b.classList.contains('lay-live'));
     b.classList.toggle('show-ad',ad);
     if(!ad){if(!c||!c.innerHTML.trim())b.classList.remove('alt-chart');else if(!f||!f.innerHTML.trim())b.classList.add('alt-chart');else b.classList.toggle('alt-chart')}
     if(b.classList.contains('lay-live')){b.classList.toggle('lv-alt');events.show();requestAnimationFrame(()=>layout.page(false));layout.face(true);this.ride();return}
@@ -1549,7 +1552,7 @@ const camHills=()=>HILLS.map(h=>h.id).filter(id=>CAMS[id]);
 // The plain web version: opened from the website with no owner (?c=), outside the TV app and the PC wallpaper.
 // It starts with only the webcam hills ticked (the others can be ticked under Hills to cycle), asks for the home
 // mountain on the first visit and offers a shortcut (see setup below).
-const WEB=START_MODE==='wallpaper'&&/^https?:$/.test(location.protocol)&&!qs.get('c')&&!window.SnowglassApp;
+const WEB=START_MODE==='wallpaper'&&/^https?:$/.test(location.protocol)&&!qs.get('c')&&!window.SnowglassApp&&!DEMO;
 // Options > Hills to cycle: a tick box per hill (every hill with webcams when camsOnly is on, else every hill).
 // Starts from the owner's hills (dashboard list, ?c=) on TVs, or the webcam hills without an owner (WEB); the ticks are kept on this screen and decide the rotation (?hills= on the link still wins).
 const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.id).filter(id=>!CAMS[id])], // webcam hills first
@@ -1668,11 +1671,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){wakeWelcom
 // the TV app pauses all timers while the screen is off, which may not show up as a visibility change: a long gap between heartbeats means the same
 setInterval(()=>{const n=Date.now(),gap=n-wakeWelcome.beat;wakeWelcome.beat=n;if(!document.hidden&&gap>=120000){wakeWelcome.check(gap);trailMap.hide();clearTimeout(trailMap.t);if(window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()}},5000);
 // owner ad in the panel rotation (adEvery, default 3: every third beat takes the forecast/chart spot); adEvery:0 keeps it always on screen
-function adSetup(C){const ae=C.adEvery==null?3:+C.adEvery,q=$('#brandQr'),l=$('#brandLogo');if(!(ae>0)||!(C.logo||C.qr))return;
+function adSetup(C){const ae=C.adEvery==null?3:+C.adEvery,q=$('#brandQr'),l=$('#brandLogo');if(!(ae>0)||!(C.logo||C.qr||C.name))return;
   const el=$('#adcard'),b=$('#brand');el.innerHTML='';const a=document.createElement(b.href?'a':'div');if(b.href){a.href=b.href;a.target='_blank';a.rel='noopener'}a.className='adin';
   if(!q.hidden&&q.src){const i=new Image();i.className='adqr';i.src=q.src;i.alt=q.alt;a.append(i)}
   const t=document.createElement('div');t.className='adtx';if(l.src){const i=new Image();i.className='adlogo';i.src=l.src;i.alt=l.alt;t.append(i)}
-  const h=document.createElement('b');h.textContent=C.qrLabel||C.linkLabel||'';if(h.textContent)t.append(h);if(C.qr){const m=document.createElement('em');m.textContent='Scan with your phone camera';t.append(m)}
+  else if(C.name){const n=document.createElement('strong');n.className='adname';n.textContent=C.name;t.append(n)} // no logo yet: the rental's name
+  const h=document.createElement('b');h.textContent=C.qr||C.link||C.logo?C.qrLabel||C.linkLabel||'':'';if(h.textContent)t.append(h);if(C.qr){const m=document.createElement('em');m.textContent='Scan with your phone camera';t.append(m)}
   a.append(t);el.append(a);document.body.classList.remove('has-qr');document.body.classList.add('ad-rot')}
 // trail map rotation: SG_CUSTOMER.maps {hillId: file in the owner's folder or https URL}, mapEvery (s, default 180), mapSeconds (s, default 20), mapLogos ('owner' default, or 'both' to add Snowglass)
 const trailMap={start(){clearInterval(this.iv);const C=window.SG_CUSTOMER||{};if(!C.maps||START_MODE!=='wallpaper')return;const ev=(+qs.get('mapsec')||+C.mapEvery||180)*1000;this.iv=setInterval(()=>this.show(),ev)},
@@ -1799,6 +1803,14 @@ const setup={ask:null,used:false,
   async save(){const a=this.ask;if(!a)return;this.ask=null;try{a.prompt();await a.userChoice}catch(e){}this.close()},
   close(){this.used=true;store.set('setupDone',true);$('#setup').hidden=true}};
 setup.init();
+// Demo page: it sends the visitor's rental (name, logo, mountain, layout) in the same shape as an owner's settings
+if(DEMO){addEventListener('message',e=>{const from=/^https:\/\/(www\.)?snowglasstv\.com$/.test(e.origin)||/^http:\/\/localhost(:\d+)?$/.test(e.origin)&&location.hostname==='localhost',C=e.data&&e.data.sgDemo;
+    if(!from||e.source!==parent||!C||typeof C!=='object')return;const img=u=>typeof u==='string'&&/^data:image\/(png|jpeg);base64,/.test(u)?u:'';
+    window.SG_CUSTOMER={name:String(C.name||'').slice(0,80),logo:img(C.logo),qr:img(C.qr),qrLabel:'Book your stay',camsOnly:true};
+    const l=$('#brandLogo'),q=$('#brandQr');if(img(C.logo))l.src=img(C.logo);else l.removeAttribute('src');l.alt=window.SG_CUSTOMER.name;if(img(C.qr)){q.src=img(C.qr);q.alt='QR code';q.hidden=false}else q.hidden=true;
+    adSetup(window.SG_CUSTOMER);const want=['live','retro','classic'].includes(C.layout)?C.layout:'live';if(want!==layout.name)layout.set(want);
+    if(CAMS[C.hill]&&C.hill!==state.sel)select(C.hill);document.body.classList.add('show-ad');events.show();layout.page(false)});
+  parent.postMessage({sgDemoReady:1},'*')}
 render();load();loadResort();
 // keep the globe clear of the lift board: shrink it (it sits on the bottom) until the top of the glass is below the board
 // chart and forecast cards take turns every swapEvery seconds (default 18), half a beat after the tiles/events swap

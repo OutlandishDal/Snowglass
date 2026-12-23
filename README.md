@@ -20,6 +20,7 @@ Add these to the `tv.html` address, for example `tv.html?hills=bigwhite,whistler
 | `camsec` | Seconds per webcam | 5 |
 | `tour=0` | Stay on one hill | tour on |
 | `setup` | `1` always shows the first-visit questions, `0` never does | shown once |
+| `demo=1` | Used by the free demo page (snowglasstv.com/demo.php): takes the rental's name, logo, mountain and layout from that page and remembers nothing | off |
 | `tb` | Pixels to leave at the bottom (for a taskbar) | 0 on the web |
 
 Keys: Left/Right change hill, Up/Down change webcam, Enter or Space pauses the tour. The first click or key press goes full screen.

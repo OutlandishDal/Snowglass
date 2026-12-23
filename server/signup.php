@@ -11,6 +11,22 @@ function free_slug(string $name): string {
     $st = db()->prepare('SELECT 1 FROM owners WHERE slug = ?');
     for ($i = 1, $try = $s; ; $try = $s . '-' . ++$i) { $st->execute([$try]); if (!$st->fetch()) return $try; }
 }
+/** What the visitor chose on demo.php (mountain, layout, logo) comes along into the new account. */
+function keep_demo(int $oid): void {
+    $hill = (string)($_POST['demo_hill'] ?? '');
+    if (in_array($hill, SG_CAM_HILLS, true)) {
+        $hills = array_values(array_unique(array_merge([$hill], owner_hills(owner($oid)))));
+        db()->prepare('UPDATE owners SET hill = ?, hills = ? WHERE id = ?')->execute([$hill, json_encode($hills), $oid]);
+    }
+    if (in_array($_POST['demo_layout'] ?? '', ['live', 'retro', 'classic'], true))
+        db()->prepare('UPDATE owners SET layout = ? WHERE id = ?')->execute([$_POST['demo_layout'], $oid]);
+    if (preg_match('~^data:image/png;base64,([A-Za-z0-9+/=]+)$~', (string)($_POST['demo_logo'] ?? ''), $m)) {
+        try {
+            $f = save_image(owner($oid), (string)base64_decode($m[1]), 'logo');
+            db()->prepare('UPDATE owners SET logo = ? WHERE id = ?')->execute([$f, $oid]);
+        } catch (RuntimeException $e) { /* the account still works; the logo can be added on the dashboard */ }
+    }
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     check_csrf();
     $email = trim((string)($_POST['email'] ?? ''));
@@ -37,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$email, password_hash($pass, PASSWORD_DEFAULT), $oid, $now]);
             $uid = (int)$pdo->lastInsertId();
             $pdo->commit();
+            keep_demo($oid);
             sign_in(['id' => $uid]);
             flash('Welcome! Next: add your TV below. On the TV, hold OK for 3 seconds and choose "Owner: manage this TV" to see its code.');
             redirect('./');
@@ -54,8 +71,20 @@ page_head('Create your account');
     <label>Password <small>(10 characters or more)</small><input type="password" name="password" required minlength="10" autocomplete="new-password"></label>
     <label>Your rental's name <small>(shown on the TV, e.g. Upland Lodge)</small><input name="name" required maxlength="80" value="<?= h($_POST['name'] ?? '') ?>"></label>
     <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <?php if (isset($_GET['demo'])): ?><input type="hidden" name="demo_hill"><input type="hidden" name="demo_layout"><input type="hidden" name="demo_logo">
+    <p class="muted small" id="demoNote" hidden>The logo, mountain and layout from your demo come with you.</p><?php endif; ?>
     <button>Create account</button>
   </form>
   <p class="muted small">Already have one? <a href="login.php">Sign in</a>.</p>
 </section>
+<?php if (isset($_GET['demo'])): ?><script>
+(function () {
+  try {
+    var d = JSON.parse(localStorage.getItem('sgDemo') || 'null'), f = document.forms[0]; if (!d) return;
+    if (!f.elements.name.value) f.elements.name.value = d.name || '';
+    f.elements.demo_hill.value = d.hill || ''; f.elements.demo_layout.value = d.layout || ''; f.elements.demo_logo.value = d.logo || '';
+    document.getElementById('demoNote').hidden = false;
+  } catch (e) {}
+})();
+</script><?php endif; ?>
 <?php page_foot();

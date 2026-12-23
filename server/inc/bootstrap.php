@@ -365,11 +365,18 @@ function customer_config(array $o): array {
 }
 
 // ---------- page frame ----------
-function page_head(string $title, ?array $u = null): void {
+/** $bare = just the page's own content (sign-in): no top bar, and page_foot(true) leaves out the footer. */
+function page_head(string $title, ?array $u = null, bool $bare = false): void {
     $f = flash();
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
-        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?6">',
-        '<link rel="icon" href="assets/icon.png"></head><body><header class="top"><a class="brand" href="./">',
+        '<title>', h($title), ' · Snowglass</title><link rel="stylesheet" href="assets/style.css?7">',
+        '<link rel="icon" href="assets/icon.png"></head>';
+    if ($bare) {
+        echo '<body class="bare"><main>';
+        if ($f) echo '<p class="flash ', h($f[0]), '">', h($f[1]), '</p>';
+        return;
+    }
+    echo '<body><header class="top"><a class="brand" href="./">',
         '<img class="wordmark" src="assets/logo.png" alt="Snowglass TV"></a>';
     if ($u) {
         echo '<nav>';
@@ -380,4 +387,7 @@ function page_head(string $title, ?array $u = null): void {
     echo '</header><main>';
     if ($f) echo '<p class="flash ', h($f[0]), '">', h($f[1]), '</p>';
 }
-function page_foot(): void { echo '</main><footer>Snowglass · live snow reports for your guests\' TV</footer></body></html>'; }
+function page_foot(bool $bare = false): void {
+    if ($bare) { echo '</main></body></html>'; return; }
+    echo '</main><footer>Snowglass · live snow reports for your guests\' TV</footer></body></html>';
+}

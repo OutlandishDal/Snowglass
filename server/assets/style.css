@@ -55,3 +55,19 @@ code,.code{font-family:ui-monospace,Consolas,monospace;background:#0b1426;paddin
 .hero{text-align:center}.hero .hero-logo{max-width:420px;width:80%;height:auto;margin:.5rem auto 1rem;display:block}.hero p{max-width:46rem;margin:0 auto .8rem}.hero .actions{justify-content:center}
 .steps li{margin:.5rem 0;line-height:1.5}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .hills.camsonly .nocam{opacity:.45}
+
+/* sign-in: one column, nothing else on the page */
+.bare main{max-width:400px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:1.5rem}
+.signin-logo{display:block;width:230px;max-width:75%;height:auto;margin:0 auto 1.6rem}
+.signin h1{text-align:center;font-size:1.5rem;margin:0 0 1.2rem}
+.signin label{margin:0 0 .35rem;color:var(--ink)}
+.signin input{margin:0 0 1.1rem;padding:.8rem .9rem;font-size:1rem}
+.signin form>button{width:100%;padding:.85rem;font-size:1.05rem;margin-top:.3rem}
+.pw{position:relative;margin-bottom:1.1rem}.signin .pw input{margin:0;padding-right:4.6rem}
+.pw button{position:absolute;right:0;top:0;bottom:0;padding:0 1rem;background:none;color:var(--accent);font-size:.92rem}
+.pw button[hidden]{display:none}
+.signin details{margin-top:.8rem;text-align:center;color:var(--muted)}
+.signin summary{list-style:none;cursor:pointer;color:var(--accent);padding:.6rem}
+.signin summary::-webkit-details-marker{display:none}
+.signin details p{margin:.1rem 0 .6rem}
+.signin-new{text-align:center;color:var(--muted);margin:.4rem 0 0}.signin-new a{display:inline-block;padding:.6rem 0}

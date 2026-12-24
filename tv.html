@@ -772,7 +772,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span class="mhhome" id="mHome">Home mountain</span><button class="wv" id="mHomeEvery">Back home: off</button><button class="wv" id="mCamsTick" hidden>Tick only webcam hills</button><span>Tick the hills to cycle through. Press the house to make one the home mountain.</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mShortcut" hidden>Save a shortcut</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div><span class="sgver" id="sgVer"></span></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span class="mhhome" id="mHome">Home mountain</span><button class="wv" id="mHomeEvery">Back home: off</button><button class="wv" id="mCamsTick" hidden>Tick only webcam hills</button><span>Tick the hills to cycle through. Press the house to make one the home mountain.</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mShortcut" hidden>Save a shortcut</button><button class="wv" id="mLive" hidden>Live video webcams: Off</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div><span class="sgver" id="sgVer"></span></div></div>
     <div class="sgclock" id="sgClock" aria-label="Current time"></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
@@ -896,8 +896,16 @@ const CAMS={bigwhite:{name:'Big White',labelled:true,base:'https://www.bigwhite.
   // Mt Seymour: the Mystery Peak YouTube live stream's live thumbnail (refreshed by YouTube every few minutes; linked from mtseymour.ca/the-mountain/todays-conditions-hours),
   // with the resort's own Axis still of the same view as its stand-in (a third entry: tried when the first address fails, never a dot of its own); it turns clients away when busy ("maximum number of clients"). The Stoke-o-meter stream's thumbnail is a fixed promo photo, so it plays as a muted YouTube player ('yt:<video id>' entries, see ytCam)
   seymour:{name:'Mt Seymour',base:'',list:[['https://i.ytimg.com/vi/vLawo-FrBKk/maxresdefault_live.jpg','Mystery Peak','https://mysterypeak.mtseymour.ca/jpg/image.jpg'],['yt:yQdKq9NuEa0','Stoke-o-meter']]}};
-// TV boxes and sticks are too weak to play a live video on top of this page (crash reported on Mt Seymour's Stoke-o-meter), so the TV app only gets still pictures
-if(window.SnowglassApp)for(const c of Object.values(CAMS))c.list=c.list.filter(x=>!/^yt:/.test(x[0]));
+// A live video on top of this page may be too much for a TV box, so the TV app shows still pictures only, unless "Live video webcams"
+// is turned on in that TV's menu (kept on that TV). liveTry is set while a video plays: still set at the next start = the page died
+// during the video, so the video goes off again by itself and the menu says so.
+const liveVid={app:!!window.SnowglassApp,on(){return !this.app||store.get('liveVideo',false)===true},
+  playing(p){if(this.app&&this.on()&&store.get('liveTry',false)!==p)store.set('liveTry',p)},
+  start(){if(!this.app)return;if(store.get('liveTry',false)){store.set('liveTry',false);if(this.on()){store.set('liveVideo',false);store.set('liveFell',true)}}
+    if(!this.on())for(const c of Object.values(CAMS))c.list=c.list.filter(x=>!/^yt:/.test(x[0]))},
+  label(){const b=document.getElementById('mLive');if(!b)return;b.hidden=!this.app;b.textContent='Live video webcams: '+(this.on()?'On':store.get('liveFell',false)?'Off (it stopped the page)':'Off')},
+  flip(){const on=!this.on();this.playing(false);store.set('liveVideo',on);store.set('liveFell',false);location.reload()}};
+liveVid.start();
 const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},
   revelstoke:{report:'https://www.revelstokemountainresort.com/conditions/snow-report',forecast:'https://www.revelstokemountainresort.com/conditions/snow-report',by:'RWDI'},
   sunpeaks:{report:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',forecast:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',by:'Sun Peaks Resort'}};
@@ -1187,7 +1195,7 @@ const camUrl=(c,x)=>/^yt:/.test(x)?'https://i.ytimg.com/vi/'+x.slice(3)+'/maxres
 // live-stream cams ('yt:<id>' in CAMS): a muted YouTube player laid over the still, in the globe and in the Live layout's screen.
 // Only the picture on screen gets a player (the other layout's is hidden and would play unseen). Each player sits in a box the size and shape of the still it covers, cropped to fill it like object-fit:cover
 const ytCam={id:null,since:0,boxes:[],
-  set(id){if(id===this.id)return;this.id=id;this.since=id?Date.now():0;this.boxes.forEach(b=>b.remove());this.boxes=[];if(!id)return;
+  set(id){if(id===this.id)return;this.id=id;liveVid.playing(!!id&&!document.hidden);this.since=id?Date.now():0;this.boxes.forEach(b=>b.remove());this.boxes=[];if(!id)return;
     for(const img of[$('#cam'),$('#lvImg')]){if(!img)continue;const b=document.createElement('div');b.className='ytcam';b.dataset.for=img.id;
       img.after(b);this.boxes.push(b)}this.place()},
   place(){for(const b of this.boxes){const img=document.getElementById(b.dataset.for),cs=img&&getComputedStyle(img);if(!img||!img.offsetWidth){b.style.display='none';b.textContent='';continue}
@@ -1196,6 +1204,8 @@ const ytCam={id:null,since:0,boxes:[],
     Object.assign(b.style,{display:'',left:img.offsetLeft+'px',top:img.offsetTop+'px',width:W+'px',height:H+'px',borderRadius:cs.borderRadius,opacity:cs.opacity});
     Object.assign(f.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'})}}};
 setInterval(()=>ytCam.place(),500);addEventListener('resize',()=>ytCam.place());
+// the TV going to sleep, or a reload, is not a crash
+document.addEventListener('visibilitychange',()=>liveVid.playing(!!ytCam.id&&!document.hidden));addEventListener('pagehide',()=>liveVid.playing(false));
 // slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
 const LITE=qs.get('lite')?qs.get('lite')==='1':(!!window.SnowglassApp||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
 if(LITE)document.body.classList.add('lite');
@@ -1637,7 +1647,7 @@ const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.i
     r.append(b,hb);box.append(r)}
     const ct=$('#mCamsTick');if(ct)ct.hidden=camsOnly()||this.all().every(id=>CAMS[id]);
     if(!camsOnly()&&!$('#mHillsBox .mhnote')){const n=document.createElement('span');n.className='mhnote';n.innerHTML=this.cam.replace('<svg','<svg style="width:1.2em;fill:#8fd3ff;vertical-align:-.15em"')+' = has webcams';box.after(n)}this.homeLabel()},
-  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut','#sgVer'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
+  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mLive','#mEvents','#mHills','#mShortcut','#sgVer'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
     if(on){this.list();menu.open(true);setTimeout(()=>knav.set($('#mHillsList button')),30)}},
   toggle(id){const A=this.all();let L=A.filter(x=>TOUR.includes(x));if(L.includes(id)){if(L.length<2)return;L=L.filter(x=>x!==id)}else L=A.filter(x=>x===id||L.includes(x));
     this.setTicks(L);const b=$('#mHillsList [data-hill="'+id+'"]');if(b)knav.set(b)},
@@ -1765,12 +1775,13 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(store.get('home',null)?hillPick.home():C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
-const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut','#sgVer'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
+const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mLive','#mEvents','#mHills','#mShortcut','#sgVer'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
 if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
 // Version line at the bottom of the menu: when this page was last changed, the TV app's own version, and whether the app had to
 // restart the page after a crash (app 2.9 and later keep count)
 function verLine(){const A=window.SnowglassApp;let t='Version '+SG_BUILD;if(A){let i={};try{i=JSON.parse(A.info())}catch(e){}t+='\nApp '+(i.app||'2.8 or older');if(i.crashes)t+='\nPage restarted: '+i.crashes+(i.crashes===1?' time':' times')+', last '+new Date(i.last).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(i.memory?' (out of memory)':'')}$('#sgVer').textContent=t}
 verLine();$('#menuBtn').addEventListener('click',verLine);
+liveVid.label();$('#mLive').addEventListener('click',()=>liveVid.flip());
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
   if(t.id==='mOff'){offMenu.ask(true);return}
   if(t.id==='mOffNo'){offMenu.ask(false);menu.open(false);return}

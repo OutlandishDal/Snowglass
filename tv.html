@@ -812,6 +812,10 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 {
 const START_MODE = 'wallpaper';
 const SG_BUILD='dev'; // the publish job (.github/workflows/site.yml) writes the date and time of the last change here
+// Browsers and the TV app may open a saved copy of this page for up to 10 minutes after an update (the host allows it), so "Reload Snowglass" could show the
+// old version again. Each start asks the host for the current page, and loads it when its version differs: once per version, so it can't go round in circles
+if(/^https?:$/.test(location.protocol)&&SG_BUILD!=='dev')fetch(location.pathname,{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/SG_BUILD='([^']+)'/)||[])[1];
+  if(!v||v===SG_BUILD||sessionStorage.getItem('sg.fresh')===v)return;sessionStorage.setItem('sg.fresh',v);location.reload()}).catch(()=>{});
 const HILLS = [
  ['whistler','Whistler Blackcomb','BC','Coast Mountains',50.068,-122.948,1850],
  ['cypress','Cypress Mountain','BC','North Shore',49.396,-123.204,1200],

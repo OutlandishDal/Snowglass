@@ -71,6 +71,13 @@ CAM_URLS = [
   'https://live9.brownrice.com/cam-images/whistlercreekside.jpg',
   'https://cdn.whistler.com/downloads/olympic_plaza.jpg',
   'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/SnowCam.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/meadow.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/gulch.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/silverwoods.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/tubetown.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/brewers.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/comet2.jpg',
+  'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/comet1.jpg',
   'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/webcam.jpg',
 ]
 BW_FILES = 'https://www.bigwhite.com/sites/default/files/'

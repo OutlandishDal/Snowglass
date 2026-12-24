@@ -1197,7 +1197,7 @@ const ytCam={id:null,since:0,boxes:[],
     Object.assign(f.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'})}}};
 setInterval(()=>ytCam.place(),500);addEventListener('resize',()=>ytCam.place());
 // slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
-const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
+const LITE=qs.get('lite')?qs.get('lite')==='1':(!!window.SnowglassApp||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
 if(LITE)document.body.classList.add('lite');
 // Webcam pictures. Some are 4K, so a TV box must not hold more of them than it shows: only the layout on screen gets the
 // picture (put), and one picture loads at a time. cancel() drops one that is still loading (the viewer moved on); one that
@@ -1483,7 +1483,7 @@ const scene=(()=>{
   function draw(now){
     if(W<2||H<2)return;
     const t=(now-t0)/1000,p=phase(),s=sky(p);
-    if(!preloaded&&typeof TOUR!=='undefined'){preloaded=1;for(const id of new Set([...TOUR,hill?.id].filter(Boolean)))for(const n of[true,false])artImg(id,n)}
+    if(!preloaded&&typeof TOUR!=='undefined'){preloaded=1;for(const id of new Set([...TOUR,hill?.id].filter(Boolean)))for(const n of LITE?[p.day<.5]:[true,false])artImg(id,n)}
     let A=artImg(hill?.id,p.day<.5);
     // while a painting is still loading, keep the last painting (or a plain night sky) instead of drawing the old generated mountains
     if(A===WAIT){if(lastArt)A=lastArt;else if(document.documentElement.classList.contains('pre')){g.clearRect(0,0,W,H);return}else{const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1426');gr.addColorStop(1,'#1d2c44');g.fillStyle=gr;g.fillRect(0,0,W,H);return}}
@@ -1498,8 +1498,10 @@ const scene=(()=>{
       if(p.day<.3&&A.dataset.tod!=='night'){aurora(p,t,s)}
       if(s.fog){g.fillStyle=`rgba(${rgb(s.bot).slice(4,-1)},.35)`;g.fillRect(0,0,W,H)}
       precip(t,w?(-Math.sin(w.dir*Math.PI/180))*(w.wind||0):5);return}
-    // no painting (SilverStar, Revelstoke, Seymour ...): the scene is drawn. That is far too much work for a TV box to do for every
-    // frame, so there it is drawn once, kept as a picture until the light or the weather changes, and only the snow moves
+    // No painting (SilverStar, Revelstoke, Seymour ...): the scene is drawn, thousands of small shapes. A real TV's graphics chip froze
+    // for up to 17 s on that, even when it was drawn only once, and Android then closed the app. So TV boxes show ready-made pictures
+    // of these scenes (bg/drawn, see artImg). This is only their fallback: drawn once by the processor (willReadFrequently keeps a
+    // canvas off the graphics chip) and kept until the light or the weather changes
     const wind=w?(-Math.sin(w.dir*Math.PI/180))*w.wind:5;
     if(LITE){const k=[W,H,hill?.id,Math.round(p.day*20),Math.round(p.warm*8),s.fog,Math.round(s.cc*5)].join();
       if(k!==skey){skey=k;sc.width=W*dpr;sc.height=H*dpr;const real=g;g=sg;g.setTransform(dpr,0,0,dpr,0,0);try{scenery(p,t,s)}finally{g=real}}
@@ -1507,7 +1509,7 @@ const scene=(()=>{
     else scenery(p,t,s);
     precip(t,wind);
   }
-  const sc=document.createElement('canvas'),sg=sc.getContext('2d');let skey='';
+  const sc=document.createElement('canvas'),sg=sc.getContext('2d',{willReadFrequently:true});let skey='';
   function scenery(p,t,s){
     let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgb(s.top));gr.addColorStop(1,rgb(s.bot));g.fillStyle=gr;g.fillRect(0,0,W,H);
     if(p.day<.5&&s.cc<.7){g.fillStyle='#fff';for(const[x,y,r,ph]of stars){g.globalAlpha=(1-p.day*2)*(1-s.cc)*(.5+.5*Math.sin(t*1.3+ph));g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1}
@@ -1550,7 +1552,8 @@ const scene=(()=>{
   const WAIT={};let lastArt=null,preloaded=0,fadeFrom=null,fadeT0=0;
   // on the website only these hills have one (add new ones here); asking for the others left the last hill's painting up until the server said no
   const ART=['bigwhite','whistler','sunpeaks'];
-  function artImg(id,night){if(!id||qs.get('art')==='off'||location.protocol!=='file:'&&!ART.includes(id))return null;const want=night?'night':'day',order=[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
+  function artImg(id,night){if(!id||qs.get('art')==='off')return null;const want=night?'night':'day',own=ART.includes(id);if(!own&&!LITE&&location.protocol!=='file:')return null;
+    const order=!own&&LITE?[[want,`bg/drawn/${id}-${want}.jpg`]]:[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
     for(const[tod,u]of order){let a=art[u];if(!a){a=art[u]=new Image();a.dataset.tod=tod;a.dataset.st='load';a.onload=()=>{a.dataset.st='ok';mkey=skey=''};a.onerror=()=>{a.dataset.st='fail'};a.src=u}
       if(a.dataset.st==='ok')return a;if(a.dataset.st==='load')return WAIT}return null}
   let lastFrame=0;function loop(){raf=requestAnimationFrame(n=>{raf=0;if(!document.hidden&&(!LITE||n-lastFrame>=31)){lastFrame=n;draw(n)}loop()})}

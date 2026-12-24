@@ -21,6 +21,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch resort reports, lifts and weather
         run: python3 scripts/update.py .
+      - name: Write the version shown in the TV menu (date and time of the last change)
+        run: |
+          V="$(TZ=America/Vancouver git log -1 --date=format-local:'%b %-d, %-I:%M %p' --format=%cd)"
+          sed -i "s/const SG_BUILD='dev'/const SG_BUILD='$V'/" tv.html index.html
+          grep -q "const SG_BUILD='$V'" tv.html
       - name: Collect site files
         run: |
           mkdir _site

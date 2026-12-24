@@ -26,6 +26,8 @@ Add these to the `tv.html` address, for example `tv.html?hills=bigwhite,whistler
 
 Keys: Left/Right change hill, Up/Down change webcam, Enter or Space pauses the tour. The first click or key press goes full screen.
 
+In BigCams and Retro TV, the two small buttons at the top left of the webcam show the hill's map and play its 3D flight right away. Each appears only on hills that have one.
+
 **First visit:** the web version (no `?c=` owner, not the TV app) asks for the home mountain, then offers a shortcut for the desktop or home screen. Only hills with webcams are ticked to start with. Change this under Options > Hills to cycle, and get the shortcut later from Options > Save a shortcut.
 
 ## Putting it on a TV

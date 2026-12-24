@@ -453,7 +453,7 @@ body.wall.show-events:not(.portrait) .evcard.scrolling .evlist{animation:evscrol
 .mapview{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#16304d,#07111d 75%);opacity:0;pointer-events:none;transition:opacity 1s ease}
 .mapview.on{opacity:1;pointer-events:auto;cursor:pointer}
 /* mountain flights: a ready-made 3D video per hill, full screen like the map */
-.flightview{position:fixed;inset:0;z-index:50;background:#040a18;opacity:0;pointer-events:none;transition:opacity 1s ease}.flightview.on{opacity:1;pointer-events:auto;cursor:pointer}.flightview video{width:100%;height:100%;object-fit:contain;display:block}
+.flightview{position:fixed;inset:0;z-index:50;background:#040a18;opacity:0;pointer-events:none;transition:opacity .6s ease}.flightview.on{opacity:1;pointer-events:auto;cursor:pointer}.flightview video{width:100%;height:100%;object-fit:contain;display:block}
 body.flying>*:not(.flightview){visibility:hidden}
 .mapview img{width:100vw;height:100vh;object-fit:contain}
 .maplogos{position:absolute;right:1.6vw;bottom:2vh;display:flex;align-items:center;gap:1.2vw;padding:1vh 1.2vw;border-radius:12px;background:rgba(10,21,36,.82);box-shadow:0 4px 14px rgba(0,0,0,.45)}.maplogos:empty{display:none}.maplogos img{width:auto;height:clamp(18px,4.6vh,48px);object-fit:contain}
@@ -964,15 +964,19 @@ const flight={V:1,hills:['bigwhite','whistler','sunpeaks','seymour'],on:false,bu
     this.on=true;this.id=id;this.mark(true);ahead.stop();ytCam.set(null);
     const el=this.el=document.createElement('div'),v=document.createElement('video');el.className='flightview';el.setAttribute('aria-hidden','true');v.muted=true;v.playsInline=true;v.preload='auto';el.append(v);document.body.append(el);
     const mine=()=>this.el===el;let at=0,moved=Date.now();const t0=moved;
-    v.onplaying=()=>{if(!mine()||el.classList.contains('on'))return;$('#lvFly').classList.remove('busy');el.classList.add('on');setTimeout(()=>{if(mine())document.body.classList.add('flying')},1100)};
+    v.onplaying=()=>{if(mine())$('#lvFly').classList.remove('busy')};
     v.onended=()=>{if(!mine())return;const q=v.getVideoPlaybackQuality&&v.getVideoPlaybackQuality();this.seen='played'+(q&&q.totalVideoFrames?', '+Math.round(100*q.droppedVideoFrames/q.totalVideoFrames)+'% of frames skipped':'');this.hide()};
     v.onerror=()=>{if(mine())this.fail(id,"didn't play")};
     this.w=setInterval(()=>{if(v.currentTime!==at){at=v.currentTime;moved=Date.now()}if(Date.now()-moved>(web&&!at?45000:12000)||Date.now()-t0>(web?150000:90000))this.fail(id,'got stuck')},1000);
     const go=()=>{const p=v.play();if(p)p.catch(()=>{if(mine())this.fail(id,"didn't play")})};
     this.url=b?URL.createObjectURL(b):'';v.src=this.url||this.url4(id);
-    if(!web)go();else{v.oncanplaythrough=()=>{v.oncanplaythrough=null;if(mine()&&v.paused)go()};setTimeout(()=>{if(mine()&&v.paused&&!v.ended)go()},8000)}},
+    // smooth from the first second: enough of the video first (from the web: 6 s of it, or 8 s of waiting), then the first picture fades in and the
+    // whole page behind it stops, and only then does it move. Fading over the running page while the video started made a TV stutter
+    const ready=()=>{const R=v.buffered,e=R.length?R.end(R.length-1):0;return v.readyState>=3&&(!web||e>=6||e>=v.duration-.5)},late=Date.now()+(web?8000:2500);
+    this.o=setInterval(()=>{if(!ready()&&Date.now()<late)return;clearInterval(this.o);el.classList.add('on');
+      setTimeout(()=>{if(mine())document.body.classList.add('flying')},650);setTimeout(()=>{if(mine())go()},950)},100)},
   fail(id,why){if(this.asked===id)note("The mountain flight "+why+'. Try again in a moment.');this.bad[id]=Date.now()+3600000;this.seen=why;this.hide()},
-  hide(){this.wait('');this.due=Date.now()+this.every();const el=this.el;if(!el)return;this.el=null;clearInterval(this.w);document.body.classList.remove('flying');el.classList.remove('on');
+  hide(){this.wait('');this.due=Date.now()+this.every();const el=this.el;if(!el)return;this.el=null;clearInterval(this.w);clearInterval(this.o);document.body.classList.remove('flying');el.classList.remove('on');
     const v=el.firstChild,u=this.url;v.pause();this.mark(false);
     setTimeout(()=>{v.removeAttribute('src');v.load();el.remove();if(u)URL.revokeObjectURL(u);this.on=false;camRender();camTimer.restart()},1100)}};
 const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},

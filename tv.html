@@ -925,9 +925,10 @@ const liveVid={app:!!window.SnowglassApp,on(){return !this.app||store.get('liveV
 liveVid.start();
 // Mountain flights: a 28-30 s 3D video of the hill on screen (img/flights/<hill id>.mp4), shown full screen every flightsec seconds, like the trail map.
 // By itself only once "Mountain flights" is turned on in the menu (kept on that screen); the mountain button on the webcam plays one any time (asked = that hill). Never at the same time as a live webcam: that stops first and comes back after.
-// A video is downloaded once and kept on the device (raise V when a file changes). One that won't load, start or keep going is left out for an hour.
+// A video is downloaded once and kept on the device (raise V when a file changes): on owners' screens ahead of time (early), so the button starts it at once.
+// Pressed before it is there, it plays straight from the web while it loads. One that won't load, start or keep going is left out for an hour.
 // flightTry is set while one plays: still set at the next start = the page died during it, so flights go off again by themselves and the menu says so.
-const flight={V:1,hills:['bigwhite','whistler','sunpeaks','seymour'],on:false,busy:false,bad:{},due:0,seen:'',el:null,asked:'',
+const flight={V:1,hills:['bigwhite','whistler','sunpeaks','seymour'],on:false,busy:false,bad:{},due:0,seen:'',el:null,asked:'',kept:{},pre:null,stop:null,at:0,
   use(){return store.get('flights',false)===true},
   every:()=>Math.max(60,+qs.get('flightsec')||300)*1000,
   mark(p){if(store.get('flightTry',false)!==p)store.set('flightTry',p)},
@@ -937,21 +938,27 @@ const flight={V:1,hills:['bigwhite','whistler','sunpeaks','seymour'],on:false,bu
   flip(){const on=!this.use();store.set('flights',on);store.set('flightFell',false);this.seen='';this.bad={};this.due=Date.now()+3000;if(!on)this.hide();this.label()}, // turned on: the first one comes as soon as the menu closes
   // the mountain button: left out on a screen where a flight stopped the page, until the menu switch is pressed again
   has(){return START_MODE==='wallpaper'&&this.hills.includes(state.sel)&&!store.get('flightFell',false)},
-  ask(){if(this.on||this.asked===state.sel||!this.has())return;this.wait(state.sel);if(!this.busy)this.show()},
+  ask(){if(this.on||this.asked===state.sel||!this.has())return;this.wait(state.sel);if(this.busy)this.stop&&this.stop.abort();else this.show()}, // no waiting for a whole download
   wait(id){this.asked=id;$('#lvFly').classList.toggle('busy',!!id)},
   // nothing else may be open, and the hill must have a flight
   can(){return START_MODE==='wallpaper'&&!document.hidden&&!selWait&&this.hills.includes(state.sel)&&(this.asked===state.sel||this.use()&&!document.body.classList.contains('portrait')&&!(Date.now()<this.bad[state.sel]))
     &&['#welcome','#menuPop','#evView','#remoteQr','#setup'].every(q=>{const e=$(q);return !e||e.hidden})&&!$('#mapview').classList.contains('on')&&!$('#bigcam').classList.contains('on')},
-  tick(){if(this.on||this.busy||Date.now()<this.due)return;if($('#mapview').classList.contains('on')){this.due=Date.now()+45000;return}if(this.can())this.show()}, // not straight after a map
-  async file(id){const u='img/flights/'+id+'.mp4?v='+this.V,stop=new AbortController(),t=setTimeout(()=>stop.abort(),300000);let c=null;
-    try{try{c=await caches.open('sg-flights');const h=await c.match(u);if(h)return await h.blob()}catch(e){c=null}
+  url4(id){return 'img/flights/'+id+'.mp4?v='+this.V},
+  // 20 s after a hill comes up, quietly fetch its flight; never beside a live webcam, on a phone, or for a passing web visitor
+  async early(){const id=state.sel,live=ytCam.since||ytCam.warmT;if(this.pre){if(live||document.hidden)this.pre.abort();return}if(id!==this.seenHill){this.seenHill=id;this.at=Date.now()+20000}
+    if(live||this.on||this.busy||selWait||document.hidden||Date.now()<this.at||this.kept[id]||!(CUST||window.SnowglassApp)||!this.has()||document.body.classList.contains('portrait')||(navigator.connection||{}).saveData)return;
+    const P=this.pre=new AbortController(),t=setTimeout(()=>P.abort(),300000);
+    try{const c=await caches.open('sg-flights'),u=this.url4(id);if(!await c.match(u)){const q=await fetch(u,{signal:P.signal,priority:'low'});if(q.status!==200)throw Error('HTTP '+q.status);await c.put(u,q)}this.kept[id]=true}catch(e){this.at=Date.now()+(P.signal.aborted?20000:300000)}finally{clearTimeout(t);this.pre=null}},
+  tick(){this.early();if(this.on||this.busy||Date.now()<this.due)return;if($('#mapview').classList.contains('on')){this.due=Date.now()+45000;return}if(this.can())this.show()}, // not straight after a map
+  async file(id){const u=this.url4(id),stop=this.stop=new AbortController(),t=setTimeout(()=>stop.abort(),300000);let c=null;
+    try{try{c=await caches.open('sg-flights');const h=await c.match(u);if(h)return await h.blob()}catch(e){c=null}if(this.asked===id)return null;
       const r=await fetch(u,{signal:stop.signal});if(!r.ok)throw Error('HTTP '+r.status);const b=await r.blob();
       if(c)try{for(const k of await c.keys())if(!k.url.endsWith('?v='+this.V))await c.delete(k);await c.put(u,new Response(b,{headers:{'Content-Type':'video/mp4'}}))}catch(e){}
       return b}finally{clearTimeout(t)}},
-  async show(){const id=state.sel;this.busy=true;let b=null;try{b=await this.file(id)}catch(e){}
+  async show(){const id=state.sel;this.busy=true;if(this.pre)this.pre.abort();let b=null;try{b=await this.file(id)}catch(e){}
     while(this.asked&&selWait)await new Promise(r=>setTimeout(r,100)); // the hill is just changing
     this.busy=false;if(this.asked&&this.asked!==id&&this.asked===state.sel){this.show();return} // asked for another hill's meanwhile
-    if(!b){this.fail(id,"didn't load");return}
+    const web=!b&&this.asked===id;if(!b&&!web){this.fail(id,"didn't load");return}
     if(state.sel!==id||!this.can()){this.wait('');this.due=Math.max(this.due,Date.now()+5000);return}
     this.on=true;this.id=id;this.mark(true);ahead.stop();ytCam.set(null);
     const el=this.el=document.createElement('div'),v=document.createElement('video');el.className='flightview';el.setAttribute('aria-hidden','true');v.muted=true;v.playsInline=true;v.preload='auto';el.append(v);document.body.append(el);
@@ -959,12 +966,14 @@ const flight={V:1,hills:['bigwhite','whistler','sunpeaks','seymour'],on:false,bu
     v.onplaying=()=>{if(!mine()||el.classList.contains('on'))return;$('#lvFly').classList.remove('busy');el.classList.add('on');setTimeout(()=>{if(mine())document.body.classList.add('flying')},1100)};
     v.onended=()=>{if(!mine())return;const q=v.getVideoPlaybackQuality&&v.getVideoPlaybackQuality();this.seen='played'+(q&&q.totalVideoFrames?', '+Math.round(100*q.droppedVideoFrames/q.totalVideoFrames)+'% of frames skipped':'');this.hide()};
     v.onerror=()=>{if(mine())this.fail(id,"didn't play")};
-    this.w=setInterval(()=>{if(v.currentTime!==at){at=v.currentTime;moved=Date.now()}if(Date.now()-moved>12000||Date.now()-t0>90000)this.fail(id,'got stuck')},1000);
-    v.src=this.url=URL.createObjectURL(b);const p=v.play();if(p)p.catch(()=>{if(mine())this.fail(id,"didn't play")})},
+    this.w=setInterval(()=>{if(v.currentTime!==at){at=v.currentTime;moved=Date.now()}if(Date.now()-moved>(web&&!at?45000:12000)||Date.now()-t0>(web?150000:90000))this.fail(id,'got stuck')},1000);
+    const go=()=>{const p=v.play();if(p)p.catch(()=>{if(mine())this.fail(id,"didn't play")})};
+    this.url=b?URL.createObjectURL(b):'';v.src=this.url||this.url4(id);
+    if(!web)go();else{v.oncanplaythrough=()=>{v.oncanplaythrough=null;if(mine()&&v.paused)go()};setTimeout(()=>{if(mine()&&v.paused&&!v.ended)go()},8000)}},
   fail(id,why){if(this.asked===id)note("The mountain flight "+why+'. Try again in a moment.');this.bad[id]=Date.now()+3600000;this.seen=why;this.hide()},
   hide(){this.wait('');this.due=Date.now()+this.every();const el=this.el;if(!el)return;this.el=null;clearInterval(this.w);document.body.classList.remove('flying');el.classList.remove('on');
     const v=el.firstChild,u=this.url;v.pause();this.mark(false);
-    setTimeout(()=>{v.removeAttribute('src');v.load();el.remove();URL.revokeObjectURL(u);this.on=false;camRender();camTimer.restart()},1100)}};
+    setTimeout(()=>{v.removeAttribute('src');v.load();el.remove();if(u)URL.revokeObjectURL(u);this.on=false;camRender();camTimer.restart()},1100)}};
 const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},
   revelstoke:{report:'https://www.revelstokemountainresort.com/conditions/snow-report',forecast:'https://www.revelstokemountainresort.com/conditions/snow-report',by:'RWDI'},
   sunpeaks:{report:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',forecast:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',by:'Sun Peaks Resort'}};

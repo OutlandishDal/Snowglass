@@ -890,6 +890,8 @@ const CAMS={bigwhite:{name:'Big White',labelled:true,base:'https://www.bigwhite.
   // Mt Seymour: the Mystery Peak YouTube live stream's live thumbnail (refreshed by YouTube every few minutes; linked from mtseymour.ca/the-mountain/todays-conditions-hours),
   // then the resort's own Axis still, which turns clients away when busy ("maximum number of clients"). The Stoke-o-meter stream's thumbnail is a fixed promo photo, so it plays as a muted YouTube player ('yt:<video id>' entries, see ytCam)
   seymour:{name:'Mt Seymour',base:'',list:[['https://i.ytimg.com/vi/vLawo-FrBKk/maxresdefault_live.jpg','Mystery Peak'],['yt:yQdKq9NuEa0','Stoke-o-meter'],['https://mysterypeak.mtseymour.ca/jpg/image.jpg','Mystery Peak still cam']]}};
+// TV boxes and sticks are too weak to play a live video on top of this page (crash reported on Mt Seymour's Stoke-o-meter), so the TV app only gets still pictures
+if(window.SnowglassApp)for(const c of Object.values(CAMS))c.list=c.list.filter(x=>!/^yt:/.test(x[0]));
 const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},
   revelstoke:{report:'https://www.revelstokemountainresort.com/conditions/snow-report',forecast:'https://www.revelstokemountainresort.com/conditions/snow-report',by:'RWDI'},
   sunpeaks:{report:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',forecast:'https://www.sunpeaksresort.com/ski-ride/weather-conditions-cams/weather-snow-report',by:'Sun Peaks Resort'}};
@@ -1177,13 +1179,13 @@ function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('
 // a hill with no webcams at all shows 'No webcam for this hill yet' there, not the last hill's picture
 const camUrl=(c,x)=>/^yt:/.test(x)?'https://i.ytimg.com/vi/'+x.slice(3)+'/maxresdefault_live.jpg':/^https?:/.test(x)?x:c.base+encodeURIComponent(x)+'.jpg';
 // live-stream cams ('yt:<id>' in CAMS): a muted YouTube player laid over the still, in the globe and in the Live layout's screen.
-// Each player sits in a box the size and shape of the still it covers, cropped to fill it like object-fit:cover
+// Only the picture on screen gets a player (the other layout's is hidden and would play unseen). Each player sits in a box the size and shape of the still it covers, cropped to fill it like object-fit:cover
 const ytCam={id:null,since:0,boxes:[],
   set(id){if(id===this.id)return;this.id=id;this.since=id?Date.now():0;this.boxes.forEach(b=>b.remove());this.boxes=[];if(!id)return;
     for(const img of[$('#cam'),$('#lvImg')]){if(!img)continue;const b=document.createElement('div');b.className='ytcam';b.dataset.for=img.id;
-      b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media" title="Live webcam" tabindex="-1"></iframe>';
       img.after(b);this.boxes.push(b)}this.place()},
-  place(){for(const b of this.boxes){const img=document.getElementById(b.dataset.for),cs=img&&getComputedStyle(img);if(!img||!img.offsetWidth){b.style.display='none';continue}
+  place(){for(const b of this.boxes){const img=document.getElementById(b.dataset.for),cs=img&&getComputedStyle(img);if(!img||!img.offsetWidth){b.style.display='none';b.textContent='';continue}
+    if(!b.firstChild)b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(this.id)+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media" title="Live webcam" tabindex="-1"></iframe>';
     const W=img.offsetWidth,H=img.offsetHeight,f=b.firstChild,w=Math.max(W,H*16/9),h=w*9/16;
     Object.assign(b.style,{display:'',left:img.offsetLeft+'px',top:img.offsetTop+'px',width:W+'px',height:H+'px',borderRadius:cs.borderRadius,opacity:cs.opacity});
     Object.assign(f.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'})}}};

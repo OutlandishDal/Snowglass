@@ -97,7 +97,7 @@ button.wv{padding:0 14px;font-size:15px;border:1px solid rgba(255,255,255,.25);b
 .stage.camview .globe{display:block}body:not(.wall) .stage.camview .ring{display:none}
 .gl{position:relative;z-index:2;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#9fb3c4;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 30px rgba(255,255,255,.35)}
 .gl #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s}
-.ytcam{position:absolute;overflow:hidden;pointer-events:none;background:#0a1524}.ytcam iframe{position:absolute;border:0;pointer-events:none}body.cam-off .ytcam{visibility:hidden}
+.ytcam{position:absolute;overflow:hidden;pointer-events:none;background:#0a1524}.ytcam iframe{position:absolute;border:0;pointer-events:none}.ytcam span{display:none}.ytcam.wait iframe{opacity:.01}.ytcam.wait.still{background:none}.ytcam.wait:not(.still) span{display:flex;position:absolute;left:0;top:0;width:100%;height:100%;align-items:center;justify-content:center;color:#dce8f5;font-size:2.2vh}body.cam-off .ytcam{visibility:hidden}
 .gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mound{position:absolute;left:-10%;right:-10%;bottom:-9%;height:24%;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#fff,#d9e6f0)}
 .shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.85) 0 4%,rgba(255,255,255,.25) 11%,transparent 24%),radial-gradient(circle at 72% 78%,rgba(255,255,255,.18) 0 6%,transparent 14%),radial-gradient(circle,transparent 62%,rgba(255,255,255,.28) 70%,rgba(255,255,255,.05) 71%)}
@@ -893,17 +893,18 @@ const CAMS={bigwhite:{name:'Big White',labelled:true,base:'https://www.bigwhite.
   revelstoke:{name:'Revelstoke',base:'https://www.revelstokemountainresort.com/uploads/gnorm/',list:[['gnorm','Gnorm powder cam'],['https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_PVWK000010B0','Village'],['https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_KPMC000010BF','Top of Stoke Chair'],['https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_SWUG000010C4','Top of Stellar Chair'],['https://relay.ozolio.com/pub.api?cmd=poster&oid=EMB_NDZZ000010B5','Top of Upper Gondola']]},
   whistler:{name:'Whistler',base:'',by:'Tourism Whistler',list:[['https://live7.brownrice.com/cam-images/whistlerpeak.jpg','Whistler Peak'],['https://live9.brownrice.com/cam-images/whistlerroundhouse.jpg','Roundhouse'],['https://streamer8.brownrice.com/cam-images/whistlerblackcomb.jpg','Rendezvous'],['https://streamer5.brownrice.com/cam-images/whistlersnowstack.jpg','Snow Ruler'],['https://live5.brownrice.com/cam-images/whistlervillagefitz.jpg',"Skier's Plaza"],['https://player.brownrice.com/snapshot/whistlervillage.jpg','Blackcomb Base'],['https://live9.brownrice.com/cam-images/whistlercreekside.jpg','Creekside'],['https://cdn.whistler.com/downloads/olympic_plaza.jpg','Olympic Plaza']]},
   silverstar:{name:'SilverStar',base:'https://s3-us-west-2.amazonaws.com/skisilverstar.webcams/webcams/',list:[['SnowCam','Pow Cam'],['webcam','Village Cam'],['meadow','Attridge'],['gulch','Putnam Creek'],['silverwoods','Top of Silver Woods'],['tubetown','Tube Town'],['brewers','Brewer’s Pond'],['comet2','Comet Runs'],['comet1','Top of Comet']]},
-  // Mt Seymour: the Mystery Peak YouTube live stream's live thumbnail (refreshed by YouTube every few minutes; linked from mtseymour.ca/the-mountain/todays-conditions-hours),
-  // with the resort's own Axis still of the same view as its stand-in (a third entry: tried when the first address fails, never a dot of its own); it turns clients away when busy ("maximum number of clients"). The Stoke-o-meter stream's thumbnail is a fixed promo photo, so it plays as a muted YouTube player ('yt:<video id>' entries, see ytCam)
-  seymour:{name:'Mt Seymour',base:'',list:[['https://i.ytimg.com/vi/vLawo-FrBKk/maxresdefault_live.jpg','Mystery Peak','https://mysterypeak.mtseymour.ca/jpg/image.jpg'],['yt:yQdKq9NuEa0','Stoke-o-meter']]}};
+  // Mt Seymour: two YouTube live streams, linked from mtseymour.ca/the-mountain/todays-conditions-hours ('yt:<video id>' entries, see ytCam). Mystery Peak's
+  // YouTube thumbnail is a current still, so it stands under the video and on its own where video is off; the third entry, the resort's own still of the same view,
+  // is tried when that one fails (it turns clients away when busy). The Stoke-o-meter's thumbnail is a fixed promo photo, so it is never shown: video or nothing.
+  seymour:{name:'Mt Seymour',base:'',list:[['yt:vLawo-FrBKk','Mystery Peak','https://mysterypeak.mtseymour.ca/jpg/image.jpg'],['yt:yQdKq9NuEa0','Stoke-o-meter']]}};
 // A live video on top of this page may be too much for a TV box, so the TV app shows still pictures only, unless "Live video webcams"
 // is turned on in that TV's menu (kept on that TV). liveTry is set while a video plays: still set at the next start = the page died
 // during the video, so the video goes off again by itself and the menu says so.
 const liveVid={app:!!window.SnowglassApp,on(){return !this.app||store.get('liveVideo',false)===true},
   playing(p){if(this.app&&this.on()&&store.get('liveTry',false)!==p)store.set('liveTry',p)},
   start(){if(!this.app)return;if(store.get('liveTry',false)){store.set('liveTry',false);if(this.on()){store.set('liveVideo',false);store.set('liveFell',true)}}
-    if(!this.on())for(const c of Object.values(CAMS))c.list=c.list.filter(x=>!/^yt:/.test(x[0]))},
-  label(){const b=document.getElementById('mLive');if(!b)return;b.hidden=!this.app;b.textContent='Live video webcams: '+(this.on()?'On':store.get('liveFell',false)?'Off (it stopped the page)':'Off')},
+    if(!this.on())for(const c of Object.values(CAMS))c.list=c.list.filter(x=>!/^yt:/.test(x[0])||x[2]).map(x=>/^yt:/.test(x[0])?['https://i.ytimg.com/vi/'+x[0].slice(3)+'/maxresdefault_live.jpg',...x.slice(1)]:x)},
+  label(){const b=document.getElementById('mLive');if(!b)return;b.hidden=!this.app;b.textContent='Live video webcams: '+(this.on()?'On'+(this.seen?' ('+this.seen+')':''):store.get('liveFell',false)?'Off (it stopped the page)':'Off')},
   flip(){const on=!this.on();this.playing(false);store.set('liveVideo',on);store.set('liveFell',false);location.reload()}};
 liveVid.start();
 const RESORT_SRC={bigwhite:{report:'https://www.bigwhite.com/daily-snow-report',forecast:'https://www.bigwhite.com/weather-forecast',by:'RWDI'},
@@ -1194,18 +1195,33 @@ function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('
 const camUrl=(c,x)=>/^yt:/.test(x)?'https://i.ytimg.com/vi/'+x.slice(3)+'/maxresdefault_live.jpg':/^https?:/.test(x)?x:c.base+encodeURIComponent(x)+'.jpg';
 // live-stream cams ('yt:<id>' in CAMS): a muted YouTube player laid over the still, in the globe and in the Live layout's screen.
 // Only the picture on screen gets a player (the other layout's is hidden and would play unseen). Each player sits in a box the size and shape of the still it covers, cropped to fill it like object-fit:cover
-const ytCam={id:null,since:0,boxes:[],
-  set(id){if(id===this.id)return;this.id=id;liveVid.playing(!!id&&!document.hidden);this.since=id?Date.now():0;this.boxes.forEach(b=>b.remove());this.boxes=[];if(!id)return;
-    for(const img of[$('#cam'),$('#lvImg')]){if(!img)continue;const b=document.createElement('div');b.className='ytcam';b.dataset.for=img.id;
+// The player tells the page when it really plays (YouTube's postMessage interface). Until then the box shows the current still (Mystery Peak) or
+// 'Starting live video'; a player that sits paused is asked to play again, and one that hasn't played in 20 s is given up: see end()
+const ytCam={id:null,since:0,boxes:[],ok:false,still:false,asked:0,bad:{},
+  failed(id){return Date.now()-(this.bad[id]||0)<600000}, // given up less than 10 minutes ago
+  set(id,still){if(id===this.id)return;this.id=id;if(id&&still&&this.failed(id))id=null;this.ok=false;this.still=!!still;this.asked=0;liveVid.playing(!!id&&!document.hidden);this.since=id?Date.now():0;this.boxes.forEach(b=>b.remove());this.boxes=[];if(!id)return;
+    for(const img of[$('#cam'),$('#lvImg')]){if(!img)continue;const b=document.createElement('div');b.className='ytcam wait'+(still?' still':'');b.dataset.for=img.id;
       img.after(b);this.boxes.push(b)}this.place()},
+  say(m){for(const b of this.boxes){const f=b.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify(m),'https://www.youtube-nocookie.com')}},
+  heard(e){if(e.origin!=='https://www.youtube-nocookie.com'||!this.boxes.some(b=>{const f=b.querySelector('iframe');return f&&f.contentWindow===e.source}))return;let d;try{d=JSON.parse(e.data)}catch(x){return}
+    const st=d&&d.info&&typeof d.info==='object'?d.info.playerState:d&&d.event==='onStateChange'?d.info:null;if(st===1&&!this.ok){this.ok=true;this.since=Date.now();liveVid.seen='playing';this.boxes.forEach(b=>b.classList.remove('wait'));camOff.set(false);const c=CAMS[state.sel];if(c)camLabel(c,camK(c))}},
+  tick(){this.place();if(!this.since||this.ok||document.hidden)return;const t=Date.now()-this.since;
+    if(t>20000){liveVid.seen='video did not start';this.end();return}
+    if(t>1500&&Date.now()-this.asked>2500){this.asked=Date.now();this.say({event:'listening',id:1,channel:'widget'});this.say({event:'command',func:'mute',args:[]});this.say({event:'command',func:'playVideo',args:[]})}},
+  // given up: the still stays on screen without a player; a cam with no still makes way for the next one
+  end(){const still=this.still;this.bad[this.id]=Date.now();if(still){this.boxes.forEach(b=>b.remove());this.boxes=[]}this.since=0;this.ok=true;liveVid.playing(false);
+    if(!still&&!selWait&&state.view==='cam'){camNext();camRender();camTimer.restart()}},
   place(){for(const b of this.boxes){const img=document.getElementById(b.dataset.for),cs=img&&getComputedStyle(img);if(!img||!img.offsetWidth){b.style.display='none';b.textContent='';continue}
-    if(!b.firstChild)b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(this.id)+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media" title="Live webcam" tabindex="-1"></iframe>';
+    if(!b.firstChild)b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(this.id)+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media" title="Live webcam" tabindex="-1"></iframe><span>Starting live video…</span>';
     const W=img.offsetWidth,H=img.offsetHeight,f=b.firstChild,w=Math.max(W,H*16/9),h=w*9/16;
     Object.assign(b.style,{display:'',left:img.offsetLeft+'px',top:img.offsetTop+'px',width:W+'px',height:H+'px',borderRadius:cs.borderRadius,opacity:cs.opacity});
     Object.assign(f.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'})}}};
-setInterval(()=>ytCam.place(),500);addEventListener('resize',()=>ytCam.place());
+addEventListener('message',e=>ytCam.heard(e));
+// the next cam by itself (not by an arrow): leaves out a video that just wouldn't start
+function camNext(){const c=CAMS[state.sel];for(let n=c.list.length;n--;){state.camI++;const it=c.list[camK(c)];if(!(/^yt:/.test(it[0])&&!it[2]&&ytCam.failed(it[0].slice(3))))return}}
+setInterval(()=>ytCam.tick(),500);addEventListener('resize',()=>ytCam.place());
 // the TV going to sleep, or a reload, is not a crash
-document.addEventListener('visibilitychange',()=>liveVid.playing(!!ytCam.id&&!document.hidden));addEventListener('pagehide',()=>liveVid.playing(false));
+document.addEventListener('visibilitychange',()=>{liveVid.playing(!!ytCam.since&&!document.hidden);if(!document.hidden&&ytCam.since&&!ytCam.ok)ytCam.since=Date.now()});addEventListener('pagehide',()=>liveVid.playing(false));
 // slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
 const LITE=qs.get('lite')?qs.get('lite')==='1':(!!window.SnowglassApp||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
 if(LITE)document.body.classList.add('lite');
@@ -1232,15 +1248,18 @@ function camBlank(id){camPic.cancel();ytCam.set(null);const d=$('#cam').dataset;
   if(c&&state.view==='cam'){document.body.classList.add('cam-wait');const o=$('#lvOff');o.hidden=false;o.firstChild.textContent='Loading webcam…'}camLabel(c,-1)}
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
   if(!on){camPic.cancel();$('#cam').dataset.src='';camOff.set(!c,!c);ytCam.set(null);return}const at=camK(c),it=c.list[at],src=camUrl(c,it[0])+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
-  if($('#cam').dataset.src!==src){const img=$('#cam'),show=[img,$('#lvImg'),$('#lvBg')],alt=c.name+' webcam, '+it[1];img.dataset.src=src;
+  if(/^yt:/.test(it[0])&&!it[2]){ // video only: no still under it
+    if($('#cam').dataset.src!==src){const d=$('#cam').dataset;camPic.cancel();d.src=src;delete d.have;camPic.put();camOff.set(false);camLabel(c,at);$('#camTime').textContent='';plaqueLine()}}
+  else if($('#cam').dataset.src!==src){const img=$('#cam'),show=[img,$('#lvImg'),$('#lvBg')],alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // the next picture is loaded off-screen, then fades in, so the globe never flashes empty
     const shown=u=>()=>{camOff.set(false);show.forEach(x=>x.style.opacity=0);setTimeout(()=>{
         if(img.dataset.src===src){img.dataset.have=u;delete img.dataset.err;img.dataset.alt=alt;camPic.put();camLabel(c,at);camStamp();camTimer.restart()}
         show.forEach(x=>x.style.opacity='')},220)};
-    const failed=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=camUrl(c,x[0]);return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){if(state.camDot!==state.camShown){state.camI+=state.camDir||1;state.camDot=camK(c);camDots()}else state.camI++;camRender();return}camOff.set(true);img.dispatchEvent(new Event('error'))};
+    const failed=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();if(ytCam.since){ytCam.still=false;return} // no still, but its video may yet play
+      const ok=c.list.some(x=>{if(/^yt:/.test(x[0])&&!x[2])return !ytCam.failed(x[0].slice(3));const u=camUrl(c,x[0]);return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){if(state.camDot!==state.camShown){state.camI+=state.camDir||1;state.camDot=camK(c);camDots()}else state.camI++;camRender();return}camOff.set(true);img.dispatchEvent(new Event('error'))};
     const standIn=it[2]&&it[2]+'?t='+Math.floor(Date.now()/300000);
     camPic.load(src,shown(src),()=>{if(standIn&&img.dataset.src===src)camPic.load(standIn,shown(standIn),failed);else failed()})}
-  ytCam.set(/^yt:/.test(it[0])?it[0].slice(3):null);if(/^yt:/.test(it[0]))camLabel(c,at);
+  ytCam.set(/^yt:/.test(it[0])?it[0].slice(3):null,!!it[2]);
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
   const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');plaqueLine();globe.start()}
 function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=RESORT_SRC[h.id];
@@ -1781,7 +1800,7 @@ if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
 // restart the page after a crash (app 2.9 and later keep count)
 function verLine(){const A=window.SnowglassApp;let t='Version '+SG_BUILD;if(A){let i={};try{i=JSON.parse(A.info())}catch(e){}t+='\nApp '+(i.app||'2.8 or older');if(i.crashes)t+='\nPage restarted: '+i.crashes+(i.crashes===1?' time':' times')+', last '+new Date(i.last).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(i.memory?' (out of memory)':'')}$('#sgVer').textContent=t}
 verLine();$('#menuBtn').addEventListener('click',verLine);
-liveVid.label();$('#mLive').addEventListener('click',()=>liveVid.flip());
+liveVid.label();$('#mLive').addEventListener('click',()=>liveVid.flip());$('#menuBtn').addEventListener('click',()=>liveVid.label());
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
   if(t.id==='mOff'){offMenu.ask(true);return}
   if(t.id==='mOffNo'){offMenu.ask(false);menu.open(false);return}
@@ -1920,9 +1939,9 @@ new MutationObserver(()=>plaqueLine()).observe($('#camTime'),{childList:true,cha
 // Big White renames its cam files now and then; use the names the data job found on its webcam page
 function bwCams(){const N=window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.bigwhite;if(!Array.isArray(N)||!N.length)return;const c=CAMS.bigwhite,lab={};c.list.forEach(([f,l])=>lab[f.replace(/_\d+$/,'')]=l);
   const ord=Object.keys(lab);c.list=N.map(n=>[n,lab[n.replace(/_\d+$/,'')]||n.replace(/_\d+$/,'').replace(/^./,x=>x.toUpperCase())]).sort((a,b)=>{const i=ord.indexOf(a[0].replace(/_\d+$/,'')),j=ord.indexOf(b[0].replace(/_\d+$/,''));return(i<0?99:i)-(j<0?99:j)})}
-const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(ytCam.since&&Date.now()-ytCam.since<25000)return; // give a live stream time to start playing
+const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(ytCam.since&&(!ytCam.ok||Date.now()-ytCam.since<25000))return; // a live stream gets time to start, then 25 s on screen
   if(camPic.im)return; // still loading (it gives up by itself): the time on screen counts from when a picture appears
-  if(!selWait&&state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||+(window.SG_CUSTOMER||{}).camEvery||8):30)*1000)}};camTimer.restart();
+  if(!selWait&&state.view==='cam'&&CAMS[state.sel]){camNext();camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||+(window.SG_CUSTOMER||{}).camEvery||8):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 // TV coming back on (or the page shown again): always the main screen, no map or big webcam left over; the next map comes a full mapEvery later
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;trailMap.hide();clearTimeout(trailMap.t);if(START_MODE==='wallpaper'&&window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()});

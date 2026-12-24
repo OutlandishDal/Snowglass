@@ -542,7 +542,7 @@ body.wall.portrait.lay-live #lvC2>.fcm{display:grid!important;grid-template-colu
 body.wall.portrait.lay-live #lvC2>.evcard:empty,body.wall.portrait.lay-live #lvC2>.fcm:empty{display:none!important}
 body.wall.portrait.lay-live #lvC2{display:block!important}body.wall.portrait.lay-live .lvdots{gap:4px;padding:4px 8px}body.wall.portrait.lay-live .lvdots i{width:6px;height:6px}body.wall.portrait.lay-live .lvtx{font-size:12px;bottom:8px}body.wall.portrait.lay-live .lvdots{bottom:8px}
 body.wall.portrait.lay-live .lvc2>.chart{padding:14px;border-radius:14px;background:linear-gradient(160deg,rgba(30,50,80,.8),rgba(10,20,36,.9))}
-body.wall.portrait.lay-live .lvarr{width:40px;height:40px}body.wall.portrait.lay-live .lvgo{left:10px;top:10px;gap:8px}body.wall.portrait.lay-live .lvgo button{width:40px;height:40px}
+body.wall.portrait.lay-live .lvarr{width:40px;height:40px}body.wall.portrait.lay-live .lvcam{--gb:46px;--gs:38px}body.wall.portrait.lay-live .lvcam.go{aspect-ratio:16/12.4}body.wall.portrait.lay-live .lvgo{left:8px;gap:8px}body.wall.portrait.lay-live .lvgo button{border-radius:10px}body.wall.portrait.lay-live .lvgo svg{height:66%}
 /* the new-snow label stays on one line, clear of the tiles below it */
 body.wall.portrait.lay-live .lvc1 .ring .src{white-space:nowrap!important;width:auto}
 /* phones held sideways (shorter than any TV): fit the screen instead of the 560px minimum */
@@ -571,7 +571,7 @@ body.wall.lay-live.lay-tv:not(.portrait) .lvtv{display:block;position:absolute;l
 body.wall.lay-live.lay-tv:not(.portrait) .lvcam{left:calc(var(--cx) + 2.3vw);top:calc(19vh + 4vh);top:calc(var(--lvtop,19vh) + 4vh);width:calc(var(--cw) - 2.3vw - 17.3vw);bottom:calc(var(--cb) + 4vh);border-radius:3.4vh/4.4vh;border:.5vh solid #151515;z-index:3;box-shadow:inset 0 0 3vh rgba(0,0,0,.7)}
 body.wall.lay-live.lay-tv:not(.portrait) .lvcam .crt{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
   background:repeating-linear-gradient(180deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%),linear-gradient(160deg,rgba(255,255,255,.10),transparent 35%)}
-body.wall.lay-live.lay-tv:not(.portrait) .lvcam #lvImg{filter:saturate(.75) contrast(1.05)}
+body.wall.lay-live.lay-tv:not(.portrait) .lvcam{--gb:6vh;--gs:3.6vh}body.wall.lay-live.lay-tv:not(.portrait) .lvgo{left:1.8vw;top:1.8vh}body.wall.lay-live.lay-tv:not(.portrait) .lvcam #lvImg{filter:saturate(.75) contrast(1.05)}
 .evview{position:fixed;inset:0;z-index:61;display:grid;place-items:center;background:rgba(6,13,24,.78)}.evview[hidden],.evview [hidden]{display:none!important}
 .evp{display:flex;flex-direction:column;width:min(84vw,1400px);height:80vh;padding:2.4vh 2.2vw;box-sizing:border-box;border-radius:18px;background:linear-gradient(165deg,#15283f,#0a1524);border:1px solid rgba(160,200,240,.22);box-shadow:0 16px 40px rgba(0,0,0,.55);color:#eaf3fb}
 .evph{display:flex;align-items:center;gap:1.4vw;margin-bottom:1.6vh}.evph b{flex:1;font:700 clamp(16px,3.4vh,34px)/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#e9c46a}
@@ -631,10 +631,13 @@ body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:va
 body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
 .lvcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
 .lvcam #lvBg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}/* whole webcam picture shown (logos and labels intact); a soft blurred copy fills any spare edges */
-/* top left of the webcam: show the hill's map or play its 3D flight now (each only where the hill has one) */
-.lvgo{position:absolute;left:1.2vw;top:1.6vh;z-index:3;display:flex;gap:.7vw}
-.lvgo button{display:grid;place-items:center;width:clamp(30px,5vh,56px);height:clamp(30px,5vh,56px);padding:0;border:1px solid rgba(200,225,255,.25);border-radius:22%;background:rgba(10,21,36,.7);color:#fff;cursor:pointer}.lvgo button[hidden]{display:none}
-.lvgo svg{width:64%;height:64%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+/* top left of the webcam: show the hill's map or play its 3D flight now (each only where the hill has one). They sit in their own strip (--gb) above
+   the picture, never on it: a picture that needs the room is drawn a little smaller. On a TV a wide webcam picture leaves that strip free anyway */
+.lvcam{--gb:3.7vh;--gs:3.1vh}.lvcam.go #lvImg{top:var(--gb);height:calc(100% - var(--gb));object-position:50% 0}
+.lvgo{position:absolute;left:1vw;top:calc((var(--gb) - var(--gs))/2);z-index:3;display:flex;gap:.6vw}
+.lvgo button{display:grid;place-items:center;width:calc(var(--gs)*1.35);height:var(--gs);padding:0;border:1px solid rgba(200,225,255,.25);border-radius:.8vh;background:rgba(10,21,36,.7);color:#fff;cursor:pointer}.lvgo button[hidden]{display:none}
+.lvgo button.kf{transform:none!important;outline-offset:-1px}
+.lvgo svg{width:auto;height:84%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .lvgo .busy svg{animation:lvblink 1.2s ease-in-out infinite}@keyframes lvblink{50%{opacity:.25}}
 .lvcur:not(:empty){position:absolute;right:1.2vw;top:1.6vh;padding:.5vh .9vw;border-radius:99px;background:rgba(10,21,36,.72);color:#eaf3fb;font:600 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
 .lvarr{position:absolute;top:50%;translate:0 -50%;width:clamp(26px,6vh,54px);height:clamp(26px,6vh,54px);border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(10,21,36,.5);color:#fff;font:600 clamp(18px,4vh,36px)/1 "Barlow Condensed",sans-serif;cursor:pointer;opacity:.55}
@@ -1911,7 +1914,7 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
     let fit=R.filter(e=>e.getBoundingClientRect().bottom<=lb+1).length;fit=Math.max(cols,fit-fit%cols);
     if(R.length<=fit){this.pg=0;return}const pages=Math.ceil(R.length/fit);this.pg=((this.pg||0)+(adv?1:0))%pages;const a=this.pg*fit;
     const show=()=>R.forEach((e,k)=>e.style.display=k>=a&&k<a+fit?'':'none');if(!adv){show();return}R.forEach((e,k)=>{if(k>=fit)e.style.display='none'});g.style.opacity=0;setTimeout(()=>{show();g.style.opacity=1},400)},
-  sync(){if(this.cur!=='live')return;$('#lvMap').hidden=!trailMap.src();$('#lvFly').hidden=!flight.has();if(flight.asked&&flight.asked!==state.sel)flight.wait('');
+  sync(){if(this.cur!=='live')return;$('#lvMap').hidden=!trailMap.src();$('#lvFly').hidden=!flight.has();$('#lvCam').classList.toggle('go',!$('#lvMap').hidden||!$('#lvFly').hidden);if(flight.asked&&flight.asked!==state.sel)flight.wait('');
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML='';
     const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
     $('#lvCur').textContent='';const rg=document.querySelector('#lvC1 .ring');const nr=!!rg&&rg.classList.contains('zero'),lb=$('#lifts');$('#lvC1').classList.toggle('nr',nr);$('#lvC1').classList.toggle('st',nr&&(!lb||lb.hidden||!lb.querySelector('.lb')));

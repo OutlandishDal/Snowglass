@@ -1197,36 +1197,56 @@ function fitPlaque(){requestAnimationFrame(()=>{for(const el of [$('#gName'),$('
 // a hill whose webcams all fail to load shows 'Webcam offline right now' (BigCams) instead of a broken picture
 // a hill with no webcams at all shows 'No webcam for this hill yet' there, not the last hill's picture
 const camUrl=(c,x)=>/^yt:/.test(x)?'https://i.ytimg.com/vi/'+x.slice(3)+'/maxresdefault_live.jpg':/^https?:/.test(x)?x:c.base+encodeURIComponent(x)+'.jpg';
+const camSrc=(c,x)=>{const u=camUrl(c,x[0]);return u+(x[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000)}; // a new address every 5 minutes, so a new picture
 // live-stream cams ('yt:<id>' in CAMS): a muted YouTube player laid over the still, in the globe and in the Live layout's screen.
 // Only the picture on screen gets a player (the other layout's is hidden and would play unseen). Each player sits in a box the size and shape of the still it covers, cropped to fill it like object-fit:cover
 // The player tells the page when it really plays (YouTube's postMessage interface). Until then the box shows the current still (Mystery Peak) or
 // 'Starting live video'; a player that sits paused is asked to play again. A real TV box needed 20 s, so a player that answers (and any in the TV app) gets 45 s, a silent one 20: see end()
-const ytCam={id:null,since:0,boxes:[],ok:false,still:false,asked:0,bad:{},vid:'', // vid: the stream the player says it has loaded, '' until it has answered
+const ytCam={id:null,since:0,boxes:[],ok:false,still:false,asked:0,bad:{},vid:'',warmT:0, // vid: the stream the player says it has loaded, '' until it has answered
   failed(id){return Date.now()-(this.bad[id]||0)<600000}, // given up less than 10 minutes ago
   set(id,still){if(id===this.id)return;this.id=id;if(id&&still&&this.failed(id))id=null;this.ok=false;this.still=!!still;this.asked=0;liveVid.playing(!!id&&!document.hidden);this.since=id?Date.now():0;
     // from one stream to the next, on this hill or another: the same player loads it, as opening YouTube's player anew takes a TV box many seconds.
     // Between streams the player waits stopped and hidden, for up to 10 minutes
-    clearTimeout(this.parkT);if(!id&&this.vid&&this.boxes.some(b=>b.querySelector('iframe'))){this.say({event:'command',func:'stopVideo',args:[]});this.boxes.forEach(b=>b.style.display='none');this.parkT=setTimeout(()=>{if(!this.id)this.drop()},600000);return}
-    if(id&&this.vid&&this.boxes.some(b=>b.querySelector('iframe'))){this.boxes.forEach(b=>{b.className='ytcam wait'+(still?' still':'')});this.say({event:'command',func:'loadVideoById',args:[id]});this.place();return}
+    clearTimeout(this.parkT);if(!id&&this.vid&&this.boxes.some(b=>b.querySelector('iframe'))){this.say({event:'command',func:'stopVideo',args:[]});this.boxes.forEach(b=>b.style.display='none');this.park();return}
+    if(id&&(this.vid||this.warmT)&&this.boxes.some(b=>b.querySelector('iframe'))){this.boxes.forEach(b=>{b.className='ytcam wait'+(still?' still':'')});this.say({event:'command',func:'loadVideoById',args:[id]});this.place();return}
     this.drop();if(!id)return;
-    for(const img of[$('#cam'),$('#lvImg')]){if(!img)continue;const b=document.createElement('div');b.className='ytcam wait'+(still?' still':'');b.dataset.for=img.id;
-      img.after(b);this.boxes.push(b)}this.place()},
-  drop(){this.vid='';this.boxes.forEach(b=>b.remove());this.boxes=[]},
+    this.make(still);this.place()},
+  make(still){for(const img of[$('#cam'),$('#lvImg')]){if(!img)continue;const b=document.createElement('div');b.className='ytcam wait'+(still?' still':'');b.dataset.for=img.id;
+      img.after(b);this.boxes.push(b)}},
+  // a hill with live video may be next: open the player now, hidden and not playing (no video is loaded or decoded), so only the stream itself is left to start
+  warm(id){if(this.id||this.boxes.length||document.hidden||this.failed(id))return;this.make();this.warmT=this.asked=Date.now();liveVid.playing(true);
+    for(const b of this.boxes){b.style.display='none';const img=document.getElementById(b.dataset.for);if(img.offsetWidth)b.innerHTML=this.frame(id,0)}},
+  frame:(id,play)=>'<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay='+play+'&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media" title="Live webcam" tabindex="-1"></iframe><span>Starting live video…</span>',
+  drop(){this.vid='';this.warmT=0;this.boxes.forEach(b=>b.remove());this.boxes=[]},
   say(m){for(const b of this.boxes){const f=b.querySelector('iframe');if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify(m),'https://www.youtube-nocookie.com')}},
   heard(e){if(e.origin!=='https://www.youtube-nocookie.com'||!this.boxes.some(b=>{const f=b.querySelector('iframe');return f&&f.contentWindow===e.source}))return;let d;try{d=JSON.parse(e.data)}catch(x){return}
-    const I=d&&d.info;if(!I||typeof I!=='object')return;if(I.videoData&&I.videoData.video_id)this.vid=I.videoData.video_id;if(I.playerState===1&&this.vid===this.id&&!this.ok){this.ok=true;this.since=Date.now();liveVid.seen='playing';this.boxes.forEach(b=>b.classList.remove('wait'));camOff.set(false);const c=CAMS[state.sel];if(c)camLabel(c,camK(c))}},
-  tick(){this.place();if(!this.since||this.ok||document.hidden)return;const t=Date.now()-this.since;
+    const I=d&&d.info;if(!I||typeof I!=='object')return;if(I.videoData&&I.videoData.video_id){this.vid=I.videoData.video_id;if(this.warmT&&!this.id){this.warmT=0;liveVid.playing(false);this.park()}}if(I.playerState===1&&this.vid===this.id&&!this.ok){this.ok=true;this.since=Date.now();liveVid.seen='playing';this.boxes.forEach(b=>b.classList.remove('wait'));camOff.set(false);const c=CAMS[state.sel];if(c)camLabel(c,camK(c));ahead.plan()}},
+  tick(){this.place();if(this.warmT&&!this.id){if(Date.now()-this.warmT>60000){liveVid.playing(false);this.drop()}else if(Date.now()-this.asked>2500){this.asked=Date.now();this.say({event:'listening',id:1,channel:'widget'})}return}
+    if(!this.since||this.ok||document.hidden)return;const t=Date.now()-this.since;
     if(t>(this.vid||liveVid.app?45000:20000)){liveVid.seen='video did not start';this.end();return}
-    if(t>1500&&Date.now()-this.asked>2500){this.asked=Date.now();this.say({event:'listening',id:1,channel:'widget'});this.say({event:'command',func:'mute',args:[]});this.say({event:'command',func:'playVideo',args:[]})}},
+    if(t>1500&&Date.now()-this.asked>2500){this.asked=Date.now();this.say({event:'listening',id:1,channel:'widget'});this.say({event:'command',func:'mute',args:[]});this.say(this.vid&&this.vid!==this.id?{event:'command',func:'loadVideoById',args:[this.id]}:{event:'command',func:'playVideo',args:[]})}},
+  park(){clearTimeout(this.parkT);this.parkT=setTimeout(()=>{if(this.id)return;if(ahead.live())this.park();else this.drop()},600000)}, // kept as long as live video may come up next
   // given up: the still stays on screen without a player; a cam with no still makes way for the next one
   end(){const still=this.still;this.bad[this.id]=Date.now();if(still)this.drop();this.since=0;this.ok=true;liveVid.playing(false);
     if(!still&&!selWait&&state.view==='cam'){camNext();camRender();camTimer.restart()}},
   place(){if(!this.id)return;for(const b of this.boxes){const img=document.getElementById(b.dataset.for),cs=img&&getComputedStyle(img);if(!img||!img.offsetWidth){b.style.display='none';b.textContent='';continue}
-    if(!b.firstChild)b.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(this.id)+'?autoplay=1&mute=1&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media" title="Live webcam" tabindex="-1"></iframe><span>Starting live video…</span>';
+    if(!b.firstChild)b.innerHTML=this.frame(this.id,1);
     const W=img.offsetWidth,H=img.offsetHeight,f=b.firstChild,w=Math.max(W,H*16/9),h=w*9/16;
     Object.assign(b.style,{display:'',left:img.offsetLeft+'px',top:img.offsetTop+'px',width:W+'px',height:H+'px',borderRadius:cs.borderRadius,opacity:cs.opacity});
     Object.assign(f.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'})}}};
 addEventListener('message',e=>ytCam.heard(e));
+// What may be shown next is fetched while the current picture is up, one at a time: this hill's next cam, then the hills on either side. Only fetched, not opened
+// (a 4K picture takes 33 MB once opened), and dropped at once when the viewer moves on. The browser then finds it when camPic asks for the same address
+const ahead={t:0,im:null,kept:new Map(),
+  hills(){const P=hillPool(),i=P.indexOf(state.sel),n=P.length;return i<0||n<2?[]:[...new Set([P[(i+1)%n],P[(i-1+n)%n]])].filter(id=>id!==state.sel&&CAMS[id])},
+  live(){for(const id of[state.sel,...this.hills()]){const x=((CAMS[id]||{}).list||[]).find(x=>/^yt:/.test(x[0]));if(x)return x[0].slice(3)}return''},
+  want(){const L=[],add=(c,i)=>{const n=c.list.length,x=c.list[((i%n)+n)%n];if(!/^yt:/.test(x[0])||x[2])L.push(camSrc(c,x))};const c=CAMS[state.sel];if(c&&c.list.length>1)add(c,state.camI+1);
+    for(const id of this.hills())add(CAMS[id],camIdx[id]||0);return L},
+  stop(){clearTimeout(this.t);const i=this.im;this.im=null;if(i){i.onload=i.onerror=null;i.src=''}},
+  plan(){this.stop();if(document.hidden||(navigator.connection||{}).saveData)return;this.t=setTimeout(()=>{if(selWait||state.view!=='cam')return;const W=this.want(),y=this.live();
+      for(const k of[...this.kept.keys()])if(!W.includes(k))this.kept.delete(k);this.next(W.filter(u=>!this.kept.has(u)),()=>{if(y&&!selWait)ytCam.warm(y)})},1500)},
+  next(L,done){if(!L.length){done();return}const u=L.shift(),i=this.im=new Image(),go=ok=>{clearTimeout(this.t);i.onload=i.onerror=null;this.im=null;if(ok)this.kept.set(u,i);else i.src='';this.next(L,done)};
+    i.onload=()=>go(true);i.onerror=()=>go(false);this.t=setTimeout(()=>go(false),15000);i.src=u}};
 // the next cam by itself (not by an arrow): leaves out a video that just wouldn't start
 function camNext(){const c=CAMS[state.sel];for(let n=c.list.length;n--;){state.camI++;const it=c.list[camK(c)];if(!(/^yt:/.test(it[0])&&!it[2]&&ytCam.failed(it[0].slice(3))))return}}
 setInterval(()=>ytCam.tick(),500);addEventListener('resize',()=>ytCam.place());
@@ -1242,7 +1262,7 @@ if(LITE)document.body.classList.add('lite');
 const camPic={im:null,t:0,
   cancel(){const i=this.im;this.im=null;clearTimeout(this.t);if(i){i.onload=i.onerror=null;i.src=''}},
   load(src,ok,bad){this.cancel();const i=this.im=new Image(),end=f=>{if(this.im!==i)return;this.im=null;clearTimeout(this.t);i.onload=i.onerror=null;f()};
-    i.onerror=()=>end(bad);i.onload=()=>{const go=()=>end(ok);if(i.decode)i.decode().then(go,go);else go()};this.t=setTimeout(()=>{end(bad);i.src=''},15000);i.src=src},
+    i.onerror=()=>end(bad);i.onload=()=>{const go=()=>end(ok);if(i.decode)i.decode().then(go,go);else go()};this.t=setTimeout(()=>{end(bad);i.src=''},15000);i.src=src;ahead.stop()}, // stopped after asking, so a picture already on its way is kept
   put(){const src=$('#cam').dataset.have||'',alt=src&&$('#cam').dataset.alt||'',live=document.body.classList.contains('lay-live');
     for(const[q,on]of[['#cam',!live],['#lvImg',live],['#lvBg',live&&!LITE]]){const x=$(q);if(on&&src){if(x.getAttribute('src')!==src)x.src=src;if(q!=='#lvBg')x.alt=alt}else{x.removeAttribute('src');x.alt=''}}}};
 const camOff={fail:{},set(on,none){const B=document.body.classList;B.remove('cam-wait');B.toggle('cam-off',on);B.toggle('cam-none',!!(on&&none));const o=document.getElementById('lvOff');if(o){o.hidden=!on;o.firstChild.textContent=none?'No webcam for this hill yet':'Webcam offline right now'}}};
@@ -1254,16 +1274,16 @@ function camLabel(c,k){state.camShown=state.camDot=k;const n=c&&c.list[k]?c.list
 function camDots(){for(const q of['#gDots','#gDots2','#lvDots']){const d=$(q);if(d)[...d.children].forEach((x,i)=>x.classList.toggle('on',i===state.camDot))}}
 function camGo(d){const c=CAMS[state.sel];state.camDir=d;state.camI+=d;if(c)state.camDot=camK(c);camRender();camDots();if(typeof camTimer!=='undefined')camTimer.restart()}
 // a new hill: take the last hill's picture, name and time off the screen at once, so they can't sit under the new hill's name
-function camBlank(id){camPic.cancel();ytCam.set(null);const d=$('#cam').dataset;d.src='';delete d.have;delete d.err;camPic.put();$('#camTime').textContent='';camOff.set(false);const c=CAMS[id];
+function camBlank(id){ahead.stop();camPic.cancel();ytCam.set(null);const d=$('#cam').dataset;d.src='';delete d.have;delete d.err;camPic.put();$('#camTime').textContent='';camOff.set(false);const c=CAMS[id];
   if(c&&state.view==='cam'){document.body.classList.add('cam-wait');const o=$('#lvOff');o.hidden=false;o.firstChild.textContent='Loading webcam…'}camLabel(c,-1)}
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
-  if(!on){camPic.cancel();$('#cam').dataset.src='';camOff.set(!c,!c);ytCam.set(null);return}const at=camK(c),it=c.list[at],src=camUrl(c,it[0])+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
+  if(!on){ahead.stop();camPic.cancel();$('#cam').dataset.src='';camOff.set(!c,!c);ytCam.set(null);return}const at=camK(c),it=c.list[at],src=camSrc(c,it);
   if(/^yt:/.test(it[0])&&!it[2]){ // video only: no still under it
     if($('#cam').dataset.src!==src){const d=$('#cam').dataset;camPic.cancel();d.src=src;delete d.have;camPic.put();camOff.set(false);camLabel(c,at);$('#camTime').textContent='';plaqueLine()}}
   else if($('#cam').dataset.src!==src){const img=$('#cam'),show=[img,$('#lvImg'),$('#lvBg')],alt=c.name+' webcam, '+it[1];img.dataset.src=src;
     // the next picture is loaded off-screen, then fades in, so the globe never flashes empty
     const shown=u=>()=>{camOff.set(false);show.forEach(x=>x.style.opacity=0);setTimeout(()=>{
-        if(img.dataset.src===src){img.dataset.have=u;delete img.dataset.err;img.dataset.alt=alt;camPic.put();camLabel(c,at);camStamp();camTimer.restart()}
+        if(img.dataset.src===src){img.dataset.have=u;delete img.dataset.err;img.dataset.alt=alt;camPic.put();camLabel(c,at);camStamp();camTimer.restart();ahead.plan()}
         show.forEach(x=>x.style.opacity='')},220)};
     const failed=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();if(ytCam.since){ytCam.still=false;return} // no still, but its video may yet play
       const ok=c.list.some(x=>{if(/^yt:/.test(x[0])&&!x[2])return !ytCam.failed(x[0].slice(3));const u=camUrl(c,x[0]);return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){if(state.camDot!==state.camShown){state.camI+=state.camDir||1;state.camDot=camK(c);camDots()}else state.camI++;camRender();return}camOff.set(true);img.dispatchEvent(new Event('error'))};

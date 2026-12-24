@@ -19,6 +19,7 @@ Add these to the `tv.html` address, for example `tv.html?hills=bigwhite,whistler
 | `hillsec` | Seconds per hill | 30 |
 | `camsec` | Seconds per webcam | 5 |
 | `tour=0` | Stay on one hill | tour on |
+| `flightsec` | Seconds between mountain flights (3D videos in `img/flights`), once *Mountain flights* is turned on in the menu | 300 |
 | `setup` | `1` always shows the first-visit questions, `0` never does | shown once |
 | `demo=1` | Used by the free demo page (snowglasstv.com/demo.php): takes the rental's name, logo, mountain and layout from that page and remembers nothing | off |
 | `tb` | Pixels to leave at the bottom (for a taskbar) | 0 on the web |

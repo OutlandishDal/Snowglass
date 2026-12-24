@@ -281,7 +281,7 @@ body.wall:not(.portrait) .bars{height:7.5vh}
 .bigcam{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(4,8,14,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
 .bigcam.on{opacity:1;pointer-events:auto}
 .bigcam figure{margin:0;max-width:88vw;transform:scale(.6);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)}.bigcam.on figure{transform:none}
-.bigcam canvas{display:block;max-width:88vw;max-height:80vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(226,187,99,.55)}
+.bigcam img{display:block;max-width:88vw;max-height:80vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(226,187,99,.55)}
 .bigcam figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:10px;color:#f3e2b8;font:600 clamp(13px,2.4vh,22px)/1.2 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-shadow:0 1px 4px #000}
 .bigcam figcaption span{opacity:.85;font-weight:500}
 .bigcam i{display:block;height:3px;margin-top:8px;border-radius:2px;background:#e2bb63;transform-origin:left;transform:scaleX(0)}
@@ -626,7 +626,7 @@ body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:c
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
 body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:19vh;top:var(--lvtop,19vh);width:59vw;bottom:calc(var(--tb0) + 10.5vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
 body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
-.lvcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
+.lvcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
 .lvcam #lvBg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}/* whole webcam picture shown (logos and labels intact); a soft blurred copy fills any spare edges */
 .lvlive{position:absolute;left:1.2vw;top:1.6vh;display:flex;align-items:center;gap:.4vw;padding:.45vh .7vw;border-radius:8px;background:rgba(10,21,36,.7);color:#fff;font:700 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.1em}
 .lvlive i{width:1vh;height:1vh;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:lvblink 2s ease-in-out infinite}@keyframes lvblink{50%{opacity:.35}}
@@ -710,9 +710,9 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
 /* slow TV boxes: no see-through blur (it is worked out again for every frame of the moving background) */
-body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body.lite .lvcam #lvBg{filter:brightness(.55)}
+body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body.lite .lvcam #lvBg{display:none}
 /* moving between hills: the last hill's picture and panels step back until the new hill is in */
-body.switching .gl #cam,body.switching .lvcam canvas{opacity:0!important;transition-duration:.12s}body.switching #stats,body.switching #lifts,body.switching .chart,body.switching #evcard,body.switching #fcMini,body.switching .ring,body.switching #lvWhen,body.switching #lvName,body.switching #lvDots,body.switching .plq{opacity:.25!important}body.switching .ytcam{visibility:hidden}
+body.switching .gl #cam,body.switching .lvcam img{opacity:0!important;transition-duration:.12s}body.switching #stats,body.switching #lifts,body.switching .chart,body.switching #evcard,body.switching #fcMini,body.switching .ring,body.switching #lvWhen,body.switching #lvName,body.switching #lvDots,body.switching .plq{opacity:.25!important}body.switching .ytcam{visibility:hidden}
 .sgver{display:block;padding:6px 12px 2px;font-size:13px;line-height:1.4;opacity:.75;max-width:270px;white-space:pre-line}
 body.cam-off #lvImg,body.cam-off #lvBg,body.cam-off #cam{visibility:hidden}
 body.cam-off #lvName,body.cam-wait .lvoff small,body.cam-wait .lvlive,body.cam-none .lvoff small,body.cam-none .lvlive,body.cam-none .lvarr,body.cam-none #lvDots,body.cam-none #lvName{display:none}
@@ -784,7 +784,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
         <div><div class="hrow"><button class="harr" id="hillPrev" aria-label="Previous mountain">‹</button><h1 class="hill" id="hName">Loading snow report…</h1><button class="harr" id="hillNext" aria-label="Next mountain">›</button></div><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
       </div>
       <div class="mid">
-        <div class="globe" id="globe" title="Click to shake" data-knav><div class="gl"><canvas id="cam" role="img"></canvas><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
+        <div class="globe" id="globe" title="Click to shake" data-knav><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
         <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(8,16,24,.35)" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#8fd8ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
           <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
         <div class="stats" id="stats"></div>
@@ -793,12 +793,12 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
-      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><canvas id="lvBg" aria-hidden="true"></canvas><canvas id="lvImg" role="img"></canvas><span class="lvoff" id="lvOff" hidden>Webcam offline right now<small>back soon</small></span><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvoff" id="lvOff" hidden>Webcam offline right now<small>back soon</small></span><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
   <div class="evview" id="evView" hidden><div class="evp"><div class="evph"><button class="wv evback" id="evBack" hidden>‹ All events</button><b id="evvTitle">Events</b><button class="wv" id="evClose">Close</button></div><div class="evlistall" id="evList"></div><div class="evdet" id="evDet" hidden></div></div></div><div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
-  <div class="bigcam" id="bigcam" aria-hidden="true"><figure><canvas id="bigImg" role="img"></canvas><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
+  <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
       <div class="seg" role="group" aria-label="Sort"><button data-sort="new" aria-pressed="true">Most new</button><button data-sort="az" aria-pressed="false">A–Z</button></div>
@@ -1199,34 +1199,31 @@ setInterval(()=>ytCam.place(),500);addEventListener('resize',()=>ytCam.place());
 // slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
 const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
 if(LITE)document.body.classList.add('lite');
-// Webcam pictures. Some are 4K (about 33 MB each once opened), and keeping them as page images filled a TV box's memory
-// after a few hills. So one picture is opened at a time, copied at screen size into the canvases that show it, and let go.
-// cancel() drops a picture that is still loading (the viewer moved on).
-const camPic={im:null,max:LITE?1280:2560,
-  cancel(){const i=this.im;this.im=null;if(i){i.onload=i.onerror=null;i.src=''}},
-  load(src,ok,bad){this.cancel();const i=this.im=new Image(),mine=()=>this.im===i,end=()=>{this.im=null;i.onload=i.onerror=null;i.src=''};i.decoding='async';
-    i.onerror=()=>{if(mine()){this.im=null;bad()}};
-    i.onload=()=>{if(!mine())return;const k=Math.min(1,this.max/i.naturalWidth),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round(i.naturalHeight*k));
-      const use=(p,free)=>{if(!mine()){free&&p.close();return}ok(p,w,h,()=>{free&&p.close();if(mine())end()})};
-      if(window.createImageBitmap)createImageBitmap(i,{resizeWidth:w,resizeHeight:h,resizeQuality:'medium'}).then(b=>use(b,true),()=>use(i,false));else use(i,false)};
-    i.src=src},
-  draw(c,p,w,h){if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const g=c.getContext('2d');g.clearRect(0,0,w,h);g.drawImage(p,0,0,w,h)}};
+// Webcam pictures. Some are 4K, so a TV box must not hold more of them than it shows: only the layout on screen gets the
+// picture (put), and one picture loads at a time. cancel() drops one that is still loading (the viewer moved on); one that
+// takes longer than 15 s counts as failed. The browser opens pictures away from the main thread (decode), so the
+// characters keep moving smoothly; copying them into a canvas here made the page stutter at every picture.
+const camPic={im:null,t:0,
+  cancel(){const i=this.im;this.im=null;clearTimeout(this.t);if(i){i.onload=i.onerror=null;i.src=''}},
+  load(src,ok,bad){this.cancel();const i=this.im=new Image(),end=f=>{if(this.im!==i)return;this.im=null;clearTimeout(this.t);i.onload=i.onerror=null;f()};
+    i.onerror=()=>end(bad);i.onload=()=>{const go=()=>end(ok);if(i.decode)i.decode().then(go,go);else go()};this.t=setTimeout(()=>{end(bad);i.src=''},15000);i.src=src},
+  put(){const src=$('#cam').dataset.have||'',alt=src&&$('#cam').dataset.alt||'',live=document.body.classList.contains('lay-live');
+    for(const[q,on]of[['#cam',!live],['#lvImg',live],['#lvBg',live&&!LITE]]){const x=$(q);if(on&&src){if(x.getAttribute('src')!==src)x.src=src;if(q!=='#lvBg')x.alt=alt}else{x.removeAttribute('src');x.alt=''}}}};
 const camOff={fail:{},set(on,none){const B=document.body.classList;B.remove('cam-wait');B.toggle('cam-off',on);B.toggle('cam-none',!!(on&&none));const o=document.getElementById('lvOff');if(o){o.hidden=!on;o.firstChild.textContent=none?'No webcam for this hill yet':'Webcam offline right now'}}};
 // the webcam's name, dots and place in the list always belong to the picture on screen: set when a picture is painted, never before
 const camK=c=>((state.camI%c.list.length)+c.list.length)%c.list.length;
 function camLabel(c,k){state.camShown=k;const n=c&&c.list[k]?c.list[k][1]:'';$('#camName').textContent=n?c.name+' webcam: '+n:'';$('#gTop').textContent=c?c.name.toUpperCase()+(n?' · '+n.toUpperCase():''):'';$('#gName').textContent=n?n.toUpperCase():'LOADING…';
   $('#gDots').innerHTML=$('#gDots2').innerHTML=c&&c.list.length>1&&c.list.length<=14?c.list.map((_,i)=>`<i${i===k?' class="on"':''}></i>`).join(''):'';plaqueLine();if(typeof layout!=='undefined')layout.sync()}
 // a new hill: take the last hill's picture, name and time off the screen at once, so they can't sit under the new hill's name
-function camBlank(id){camPic.cancel();ytCam.set(null);for(const q of['#cam','#lvImg','#lvBg']){const x=$(q);x.width=x.height=1;x.removeAttribute('aria-label')}
-  const d=$('#cam').dataset;d.src='';delete d.have;delete d.err;$('#camTime').textContent='';camOff.set(false);const c=CAMS[id];
+function camBlank(id){camPic.cancel();ytCam.set(null);const d=$('#cam').dataset;d.src='';delete d.have;delete d.err;camPic.put();$('#camTime').textContent='';camOff.set(false);const c=CAMS[id];
   if(c&&state.view==='cam'){document.body.classList.add('cam-wait');const o=$('#lvOff');o.hidden=false;o.firstChild.textContent='Loading webcam…'}camLabel(c,-1)}
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
   if(!on){camPic.cancel();$('#cam').dataset.src='';camOff.set(!c,!c);ytCam.set(null);return}const at=camK(c),it=c.list[at],src=camUrl(c,it[0])+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
   if($('#cam').dataset.src!==src){const img=$('#cam'),show=[img,$('#lvImg'),$('#lvBg')],alt=c.name+' webcam, '+it[1];img.dataset.src=src;
-    // the next picture is loaded and shrunk off-screen, then fades in, so the globe never flashes empty
-    camPic.load(src,(p,w,h,done)=>{camOff.set(false);show.forEach(x=>x.style.opacity=0);setTimeout(()=>{
-        if(img.dataset.src===src){for(const x of[img,$('#lvImg')]){camPic.draw(x,p,w,h);x.setAttribute('aria-label',alt)}camPic.draw($('#lvBg'),p,64,Math.max(1,Math.round(64*h/w)));img.dataset.have=src;camLabel(c,at);img.dispatchEvent(new Event('load'))}
-        show.forEach(x=>x.style.opacity='');done()},220)},
+    // the next picture is loaded off-screen, then fades in, so the globe never flashes empty
+    camPic.load(src,()=>{camOff.set(false);show.forEach(x=>x.style.opacity=0);setTimeout(()=>{
+        if(img.dataset.src===src){img.dataset.have=src;delete img.dataset.err;img.dataset.alt=alt;camPic.put();camLabel(c,at);camStamp();camTimer.restart()}
+        show.forEach(x=>x.style.opacity='')},220)},
       ()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=camUrl(c,x[0]);return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){state.camI++;camRender();return}camOff.set(true);img.dispatchEvent(new Event('error'))})}
   ytCam.set(/^yt:/.test(it[0])?it[0].slice(3):null);if(/^yt:/.test(it[0]))camLabel(c,at);
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
@@ -1391,7 +1388,7 @@ const scene=(()=>{
     fore=Array.from({length:look.fore==='ghosts'?22:34},()=>({x:R()*W,h:30+R()*80,s:R()})).sort((a,b)=>a.h-b.h);
     // main peak = highest point on screen; runs + lift go there
     let best=[W/2,H];ridges.forEach((p,L)=>p.forEach(q=>{if(q[1]<best[1]&&q[0]>W*.08&&q[0]<W*.92)best=[q[0],q[1],L]}));look.main=best;
-    look.runs=Array.from({length:9},(_,i)=>({sx:best[0]+(i/8-.5)*W*.42+(R()-.5)*W*.03,slope:(R()-.5)*.35,bend:(R()-.5)*W*.03,w:W*(.006+R()*.012)}));look.seed=R()*1e9|0;mkey='';
+    look.runs=Array.from({length:9},(_,i)=>({sx:best[0]+(i/8-.5)*W*.42+(R()-.5)*W*.03,slope:(R()-.5)*.35,bend:(R()-.5)*W*.03,w:W*(.006+R()*.012)}));look.seed=R()*1e9|0;mkey=skey='';
   }
   const uAz=az=>look.sd?(az-(look.sd.az0-look.sd.fov/2))/look.sd.fov:null;
   const uKey=k=>look.tr?look.tr.pk?.[k]:uAz(look.az?.[k]);
@@ -1501,6 +1498,17 @@ const scene=(()=>{
       if(p.day<.3&&A.dataset.tod!=='night'){aurora(p,t,s)}
       if(s.fog){g.fillStyle=`rgba(${rgb(s.bot).slice(4,-1)},.35)`;g.fillRect(0,0,W,H)}
       precip(t,w?(-Math.sin(w.dir*Math.PI/180))*(w.wind||0):5);return}
+    // no painting (SilverStar, Revelstoke, Seymour ...): the scene is drawn. That is far too much work for a TV box to do for every
+    // frame, so there it is drawn once, kept as a picture until the light or the weather changes, and only the snow moves
+    const wind=w?(-Math.sin(w.dir*Math.PI/180))*w.wind:5;
+    if(LITE){const k=[W,H,hill?.id,Math.round(p.day*20),Math.round(p.warm*8),s.fog,Math.round(s.cc*5)].join();
+      if(k!==skey){skey=k;sc.width=W*dpr;sc.height=H*dpr;const real=g;g=sg;g.setTransform(dpr,0,0,dpr,0,0);try{scenery(p,t,s)}finally{g=real}}
+      g.drawImage(sc,0,0,W,H)}
+    else scenery(p,t,s);
+    precip(t,wind);
+  }
+  const sc=document.createElement('canvas'),sg=sc.getContext('2d');let skey='';
+  function scenery(p,t,s){
     let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,rgb(s.top));gr.addColorStop(1,rgb(s.bot));g.fillStyle=gr;g.fillRect(0,0,W,H);
     if(p.day<.5&&s.cc<.7){g.fillStyle='#fff';for(const[x,y,r,ph]of stars){g.globalAlpha=(1-p.day*2)*(1-s.cc)*(.5+.5*Math.sin(t*1.3+ph));g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1}
     aurora(p,t,s);
@@ -1529,7 +1537,6 @@ const scene=(()=>{
       const sway=reduce?0:Math.sin(t*1.5+i)*Math.min(4,(w?.wind||0)/12);
       if(f.x>W*.35&&f.x<W*.48)return;tree(f.x,y,h,tc,sn,sway)});
     if(look.fore==='ghosts'&&p.day<.5){g.fillStyle=`rgba(10,16,30,${(.5-p.day)*.9})`;g.fillRect(0,gy-H*.2,W,H)}
-    precip(t,wx);
   }
   function precip(t,wx){const gust=1+Math.sin(t*.7)*.25;
     for(const f of flakes){
@@ -1541,8 +1548,10 @@ const scene=(()=>{
   // Painted background art: put bg/<hill>-night.jpg and bg/<hill>-day.jpg (or bg/<hill>.jpg) next to this file
   const art={};
   const WAIT={};let lastArt=null,preloaded=0,fadeFrom=null,fadeT0=0;
-  function artImg(id,night){if(!id||qs.get('art')==='off')return null;const want=night?'night':'day',order=[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
-    for(const[tod,u]of order){let a=art[u];if(!a){a=art[u]=new Image();a.dataset.tod=tod;a.dataset.st='load';a.onload=()=>{a.dataset.st='ok';mkey=''};a.onerror=()=>{a.dataset.st='fail'};a.src=u}
+  // on the website only these hills have one (add new ones here); asking for the others left the last hill's painting up until the server said no
+  const ART=['bigwhite','whistler','sunpeaks'];
+  function artImg(id,night){if(!id||qs.get('art')==='off'||location.protocol!=='file:'&&!ART.includes(id))return null;const want=night?'night':'day',order=[[want,`bg/${id}-${want}.jpg`],['any',`bg/${id}.jpg`],[night?'day':'night',`bg/${id}-${night?'day':'night'}.jpg`]];
+    for(const[tod,u]of order){let a=art[u];if(!a){a=art[u]=new Image();a.dataset.tod=tod;a.dataset.st='load';a.onload=()=>{a.dataset.st='ok';mkey=skey=''};a.onerror=()=>{a.dataset.st='fail'};a.src=u}
       if(a.dataset.st==='ok')return a;if(a.dataset.st==='load')return WAIT}return null}
   let lastFrame=0;function loop(){raf=requestAnimationFrame(n=>{raf=0;if(!document.hidden&&(!LITE||n-lastFrame>=31)){lastFrame=n;draw(n)}loop()})}
   const ro=new ResizeObserver(()=>size());ro.observe(cv);
@@ -1559,10 +1568,10 @@ let wake=null;async function glance(on){document.body.classList.toggle('glance',
   setTimeout(()=>dispatchEvent(new Event('resize')),50)}
 // tap the globe (or OK on a TV remote): shake it and show the cam big for 5 seconds
 const bigcam={t:0,open(){const img=$('#cam');if(!img.dataset.src||img.dataset.have!==img.dataset.src)return;const c=CAMS[state.sel],it=c.list[state.camShown]||c.list[camK(c)];
-  camPic.draw($('#bigImg'),img,img.width,img.height);$('#bigImg').setAttribute('aria-label',img.getAttribute('aria-label')||'');$('#bigName').textContent=c.name+' · '+it[1];$('#bigTime').textContent=$('#camTime').textContent;
+  $('#bigImg').src=img.dataset.have;$('#bigImg').alt=img.dataset.alt||'';$('#bigName').textContent=c.name+' · '+it[1];$('#bigTime').textContent=$('#camTime').textContent;
   const el=$('#bigcam');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.setAttribute('aria-hidden','false');camTimer.restart();if(START_MODE==='wallpaper'&&tour.on)tour.start();
   clearTimeout(this.t);this.t=setTimeout(()=>this.close(),5000)},
-  close(){clearTimeout(this.t);$('#bigcam').classList.remove('on');$('#bigcam').setAttribute('aria-hidden','true')},get on(){return $('#bigcam').classList.contains('on')}};
+  close(){clearTimeout(this.t);$('#bigcam').classList.remove('on');$('#bigcam').setAttribute('aria-hidden','true');setTimeout(()=>{if(!this.on)$('#bigImg').removeAttribute('src')},500)},get on(){return $('#bigcam').classList.contains('on')}};
 $('#bigcam').addEventListener('click',e=>{e.stopPropagation();bigcam.close()});
 document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.closest('button')){globe.shake();if(state.view==='cam')bigcam.open();return}const t=e.target.closest('button,.row');if(!t)return;
   if(t.dataset.fav){e.stopPropagation();const id=t.dataset.fav;state.favs=state.favs.includes(id)?state.favs.filter(x=>x!==id):[...state.favs,id];store.set('favs',state.favs);render();return}
@@ -1703,7 +1712,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('wall')||e.t
   if(k==='Escape'){const V=$('#evView');if(V&&!V.hidden){if(!evView.back())knav.set($('#menuBtn'))}else if(q&&!q.hidden){remote.hide();knav.set($('#menuBtn'))}else if(p&&!p.hidden){menu.open(false);knav.set($('#menuBtn'))}else if(knav.shown())knav.hide();else return;e.preventDefault();e.stopImmediatePropagation();return}
   if(/^Arrow/.test(k)){knav.move(k);e.preventDefault();e.stopImmediatePropagation();return}
   if((k==='Enter'||k===' ')&&knav.shown()){knav.press();e.preventDefault();e.stopImmediatePropagation()}},true);
-$('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});$('#cam').addEventListener('load',()=>{delete $('#cam').dataset.err});
+$('#cam').addEventListener('error',()=>{$('#cam').dataset.err=1});
 // TV turned back on (page was paused/hidden 2+ minutes, no reload): show the owner's welcome again for welcomeSeconds, then fade to the main screen
 const wakeWelcome={off:0,beat:Date.now(),
   show(){const C=window.SG_CUSTOMER,w=$('#welcome');if(!CUST||!C||C.welcome===false||!w||qs.get('welcome')!=='1'||START_MODE!=='wallpaper')return;
@@ -1766,7 +1775,7 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
     const move=(el,to)=>{if(!el||el.parentElement===to)return;const m=document.createComment('slot');el.before(m);this.slots.push([el,m]);to.append(el)};
     if(l==='live'){move(document.querySelector('.ring'),c1);move($('#lifts'),c1);move($('#stats'),c1);move($('#evcard'),$('#lvC2'));move($('#fcMini'),$('#lvC2'));move(document.querySelector('.hud .chart'),$('#lvC2'));move($('#adcard'),col);const ev=$('#evcard');if(ev){ev.removeAttribute('style');ev.scrollTop=0}this.face();if(state.view!=='cam'&&CAMS[state.sel])setView('cam')}
     else{for(const[el,m]of this.slots)if(m.parentNode)m.replaceWith(el);this.slots=[]}
-    this.cur=l;B.classList.toggle('lay-live',l==='live');B.classList.toggle('lay-tv',tv);const b=$('#wLayout');if(b)b.textContent='Layout: '+({live:'BigCams',retro:'Retro TV',classic:'Classic View'})[this.name];
+    this.cur=l;B.classList.toggle('lay-live',l==='live');camPic.put();B.classList.toggle('lay-tv',tv);const b=$('#wLayout');if(b)b.textContent='Layout: '+({live:'BigCams',retro:'Retro TV',classic:'Classic View'})[this.name];
     this.sync();if(l==='classic'){B.classList.remove('lv-alt');fitGlobe()}else B.classList.remove('palign');if(typeof events!=='undefined')events.show();this.face()},
   // card 2 takes turns: events, forecast, 7-day snowfall chart (whichever have something to show)
   face(step){const c2=$('#lvC2');if(!c2)return;const F=[];if($('#evcard').innerHTML.trim())F.push('f-ev');if($('#fcMini').innerHTML.trim())F.push('f-fc');if($('#bars')&&[...document.querySelectorAll('#bars em')].some(e=>e.textContent.trim()))F.push('f-ch');
@@ -1888,11 +1897,12 @@ function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=H
   const rec=()=>{const T=(window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.times)||{},v=T[camKey(src)];return v?new Date(v):null};
   if(src in camTimes)return show(camTimes[src]||rec());
   fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');camTimes[src]=lm&&!isNaN(Date.parse(lm))?new Date(lm):null;show(camTimes[src]||rec())}).catch(()=>{camTimes[src]=null;show(rec())})}
-new MutationObserver(()=>plaqueLine()).observe($('#camTime'),{childList:true,characterData:true,subtree:true});$('#cam').addEventListener('load',camStamp);if($('#cam').dataset.have)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
+new MutationObserver(()=>plaqueLine()).observe($('#camTime'),{childList:true,characterData:true,subtree:true});if($('#cam').dataset.have)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
 // Big White renames its cam files now and then; use the names the data job found on its webcam page
 function bwCams(){const N=window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.bigwhite;if(!Array.isArray(N)||!N.length)return;const c=CAMS.bigwhite,lab={};c.list.forEach(([f,l])=>lab[f.replace(/_\d+$/,'')]=l);
   const ord=Object.keys(lab);c.list=N.map(n=>[n,lab[n.replace(/_\d+$/,'')]||n.replace(/_\d+$/,'').replace(/^./,x=>x.toUpperCase())]).sort((a,b)=>{const i=ord.indexOf(a[0].replace(/_\d+$/,'')),j=ord.indexOf(b[0].replace(/_\d+$/,''));return(i<0?99:i)-(j<0?99:j)})}
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(ytCam.since&&Date.now()-ytCam.since<25000)return; // give a live stream time to start playing
+  if(camPic.im)return; // still loading (it gives up by itself): the time on screen counts from when a picture appears
   if(!selWait&&state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||+(window.SG_CUSTOMER||{}).camEvery||8):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 // TV coming back on (or the page shown again): always the main screen, no map or big webcam left over; the next map comes a full mapEvery later

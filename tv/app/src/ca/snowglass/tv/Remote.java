@@ -89,6 +89,12 @@ public class Remote {
     static boolean paired(Context c) { return prefs(c).getBoolean("paired", false); }
     static String tvName(Context c) { return prefs(c).getString("tvName", ""); }
 
+    /** The page's browser process ended by itself; memory = the box closed it to free memory. */
+    static void pageGone(Context c, boolean memory) {
+        SharedPreferences p = prefs(c);
+        p.edit().putInt("goneCount", p.getInt("goneCount", 0) + 1).putLong("goneAt", System.currentTimeMillis()).putBoolean("goneMemory", memory).apply();
+    }
+
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("snowglass", Context.MODE_PRIVATE); }
 
     static String get(String url) throws Exception {

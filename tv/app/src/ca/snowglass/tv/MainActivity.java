@@ -145,6 +145,8 @@ public class MainActivity extends Activity {
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 // The browser part ran out of memory or crashed: start a fresh one instead of closing.
+                // Counted, and shown in the page's menu.
+                Remote.pageGone(MainActivity.this, !d.didCrash());
                 root.removeView(web); web.destroy(); web = null; loaded = false;
                 makeWeb();
                 return true;
@@ -160,6 +162,16 @@ public class MainActivity extends Activity {
     /** What the Snowglass page may ask of the app (only pages from the Snowglass site). */
     final class Bridge {
         @android.webkit.JavascriptInterface public int version() { return 1; }
+        /** For the version line in the page's menu: this app's version, and how often the page had to be restarted. */
+        @android.webkit.JavascriptInterface public String info() {
+            org.json.JSONObject j = new org.json.JSONObject();
+            try {
+                j.put("app", getPackageManager().getPackageInfo(getPackageName(), 0).versionName);
+                android.content.SharedPreferences p = Remote.prefs(MainActivity.this);
+                j.put("crashes", p.getInt("goneCount", 0)).put("last", p.getLong("goneAt", 0)).put("memory", p.getBoolean("goneMemory", false));
+            } catch (Exception ignored) { }
+            return j.toString();
+        }
         @android.webkit.JavascriptInterface public void pauseDays(final int days) {
             handler.post(new Runnable() { public void run() {
                 if (web == null) return;

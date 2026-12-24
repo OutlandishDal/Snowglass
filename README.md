@@ -74,6 +74,4 @@ The Snowglass TV app (`tv/SnowglassTV.apk`, source in `tv/app`) checks this repo
 
 Keep the quotes and commas as they are. On the TV, holding OK for 3 seconds opens the same choices for `mode`.
 
-**Version:** the bottom line of the Options menu shows when the page last changed (written by `site.yml` from the last commit), the TV app version and how often the page had to restart (app 2.9+).
-
 **App updates:** a new `tv/SnowglassTV.apk` plus a higher `version` in `tv/latest.json` makes the TV update itself the next time Snowglass is not on screen (signed with the same key; Android 12 self-update, no on-screen prompt). If Android ever refuses a silent update, run `tv/Install-Snowglass-App.cmd` from a PC on the rental's network.

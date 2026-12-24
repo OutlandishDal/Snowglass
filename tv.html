@@ -96,7 +96,7 @@ button.wv{padding:0 14px;font-size:15px;border:1px solid rgba(255,255,255,.25);b
 .globe{display:none;position:relative;width:clamp(220px,24vw,330px);flex:none;cursor:pointer;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
 .stage.camview .globe{display:block}body:not(.wall) .stage.camview .ring{display:none}
 .gl{position:relative;z-index:2;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#9fb3c4;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 30px rgba(255,255,255,.35)}
-.gl #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s}
+.gl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s}
 .ytcam{position:absolute;overflow:hidden;pointer-events:none;background:#0a1524}.ytcam iframe{position:absolute;border:0;pointer-events:none}body.cam-off .ytcam{visibility:hidden}
 .gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mound{position:absolute;left:-10%;right:-10%;bottom:-9%;height:24%;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#fff,#d9e6f0)}
@@ -175,7 +175,7 @@ body.wall .fcm .h{font-size:clamp(8px,1.05vh,12px)}
 /* snow globe: clear glass on a turned wooden base with a brass-edged red plaque */
 body.wall .stage.camview .globe{left:9vw;top:auto;bottom:calc(var(--sb) + 4vh);transform:none;width:min(29vw,56vh)}
 .gl{background:radial-gradient(circle at 50% 45%,rgba(200,225,245,.06),rgba(170,205,235,.22) 70%,rgba(230,245,255,.4));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),inset 0 0 24px rgba(220,240,255,.45),0 0 0 1px rgba(255,255,255,.25)}
-.gl #cam{inset:3.5%;width:93%;height:93%;border-radius:50%;filter:saturate(1.1) contrast(1.05)}
+.gl img{inset:3.5%;width:93%;height:93%;border-radius:50%;filter:saturate(1.1) contrast(1.05)}
 .shine{background:
   radial-gradient(ellipse 36% 22% at 30% 20%,rgba(255,255,255,.55),rgba(255,255,255,.12) 55%,transparent 70%),
   radial-gradient(circle at 76% 76%,rgba(255,255,255,.22) 0 5%,transparent 13%),
@@ -281,7 +281,7 @@ body.wall:not(.portrait) .bars{height:7.5vh}
 .bigcam{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(4,8,14,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .35s}
 .bigcam.on{opacity:1;pointer-events:auto}
 .bigcam figure{margin:0;max-width:88vw;transform:scale(.6);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)}.bigcam.on figure{transform:none}
-.bigcam canvas{display:block;max-width:88vw;max-height:80vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(226,187,99,.55)}
+.bigcam img{display:block;max-width:88vw;max-height:80vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 2px rgba(226,187,99,.55)}
 .bigcam figcaption{display:flex;justify-content:space-between;gap:16px;margin-top:10px;color:#f3e2b8;font:600 clamp(13px,2.4vh,22px)/1.2 "Barlow Condensed",sans-serif;letter-spacing:.5px;text-shadow:0 1px 4px #000}
 .bigcam figcaption span{opacity:.85;font-weight:500}
 .bigcam i{display:block;height:3px;margin-top:8px;border-radius:2px;background:#e2bb63;transform-origin:left;transform:scaleX(0)}
@@ -372,7 +372,7 @@ body.look-frame .globe .gimg,body.look-frame #gsnow,body.look-frame .globe .moun
 body.wall.look-frame .stage.camview .globe:not(.nogl){aspect-ratio:3/2;width:min(41vw,calc((100vh - var(--tb) - 120px)*3/2));transform:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
 body.wall.look-frame:not(.portrait) .stage.camview .globe:not(.nogl){bottom:calc(var(--tb0) + 10vh)}
 body.look-frame .globe:not(.nogl) .gl{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border-radius:2px;background:#eee8dd;border:2.2cqw solid;border-color:#5b3e23 #3d2916 #2b1c0f #4a3219;box-shadow:inset 0 2px 10px rgba(0,0,0,.3)}
-body.look-frame .globe:not(.nogl) .gl #cam{inset:3cqw 3cqw 9.5cqw;width:calc(100% - 6cqw);height:calc(100% - 12.5cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
+body.look-frame .globe:not(.nogl) .gl img{inset:3cqw 3cqw 9.5cqw;width:calc(100% - 6cqw);height:calc(100% - 12.5cqw);border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.2)}
 body.look-frame .globe:not(.nogl) .gbase{left:50%;top:auto;bottom:3.7cqw;transform:translateX(-50%);width:32%;height:5.2cqw;box-sizing:border-box;padding:.3cqw 1cqw;border-radius:2px;background:linear-gradient(180deg,#4f3620,#3a2716 60%,#2e1f11);box-shadow:0 2px 5px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,230,200,.12)}
 body.look-frame .globe:not(.nogl) .plq b{color:#f1e9dc;font-size:2.3cqw;text-shadow:none}
 body.look-frame .globe:not(.nogl) .plq span{color:#cdbfa9;font-size:1.5cqw;text-shadow:none}
@@ -626,7 +626,7 @@ body.wall.lay-live:not(.portrait) .lvpill:not(:empty){display:flex;align-items:c
 .lvpill i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ff5a4e;box-shadow:0 0 6px #ff5a4e}
 body.wall.lay-live:not(.portrait) .lvcam{display:block;position:absolute;left:var(--lvx,2.6vw);top:19vh;top:var(--lvtop,19vh);width:59vw;bottom:calc(var(--tb0) + 10.5vh);z-index:3;border-radius:16px;overflow:hidden;background:#0a1524;border:1px solid rgba(200,225,255,.25);box-shadow:0 12px 34px rgba(0,0,0,.55);cursor:pointer}
 body.wall.os.lay-live:not(.portrait){--lvx:3.4vw;--lvt:5vh}
-.lvcam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
+.lvcam img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:opacity .8s}
 .lvcam #lvBg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.1)}/* whole webcam picture shown (logos and labels intact); a soft blurred copy fills any spare edges */
 .lvlive{position:absolute;left:1.2vw;top:1.6vh;display:flex;align-items:center;gap:.4vw;padding:.45vh .7vw;border-radius:8px;background:rgba(10,21,36,.7);color:#fff;font:700 clamp(9px,1.7vh,17px)/1 "Barlow Condensed",sans-serif;letter-spacing:.1em}
 .lvlive i{width:1vh;height:1vh;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:lvblink 2s ease-in-out infinite}@keyframes lvblink{50%{opacity:.35}}
@@ -709,13 +709,8 @@ body.wall.cq:not(.portrait) .ptrack{right:calc(2.6vw + 23vh)}body.wall.os.cq:not
 .ptrack.go .pout .roll{animation:rollOut var(--dur,18s) linear forwards}@keyframes rollOut{0%,86%{transform:translateY(0)}90%,99%{transform:translateY(-22px)}100%{transform:translateY(0)}}
 .ptrack .pin svg,.ptrack .pout svg{overflow:hidden}
 .ptrack.go .pin .bus{animation:busIn var(--dur,18s) ease-in-out forwards}@keyframes busIn{0%{transform:translateX(-110%)}6%,13%{transform:translateX(0)}20%,100%{transform:translateX(-120%)}}
-/* slow TV boxes: no see-through blur (it is worked out again for every frame of the moving background) */
-body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}body.lite .lvcam #lvBg{filter:brightness(.55)}
-/* moving between hills: the last hill's picture and panels step back until the new hill is in */
-body.switching .gl #cam,body.switching .lvcam canvas{opacity:0!important;transition-duration:.12s}body.switching #stats,body.switching #lifts,body.switching .chart,body.switching #evcard,body.switching #fcMini,body.switching .ring,body.switching #lvWhen,body.switching #lvName,body.switching #lvDots,body.switching .plq{opacity:.25!important}body.switching .ytcam{visibility:hidden}
-.sgver{display:block;padding:6px 12px 2px;font-size:13px;line-height:1.4;opacity:.75;max-width:270px;white-space:pre-line}
 body.cam-off #lvImg,body.cam-off #lvBg,body.cam-off #cam{visibility:hidden}
-body.cam-off #lvName,body.cam-wait .lvoff small,body.cam-wait .lvlive,body.cam-none .lvoff small,body.cam-none .lvlive,body.cam-none .lvarr,body.cam-none #lvDots,body.cam-none #lvName{display:none}
+body.cam-none .lvoff small,body.cam-none .lvlive,body.cam-none .lvarr,body.cam-none #lvDots,body.cam-none #lvName{display:none}
 .lvoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;color:#dfe9f5;font:600 3.2vh 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em;text-align:center;z-index:2;background:radial-gradient(circle,#13253c,#0a1524)}.lvoff[hidden]{display:none}.lvoff small{font-size:2vh;font-weight:400;opacity:.7}
 .setup{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;overflow-y:auto;display:flex;padding:20px;background:linear-gradient(170deg,#0b1a2e,#12304f 60%,#0a1524);color:#eaf3fb}
 .setup[hidden],.setup [hidden]{display:none!important}
@@ -772,7 +767,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <main>
   <section class="stage" id="stage" aria-live="polite">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span class="mhhome" id="mHome">Home mountain</span><button class="wv" id="mHomeEvery">Back home: off</button><button class="wv" id="mCamsTick" hidden>Tick only webcam hills</button><span>Tick the hills to cycle through. Press the house to make one the home mountain.</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mShortcut" hidden>Save a shortcut</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div><span class="sgver" id="sgVer"></span></div></div>
+    <div class="sgmenu" id="sgmenu"><button class="mbtn" id="menuBtn" aria-label="Options" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 20 16" aria-hidden="true"><rect y="1" width="20" height="1.5" rx=".75"/><rect y="7.25" width="20" height="1.5" rx=".75"/><rect y="13.5" width="20" height="1.5" rx=".75"/></svg></button><a class="wlink" href="https://snowglasstv.com" target="_blank" rel="noopener" title="Snowglass"><img class="wlogo" src="img/snowglasstv-logo.png" alt="Snowglass"></a><div class="mpop" id="menuPop" hidden><b>Options</b><button class="wv" id="mRemote" hidden>Phone remote</button><button class="wv" id="wLayout">Layout: Classic View</button><button class="wv" id="mHills">Hills to cycle</button><div class="moff mhills" id="mHillsBox" hidden><span class="mhhome" id="mHome">Home mountain</span><button class="wv" id="mHomeEvery">Back home: off</button><button class="wv" id="mCamsTick" hidden>Tick only webcam hills</button><span>Tick the hills to cycle through. Press the house to make one the home mountain.</span><div id="mHillsList"></div><button class="wv" id="mHillsDone">Done</button></div><button class="wv" id="mEvents" hidden>All events</button><button class="wv" id="mShortcut" hidden>Save a shortcut</button><button class="wv" id="mOff" hidden>Turn off for 7 days</button><div class="moff" id="mOffAsk" hidden><span>Turn Snowglass off for 7 days? The TV goes back to normal. Open Snowglass from Apps to turn it back on sooner.</span><button class="wv" id="mOffNo">Cancel</button><button class="wv" id="mOffYes">Yes, turn it off</button></div></div></div>
     <div class="sgclock" id="sgClock" aria-label="Current time"></div>
     <div class="alertbar" id="alertbar" role="alert" hidden></div>
     <div class="camcap"><button id="camPrev" aria-label="Previous webcam">‹</button><span id="camName"></span><button id="camNext" aria-label="Next webcam">›</button><span class="dots" id="gDots"></span></div>
@@ -784,7 +779,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
         <div><div class="hrow"><button class="harr" id="hillPrev" aria-label="Previous mountain">‹</button><h1 class="hill" id="hName">Loading snow report…</h1><button class="harr" id="hillNext" aria-label="Next mountain">›</button></div><div class="sub" id="hSub">Fetching conditions for BC and Alberta hills</div><div class="fcl" id="fcLine"></div></div>
       </div>
       <div class="mid">
-        <div class="globe" id="globe" title="Click to shake" data-knav><div class="gl"><canvas id="cam" role="img"></canvas><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
+        <div class="globe" id="globe" title="Click to shake" data-knav><div class="gl"><img id="cam" alt=""><canvas id="gsnow" aria-hidden="true"></canvas><i class="mound"></i><i class="shine"></i><span class="camtime" id="camTime"></span></div><img class="gimg" src="img/globe.png" alt="" onerror="this.closest('.globe').classList.add('nogl');this.remove()"><div class="gbase"><div class="plq"><small id="gTop"></small><b id="gName"></b><span id="gNew"></span></div></div><button class="gnav" id="gPrev" aria-label="Previous webcam">◀</button><button class="gnav" id="gNext" aria-label="Next webcam">▶</button><span class="gdots" id="gDots2"></span></div>
         <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="rgba(8,16,24,.35)" stroke="rgba(255,255,255,.22)" stroke-width="7"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#8fd8ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 999"/></svg>
           <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
         <div class="stats" id="stats"></div>
@@ -793,12 +788,12 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
-      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><canvas id="lvBg" aria-hidden="true"></canvas><canvas id="lvImg" role="img"></canvas><span class="lvoff" id="lvOff" hidden>Webcam offline right now<small>back soon</small></span><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
+      <div class="lvpill" id="lvPill"></div><div class="lvtv" id="lvTv" aria-hidden="true"><i class="tva"></i><i class="tvb"></i><div class="tvp"><i class="tvk"></i><i class="tvk k2"></i><span class="tvs"><i></i><i></i></span><i class="tvg"></i></div><i class="tvl"></i><i class="tvl r"></i></div><div class="lvcam" id="lvCam" data-knav><i class="crt"></i><img id="lvBg" alt="" aria-hidden="true"><img id="lvImg" alt=""><span class="lvoff" id="lvOff" hidden>Webcam offline right now<small>back soon</small></span><span class="lvlive"><i></i>LIVE</span><span class="lvcur" id="lvCur"></span><button class="lvarr" id="lvPrev" aria-label="Previous webcam">‹</button><button class="lvarr" id="lvNext" aria-label="Next webcam">›</button><span class="lvdots" id="lvDots"></span><span class="lvtx lvname" id="lvName"></span><span class="lvtx lvwhen" id="lvWhen"></span></div><div class="lvcol" id="lvCol"><div class="lvc lvc1" id="lvC1"></div><div class="lvc2" id="lvC2"></div></div>
     </div>
   </section>
   <a class="obrand" id="brand" hidden target="_blank" rel="noopener"><img class="bqr" id="brandQr" alt="" hidden><span class="bl"><img id="brandLogo" alt=""><em id="brandQrLab" hidden></em></span></a>
   <div class="evview" id="evView" hidden><div class="evp"><div class="evph"><button class="wv evback" id="evBack" hidden>‹ All events</button><b id="evvTitle">Events</b><button class="wv" id="evClose">Close</button></div><div class="evlistall" id="evList"></div><div class="evdet" id="evDet" hidden></div></div></div><div class="cornerqr" id="cornerQr" hidden><img id="cqImg" alt="QR code for the phone remote"><span>Phone<br>remote</span></div><div class="remoteqr" id="remoteQr" hidden><div class="rq-in"><b>Control this screen from your phone</b><img id="rqImg" alt="QR code for the phone remote"><span>Scan with your phone camera</span><button class="rq-x" id="rqClose">Close</button></div></div><div class="mapview" id="mapview" aria-hidden="true"><img id="mapImg" alt=""><span class="maplab" id="mapLab"></span><span class="maplogos" id="mapLogos"></span><div class="ptrack mtrack" id="mtrack" aria-hidden="true"><div class="ride"><div class="rider" id="mrider"></div></div></div></div>
-  <div class="bigcam" id="bigcam" aria-hidden="true"><figure><canvas id="bigImg" role="img"></canvas><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
+  <div class="bigcam" id="bigcam" aria-hidden="true"><figure><img id="bigImg" alt=""><figcaption><b id="bigName"></b><span id="bigTime"></span></figcaption><i></i></figure></div>
   <aside>
     <div class="ah"><h2>Hills</h2>
       <div class="seg" role="group" aria-label="Sort"><button data-sort="new" aria-pressed="true">Most new</button><button data-sort="az" aria-pressed="false">A–Z</button></div>
@@ -811,7 +806,6 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 <script>
 {
 const START_MODE = 'wallpaper';
-const SG_BUILD='dev'; // the publish job (.github/workflows/site.yml) writes the date and time of the last change here
 const HILLS = [
  ['whistler','Whistler Blackcomb','BC','Coast Mountains',50.068,-122.948,1850],
  ['cypress','Cypress Mountain','BC','North Shore',49.396,-123.204,1200],
@@ -1196,41 +1190,16 @@ const ytCam={id:null,since:0,boxes:[],
     Object.assign(b.style,{display:'',left:img.offsetLeft+'px',top:img.offsetTop+'px',width:W+'px',height:H+'px',borderRadius:cs.borderRadius,opacity:cs.opacity});
     Object.assign(f.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:(H-h)/2+'px'})}}};
 setInterval(()=>ytCam.place(),500);addEventListener('resize',()=>ytCam.place());
-// slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
-const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
-if(LITE)document.body.classList.add('lite');
-// Webcam pictures. Some are 4K (about 33 MB each once opened), and keeping them as page images filled a TV box's memory
-// after a few hills. So one picture is opened at a time, copied at screen size into the canvases that show it, and let go.
-// cancel() drops a picture that is still loading (the viewer moved on).
-const camPic={im:null,max:LITE?1280:2560,
-  cancel(){const i=this.im;this.im=null;if(i){i.onload=i.onerror=null;i.src=''}},
-  load(src,ok,bad){this.cancel();const i=this.im=new Image(),mine=()=>this.im===i,end=()=>{this.im=null;i.onload=i.onerror=null;i.src=''};i.decoding='async';
-    i.onerror=()=>{if(mine()){this.im=null;bad()}};
-    i.onload=()=>{if(!mine())return;const k=Math.min(1,this.max/i.naturalWidth),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round(i.naturalHeight*k));
-      const use=(p,free)=>{if(!mine()){free&&p.close();return}ok(p,w,h,()=>{free&&p.close();if(mine())end()})};
-      if(window.createImageBitmap)createImageBitmap(i,{resizeWidth:w,resizeHeight:h,resizeQuality:'medium'}).then(b=>use(b,true),()=>use(i,false));else use(i,false)};
-    i.src=src},
-  draw(c,p,w,h){if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const g=c.getContext('2d');g.clearRect(0,0,w,h);g.drawImage(p,0,0,w,h)}};
-const camOff={fail:{},set(on,none){const B=document.body.classList;B.remove('cam-wait');B.toggle('cam-off',on);B.toggle('cam-none',!!(on&&none));const o=document.getElementById('lvOff');if(o){o.hidden=!on;o.firstChild.textContent=none?'No webcam for this hill yet':'Webcam offline right now'}}};
-// the webcam's name, dots and place in the list always belong to the picture on screen: set when a picture is painted, never before
-const camK=c=>((state.camI%c.list.length)+c.list.length)%c.list.length;
-function camLabel(c,k){state.camShown=k;const n=c&&c.list[k]?c.list[k][1]:'';$('#camName').textContent=n?c.name+' webcam: '+n:'';$('#gTop').textContent=c?c.name.toUpperCase()+(n?' · '+n.toUpperCase():''):'';$('#gName').textContent=n?n.toUpperCase():'LOADING…';
-  $('#gDots').innerHTML=$('#gDots2').innerHTML=c&&c.list.length>1&&c.list.length<=14?c.list.map((_,i)=>`<i${i===k?' class="on"':''}></i>`).join(''):'';plaqueLine();if(typeof layout!=='undefined')layout.sync()}
-// a new hill: take the last hill's picture, name and time off the screen at once, so they can't sit under the new hill's name
-function camBlank(id){camPic.cancel();ytCam.set(null);for(const q of['#cam','#lvImg','#lvBg']){const x=$(q);x.width=x.height=1;x.removeAttribute('aria-label')}
-  const d=$('#cam').dataset;d.src='';delete d.have;delete d.err;$('#camTime').textContent='';camOff.set(false);const c=CAMS[id];
-  if(c&&state.view==='cam'){document.body.classList.add('cam-wait');const o=$('#lvOff');o.hidden=false;o.firstChild.textContent='Loading webcam…'}camLabel(c,-1)}
+const camOff={fail:{},set(on,none){const B=document.body.classList;B.toggle('cam-off',on);B.toggle('cam-none',!!(on&&none));const o=document.getElementById('lvOff');if(o){o.hidden=!on;o.firstChild.textContent=none?'No webcam for this hill yet':'Webcam offline right now'}}};
 function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stage').classList.toggle('camview',on);$('#camBtn').hidden=!c;$('#camBtn').setAttribute('aria-pressed',on);$('#wView').hidden=!c;$('#wView').textContent=on?'Show painted view':'Show webcam view';
-  if(!on){camPic.cancel();$('#cam').dataset.src='';camOff.set(!c,!c);ytCam.set(null);return}const at=camK(c),it=c.list[at],src=camUrl(c,it[0])+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
-  if($('#cam').dataset.src!==src){const img=$('#cam'),show=[img,$('#lvImg'),$('#lvBg')],alt=c.name+' webcam, '+it[1];img.dataset.src=src;
-    // the next picture is loaded and shrunk off-screen, then fades in, so the globe never flashes empty
-    camPic.load(src,(p,w,h,done)=>{camOff.set(false);show.forEach(x=>x.style.opacity=0);setTimeout(()=>{
-        if(img.dataset.src===src){for(const x of[img,$('#lvImg')]){camPic.draw(x,p,w,h);x.setAttribute('aria-label',alt)}camPic.draw($('#lvBg'),p,64,Math.max(1,Math.round(64*h/w)));img.dataset.have=src;camLabel(c,at);img.dispatchEvent(new Event('load'))}
-        show.forEach(x=>x.style.opacity='');done()},220)},
-      ()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=camUrl(c,x[0]);return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){state.camI++;camRender();return}camOff.set(true);img.dispatchEvent(new Event('error'))})}
-  ytCam.set(/^yt:/.test(it[0])?it[0].slice(3):null);if(/^yt:/.test(it[0]))camLabel(c,at);
+  if(!on){camOff.set(!c,!c);ytCam.set(null);return}const it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length],src=camUrl(c,it[0])+(it[0].includes('?')?'&':'?')+'t='+Math.floor(Date.now()/300000);
+  if($('#cam').dataset.src!==src){const img=$('#cam'),alt=c.name+' webcam, '+it[1];img.dataset.src=src;
+    // load the next still off-screen, then fade it in so the globe never flashes empty
+    const pre=new Image();pre.onload=()=>{if(img.dataset.src!==src)return;img.style.opacity=0;setTimeout(()=>{if(img.dataset.src!==src)return;img.src=src;img.alt=alt;img.style.opacity=''},220)};pre.onerror=()=>{if(img.dataset.src!==src)return;camOff.fail[src]=Date.now();const ok=c.list.some(x=>{const u=camUrl(c,x[0]);return !Object.keys(camOff.fail).some(k=>k.startsWith(u)&&Date.now()-camOff.fail[k]<240000)});if(ok&&c.list.length>1){state.camI++;camRender();return}camOff.set(true);img.src=src};pre.onload=(f=>()=>{if(img.dataset.src===src)camOff.set(false);f()})(pre.onload);pre.src=src}ytCam.set(/^yt:/.test(it[0])?it[0].slice(3):null);$('#camName').textContent=c.name+' webcam: '+it[1];
+  $('#gTop').textContent=c.name.toUpperCase()+' · '+it[1].toUpperCase();$('#gName').textContent=it[1].toUpperCase();
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
-  const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');plaqueLine();globe.start()}
+  const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');plaqueLine();
+  $('#gDots').innerHTML=$('#gDots2').innerHTML=c.list.length>1&&c.list.length<=14?c.list.map((_,k)=>`<i${k===((state.camI%c.list.length)+c.list.length)%c.list.length?' class="on"':''}></i>`).join(''):'';globe.start()}
 function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=RESORT_SRC[h.id];
   if(!src){el.hidden=true;$('#fcLine').textContent='';$('#fcMini').innerHTML='';return}
   el.hidden=false;
@@ -1247,6 +1216,8 @@ function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=R
   const p0=f.periods[0];$('#fcLine').textContent=`${p0.name}: ${p0.sky}${p0.snow?' · '+p0.snow:''}`}
 
 // ---------- snow globe (webcam inside, live conditions animated) ----------
+// slow TV boxes and small Android devices: fewer flakes, 30 frames a second, no high-res canvas (or ?lite=1 / ?lite=0)
+const LITE=qs.get('lite')?qs.get('lite')==='1':((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2);
 const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,shake=0,k={snow:0,rain:0,ice:false,fog:false,wind:0,frost:0};
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function size(){const r=c.getBoundingClientRect();W=r.width;c.width=W*1.5;c.height=W*1.5;g.setTransform(1.5,0,0,1.5,0,0)}
@@ -1260,11 +1231,8 @@ const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,sh
     const lab=[rate>0?'Snowing':'',k.ice?'Freezing rain':k.rain?'Rain':'',k.fog?'Fog':'',Math.abs(k.wind)>30?'Windy':'',k.frost>.3?'Bitter cold':''].filter(Boolean);
     window.sgCondLab=lab;plaqueLine();
   }
-  let last=0;
-  function tick(t){if(!W)size();
-    // not on screen (BigCams and Retro TV hide the globe): stop; the ResizeObserver below starts it again when it shows
-    if(!W||!$('#stage').classList.contains('camview')||document.hidden){raf=0;return}
-    if(LITE&&t-last<31){raf=requestAnimationFrame(tick);return}last=t;g.clearRect(0,0,W,W);const drift=k.wind*.012,gust=1+Math.sin(t/1400)*.35;
+  function tick(t){if(!$('#stage').classList.contains('camview')||document.hidden){raf=0;return}
+    if(!W)size();g.clearRect(0,0,W,W);const drift=k.wind*.012,gust=1+Math.sin(t/1400)*.35;
     if(false&&k.fog){for(let i=0;i<3;i++){const y=W*(.35+i*.2)+Math.sin(t/3000+i)*8,xo=((t/(60+i*25))%(W*2))-W;const fg=g.createRadialGradient(W/2+xo*.3,y,0,W/2+xo*.3,y,W*.7);fg.addColorStop(0,'rgba(235,240,245,.38)');fg.addColorStop(1,'rgba(235,240,245,0)');g.fillStyle=fg;g.fillRect(0,0,W,W)}}
     for(const p of P){
       if(shake>0&&p.kind==='snow'){p.vx+=(Math.random()-.5)*.9;p.vy-=Math.random()*.5}
@@ -1276,7 +1244,7 @@ const globe=(()=>{const c=$('#gsnow'),g=c.getContext('2d');let W=0,P=[],raf=0,sh
       g.strokeStyle=`rgba(255,255,255,${a*.8})`;g.lineWidth=.8;const R=rand(3);for(let i=0;i<26;i++){const ang=R()*Math.PI*2,r0=W*.5,len=W*(.04+R()*.07),cx=W/2+Math.cos(ang)*r0,cy=W/2+Math.sin(ang)*r0;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx-Math.cos(ang)*len,cy-Math.sin(ang)*len);g.stroke()}}
     shake=Math.max(0,shake-1);raf=reduce?0:requestAnimationFrame(tick)}
   function rand(seed){let s=seed;return()=>((s=Math.imul(s^s>>>15,2246822507)+0x6d2b79f5|0)>>>0)/4294967296}
-  const ro=new ResizeObserver(()=>{W=0;if(!raf)raf=requestAnimationFrame(tick)});ro.observe(c);
+  const ro=new ResizeObserver(()=>{W=0});ro.observe(c);
   return{set,start(){if(!raf)raf=requestAnimationFrame(tick)},shake(){shake=45;for(const p of P)if(p.kind==='snow'&&p.y>W*.6)p.y=W*(.5+Math.random()*.3)}};
 })();
 
@@ -1299,22 +1267,19 @@ const ICON={temp:'<path d="M12 3a2 2 0 0 0-2 2v8.3a4 4 0 1 0 4 0V5a2 2 0 0 0-2-2
   flake:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',cal:'<path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11.3 2A3 3 0 0 1 18 18z"/><path d="M9 21l1-2M13 21l1-2"/>',
   mtn:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5L9 8l1.6 2.4"/>',lift:'<path d="M2 5l20 4M12 7v5"/><path d="M8 12h8v4H8zM8 16v3M16 16v3"/>',fl:'<path d="M2 12h20M5 9l2-3 2 3M15 9l2-3 2 3"/><path d="M12 15v5"/>'};
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]||''}</svg>`;
-function hillHead(h){
-  {const hn=$('#hName'),CU=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),HL=CU&&(window.SG_CUSTOMER||{}).hillLogos,lg=START_MODE==='wallpaper'&&HL&&HL[h.id];hn.textContent=h.name;hn.classList.toggle('haslogo',!!lg);
-   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(window.SG_RES||(f=>'customers/'+CU+'/'+f))(lg);hn.textContent='';hn.append(im)}
-   else if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;hn.append(pv)}}
-}
 function render(){
   const d=state.data?.hills||{};
   document.querySelectorAll('[data-reg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.reg===state.reg));
   document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sort===state.sort));
-  if(START_MODE!=='wallpaper')$('#list').innerHTML=hillsShown().map(h=>{const x=d[h.id];const fav=state.favs.includes(h.id);
+  $('#list').innerHTML=hillsShown().map(h=>{const x=d[h.id];const fav=state.favs.includes(h.id);
     return `<div class="row" role="option" tabindex="0" data-id="${h.id}" aria-current="${h.id===state.sel}" aria-selected="${h.id===state.sel}">
       <button class="star" data-fav="${h.id}" aria-pressed="${fav}" aria-label="Favourite ${esc(h.name)}">${fav?'★':'☆'}</button>
       <div class="nm">${esc(h.name)}<small>${esc(h.area)}, ${h.reg}</small></div>
       <div class="cm num">${x?cm(new24Of(h.id))+'<small style="font-size:14px"> cm</small>':'–'}</div><div class="tp num">${x?f0(x.temp)+'°':''}</div></div>`}).join('');
   const h=HILLS.find(h=>h.id===state.sel);let x=d[h.id];{const R0=resort[h.id];if(!x&&fresh(R0)&&R0.report&&R0.report.n24!=null)x=fromReport(R0.report)}
-  hillHead(h);$('#wName').textContent=h.name;
+  {const hn=$('#hName'),CU=(qs.get('c')||'').toLowerCase().replace(/[^a-z0-9-]/g,''),HL=CU&&(window.SG_CUSTOMER||{}).hillLogos,lg=START_MODE==='wallpaper'&&HL&&HL[h.id];hn.textContent=h.name;hn.classList.toggle('haslogo',!!lg);
+   if(lg){const im=new Image();im.className='hlogo';im.alt=h.name;im.src=(window.SG_RES||(f=>'customers/'+CU+'/'+f))(lg);hn.textContent='';hn.append(im)}
+   else if(START_MODE==='wallpaper'&&h.reg){const pv=document.createElement('span');pv.className='prov';pv.textContent=' '+h.reg;hn.append(pv)}}$('#wName').textContent=h.name;
   camRender();fcRender(h);liftRender(h);alertRender(h);fitGlobe();if(['portrait','show-events','lay-live'].some(c=>document.body.classList.contains(c)))events.show();
   if(!x){document.querySelector('.ring').classList.add('zero');$('#hSub').textContent=h.area+', '+(h.reg==='BC'?'British Columbia':'Alberta');scene.set(null,h);return}
   const RR=resort[h.id],rp=fresh(RR)&&RR.report&&RR.report.n24!=null?RR.report:null;
@@ -1342,13 +1307,7 @@ function render(){
   {const sx=rp&&(/obscur|fog|cloud/i.test(rp.skies||'')&&/limited|poor|low/i.test(rp.vis||''))?{...x,fog:true}:x;scene.set(sx,h);if(CAMS[h.id])globe.set(sx);}
   if(START_MODE==='wallpaper')layout.fill();
 }
-let selWait=0;
-function select(id){if(id!==state.sel)camBlank(id);if(typeof camIdx!=='undefined'){camIdx[state.sel]=state.camI;state.camI=camIdx[id]||0}else state.camI=0;state.sel=id;store.set('sel',id);
-  if(START_MODE!=='wallpaper'||document.documentElement.classList.contains('boot')){render();return}
-  // Move at once (name and logo only) and drop whatever the last hill was still loading. The new hill's pictures, panels and
-  // scene come once the viewer has stopped for a moment, so skipping past several hills loads only the last one.
-  document.body.classList.add('switching');hillHead(HILLS.find(h=>h.id===id));
-  clearTimeout(selWait);selWait=setTimeout(()=>{selWait=0;render();document.body.classList.remove('switching');camTimer.restart()},350)}
+function select(id){if(typeof camIdx!=='undefined'){camIdx[state.sel]=state.camI;state.camI=camIdx[id]||0}else state.camI=0;state.sel=id;store.set('sel',id);render()}
 function setView(v){state.view=v;store.set('view',v);render()}
 
 // ---------- scene ----------
@@ -1558,8 +1517,8 @@ let wake=null;async function glance(on){document.body.classList.toggle('glance',
   try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request('screen');else if(wake){wake.release();wake=null}}catch(e){}
   setTimeout(()=>dispatchEvent(new Event('resize')),50)}
 // tap the globe (or OK on a TV remote): shake it and show the cam big for 5 seconds
-const bigcam={t:0,open(){const img=$('#cam');if(!img.dataset.src||img.dataset.have!==img.dataset.src)return;const c=CAMS[state.sel],it=c.list[state.camShown]||c.list[camK(c)];
-  camPic.draw($('#bigImg'),img,img.width,img.height);$('#bigImg').setAttribute('aria-label',img.getAttribute('aria-label')||'');$('#bigName').textContent=c.name+' · '+it[1];$('#bigTime').textContent=$('#camTime').textContent;
+const bigcam={t:0,open(){const img=$('#cam');if(!img.dataset.src||!img.naturalWidth)return;const c=CAMS[state.sel],it=c.list[((state.camI%c.list.length)+c.list.length)%c.list.length];
+  $('#bigImg').src=img.currentSrc||img.src;$('#bigImg').alt=img.alt;$('#bigName').textContent=c.name+' · '+it[1];$('#bigTime').textContent=$('#camTime').textContent;
   const el=$('#bigcam');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.setAttribute('aria-hidden','false');camTimer.restart();if(START_MODE==='wallpaper'&&tour.on)tour.start();
   clearTimeout(this.t);this.t=setTimeout(()=>this.close(),5000)},
   close(){clearTimeout(this.t);$('#bigcam').classList.remove('on');$('#bigcam').setAttribute('aria-hidden','true')},get on(){return $('#bigcam').classList.contains('on')}};
@@ -1575,7 +1534,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#globe')&&!e.target.c
   if(t.id==='wView')setView(state.view==='cam'?'scene':'cam');
   if(t.id==='cycle')cyc(!state.cycling);if(t.id==='glance')glance(true);if(t.id==='exit')glance(false);if(t.id==='refresh')load(true)});
 $('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id)select(e.target.dataset.id)});
-$('#cam').addEventListener('error',()=>{if(state.view==='cam'){note('That webcam is not loading. Trying the next one.');const was=$('#cam').dataset.src;setTimeout(()=>{if($('#cam').dataset.src!==was)return;state.camI++;camRender()},3000)}});
+$('#cam').addEventListener('error',()=>{if(state.view==='cam'){note('That webcam is not loading. Trying the next one.');setTimeout(()=>{state.camI++;camRender()},3000)}});
 $('#every').addEventListener('change',()=>{if(state.cycling)cyc(true)});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
   if(bigcam.on){bigcam.close();e.preventDefault();return}
@@ -1620,7 +1579,7 @@ const hillPick={all:()=>camsOnly()?camHills():[...camHills(),...HILLS.map(h=>h.i
     r.append(b,hb);box.append(r)}
     const ct=$('#mCamsTick');if(ct)ct.hidden=camsOnly()||this.all().every(id=>CAMS[id]);
     if(!camsOnly()&&!$('#mHillsBox .mhnote')){const n=document.createElement('span');n.className='mhnote';n.innerHTML=this.cam.replace('<svg','<svg style="width:1.2em;fill:#8fd3ff;vertical-align:-.15em"')+' = has webcams';box.after(n)}this.homeLabel()},
-  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut','#sgVer'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
+  open(on){const box=$('#mHillsBox');box.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});
     if(on){this.list();menu.open(true);setTimeout(()=>knav.set($('#mHillsList button')),30)}},
   toggle(id){const A=this.all();let L=A.filter(x=>TOUR.includes(x));if(L.includes(id)){if(L.length<2)return;L=L.filter(x=>x!==id)}else L=A.filter(x=>x===id||L.includes(x));
     this.setTicks(L);const b=$('#mHillsList [data-hill="'+id+'"]');if(b)knav.set(b)},
@@ -1644,7 +1603,7 @@ function welcome(C,F){const w=$('#welcome');if(!w||w.hidden)return;const quiet=w
   $('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+(C.logo?'':' '+(C.name||''));if(C.logo){const lg=$('#wcLogo');lg.alt=C.name||'';let tried=0;/* logo didn't load: try the copy in the repo, then show the owner's name */lg.onerror=()=>{if(!tried++&&CUST){lg.src='customers/'+CUST+'/'+String(C.logo).split('/').pop();return}lg.removeAttribute('src');$('#wcText').textContent=(typeof C.welcome==='string'?C.welcome:'Welcome to')+' '+(C.name||'')};lg.src=F(C.logo)}
   // stay up until the scene is painted (background art drawn a few frames, report rendered, webcam picture loaded), then fade; give up waiting after 25 s more
   const left=quiet?300:Math.max(1500,(+C.welcomeSeconds||10)*1000-performance.now()),t0=performance.now()+left;
-  const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||cam.dataset.have||cam.dataset.err)};
+  const ready=()=>{const cam=$('#cam'),cs=cam&&cam.dataset.src;return (window.SG_SCENE_OK||0)>20&&$('#stats')&&$('#stats').children.length>0&&(!cs||(cam.complete&&cam.naturalWidth>0)||cam.dataset.err)};
   const go=()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{w.classList.add('out');setTimeout(()=>w.hidden=true,1300)}))};
   const chk=()=>{if(ready()||performance.now()-t0>25000)go();else setTimeout(chk,250)};setTimeout(chk,left)}
 // phone remote: the options menu shows a QR code; the phone page (remote.html) sends commands through ntfy.sh, a free
@@ -1748,12 +1707,8 @@ function custLoad(src,base,fallback){const sc=document.createElement('script');s
       adSetup(C);camTimer.restart();trailMap.start();events.start();swap.start();applyLook();layout.set(layout.want());let hh=!qs.get('hill')&&(store.get('home',null)?hillPick.home():C.hill||TOUR[0]);if(hh&&camsOnly()&&!(CAMS[hh]&&hillPool().includes(hh)))hh=hillPool()[0];if(hh&&hh!==state.sel&&HILLS.some(h=>h.id===hh))select(hh);else render()}};
   document.head.append(sc)}
 // "Turn off for 7 days" (only inside the Snowglass TV app): asks first, then the app steps aside until then
-const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut','#sgVer'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
+const offMenu={ask(on){const a=$('#mOffAsk');if(!a)return;a.hidden=!on;['#mRemote','#wView','#wTour','#wLayout','#mOff','#mEvents','#mHills','#mShortcut'].forEach(q=>{const e=$(q);if(e)e.style.display=on?'none':''});if(on){menu.open(true);setTimeout(()=>knav.set($('#mOffNo')),30)}}};
 if(window.SnowglassApp&&START_MODE==='wallpaper'){$('#mOff').hidden=false}
-// Version line at the bottom of the menu: when this page was last changed, the TV app's own version, and whether the app had to
-// restart the page after a crash (app 2.9 and later keep count)
-function verLine(){const A=window.SnowglassApp;let t='Version '+SG_BUILD;if(A){let i={};try{i=JSON.parse(A.info())}catch(e){}t+='\nApp '+(i.app||'2.8 or older');if(i.crashes)t+='\nPage restarted: '+i.crashes+(i.crashes===1?' time':' times')+', last '+new Date(i.last).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(i.memory?' (out of memory)':'')}$('#sgVer').textContent=t}
-verLine();$('#menuBtn').addEventListener('click',verLine);
 addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#mOff,#mOffYes,#mOffNo');if(!t)return;e.stopImmediatePropagation();
   if(t.id==='mOff'){offMenu.ask(true);return}
   if(t.id==='mOffNo'){offMenu.ask(false);menu.open(false);return}
@@ -1780,11 +1735,12 @@ const layout={cur:'classic',slots:[], // default layout (no ?layout=, menu choic
     let fit=R.filter(e=>e.getBoundingClientRect().bottom<=lb+1).length;fit=Math.max(cols,fit-fit%cols);
     if(R.length<=fit){this.pg=0;return}const pages=Math.ceil(R.length/fit);this.pg=((this.pg||0)+(adv?1:0))%pages;const a=this.pg*fit;
     const show=()=>R.forEach((e,k)=>e.style.display=k>=a&&k<a+fit?'':'none');if(!adv){show();return}R.forEach((e,k)=>{if(k>=fit)e.style.display='none'});g.style.opacity=0;setTimeout(()=>{show();g.style.opacity=1},400)},
-  sync(){if(this.cur!=='live')return;
+  sync(){if(this.cur!=='live')return;const cam=$('#cam'),img=$('#lvImg'),u=cam&&cam.dataset.src;
+    if(u&&img.dataset.src!==u){const pre=new Image();pre.onload=()=>{img.style.opacity=0;setTimeout(()=>{img.src=u;img.dataset.src=u;$('#lvBg').src=u;img.style.opacity=1},300)};pre.src=cam.src||u}
     const name=($('#gName')||{}).textContent||'',when=($('#camTime')||{}).textContent||'';$('#lvPill').innerHTML='';
     const t=document.querySelector('#stats .stat b'),n=($('#hNew')&&$('#hNew').firstChild&&$('#hNew').firstChild.textContent||'').trim();
     $('#lvCur').textContent='';const rg=document.querySelector('#lvC1 .ring');const nr=!!rg&&rg.classList.contains('zero'),lb=$('#lifts');$('#lvC1').classList.toggle('nr',nr);$('#lvC1').classList.toggle('st',nr&&(!lb||lb.hidden||!lb.querySelector('.lb')));
-    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=state.camShown;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}else if(!c){$('#lvName').textContent='';if(d)d.innerHTML=''}}};
+    const d=$('#lvDots'),c=CAMS[state.sel];if(d&&c){const k=((state.camI%c.list.length)+c.list.length)%c.list.length;const lc=(window.SG_CUSTOMER||{}).camsLabelled,lab=lc&&typeof lc==='object'&&state.sel in lc?!!lc[state.sel]:!!c.labelled;$('#lvName').textContent=lab?'':(c.list[k]||[])[1]||'';$('#lvWhen').textContent=when;d.innerHTML=c.list.map((_,i)=>'<i'+(i===k?' class="on"':'')+'></i>').join('')}else if(!c){$('#lvName').textContent='';if(d)d.innerHTML=''}}};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#wLayout,#lvPrev,#lvNext');if(!t)return;
   if(t.id==='wLayout'){const n=({classic:'live',live:'retro',retro:'classic'})[layout.name||'classic'];store.set('layout',n);layout.set(n)}
   else{state.camI+=t.id==='lvNext'?1:-1;camRender();if(typeof camTimer!=='undefined')camTimer.restart();setTimeout(()=>layout.sync(),50)}});
@@ -1792,7 +1748,7 @@ window.SG_LAYOUT=layout;setInterval(()=>layout.sync(),1000);setInterval(()=>layo
 // startup: the UI stays hidden over the painting until the owner settings, data, fonts, painting and first webcam are in, then fades in once (max 6 s)
 (function boot(){const R=document.documentElement;if(!R.classList.contains('boot'))return;const t0=Date.now();let cust0=0;
   const tick=()=>{const now=Date.now(),cOK=!CUST||window.SG_CUST_DONE;if(cOK&&!cust0)cust0=now;const cam=$('#cam'),cs=cam&&cam.dataset.src;
-    const ok=cOK&&$('#stats')&&$('#stats').children.length>0&&(window.SG_SCENE_OK||0)>2&&(!document.fonts||document.fonts.status==='loaded')&&(state.view!=='cam'||!cs||(cam.dataset.have||now-cust0>2500));
+    const ok=cOK&&$('#stats')&&$('#stats').children.length>0&&(window.SG_SCENE_OK||0)>2&&(!document.fonts||document.fonts.status==='loaded')&&(state.view!=='cam'||!cs||(cam.complete&&(cam.naturalWidth>0||now-cust0>2500)));
     if(ok||now-t0>6000){fitGlobe();R.classList.remove('boot');R.classList.add('bootin');setTimeout(()=>{R.classList.remove('bootin');R.classList.remove('pre')},1000);return}setTimeout(tick,80)};tick()})();
 if(CUST){const t=Math.floor(Date.now()/6e4),repo=()=>custLoad('customers/'+CUST+'/config.js?'+Math.floor(t/60),'customers/'+CUST+'/');
   if(location.protocol==='https:'&&qs.get('cfg')!=='0')custLoad(SG_SITE+'api/customer.php?c='+CUST+'&t='+t,SG_SITE,repo);else repo()}
@@ -1804,7 +1760,7 @@ if(START_MODE==='wallpaper'){document.body.classList.add('glance','wall');const 
   // on a TV or tablet (served from a web address) there's no taskbar; first click/key goes full screen
   if(location.protocol!=='file:'){if(qs.get('os')!=='0')document.body.classList.add('os');document.body.style.setProperty('--tb0',qs.get('tb')!=null?qs.get('tb')+'px':'4vh');const fs=e=>{if(!$('#setup').hidden)return; /* first-visit setup needs the browser's own buttons in view */removeEventListener(e.type,fs);if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{})};addEventListener('click',fs);addEventListener('keydown',fs)}
   else if(qs.get('tb'))document.body.style.setProperty('--tb0',qs.get('tb')+'px');
-  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'),$('#sgVer'));layout.set(layout.want());setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
+  state.view=qs.get('view')||'cam';const bar=document.createElement('div');bar.className='wbar';bar.append($('#brand'));$('#stage').append(bar);$('#menuPop').append($('#wView'),$('#wTour'));layout.set(layout.want());setTimeout(()=>remote.start(),1500);tour.start();events.start();swap.start();applyLook()}
 // First visit to the web version: choose the home mountain, then offer a shortcut (desktop, phone or tablet).
 // Browsers don't let a page put a file on the desktop itself. Chrome and Edge hand over an install question
 // (beforeinstallprompt), often only after about 30 s on the page; until then, and in other browsers, show the steps.
@@ -1888,12 +1844,12 @@ function camStamp(){const el=$('#camTime'),img=$('#cam'),src=img.dataset.src,h=H
   const rec=()=>{const T=(window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.times)||{},v=T[camKey(src)];return v?new Date(v):null};
   if(src in camTimes)return show(camTimes[src]||rec());
   fetch(src,{method:'HEAD',mode:'cors',cache:'no-store'}).then(r=>{const lm=r.headers.get('last-modified');camTimes[src]=lm&&!isNaN(Date.parse(lm))?new Date(lm):null;show(camTimes[src]||rec())}).catch(()=>{camTimes[src]=null;show(rec())})}
-new MutationObserver(()=>plaqueLine()).observe($('#camTime'),{childList:true,characterData:true,subtree:true});$('#cam').addEventListener('load',camStamp);if($('#cam').dataset.have)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
+new MutationObserver(()=>plaqueLine()).observe($('#camTime'),{childList:true,characterData:true,subtree:true});$('#cam').addEventListener('load',camStamp);if($('#cam').complete&&$('#cam').naturalWidth)camStamp();$('#cam').addEventListener('error',()=>{$('#camTime').textContent=''});
 // Big White renames its cam files now and then; use the names the data job found on its webcam page
 function bwCams(){const N=window.SG_RESORT&&SG_RESORT._cams&&SG_RESORT._cams.bigwhite;if(!Array.isArray(N)||!N.length)return;const c=CAMS.bigwhite,lab={};c.list.forEach(([f,l])=>lab[f.replace(/_\d+$/,'')]=l);
   const ord=Object.keys(lab);c.list=N.map(n=>[n,lab[n.replace(/_\d+$/,'')]||n.replace(/_\d+$/,'').replace(/^./,x=>x.toUpperCase())]).sort((a,b)=>{const i=ord.indexOf(a[0].replace(/_\d+$/,'')),j=ord.indexOf(b[0].replace(/_\d+$/,''));return(i<0?99:i)-(j<0?99:j)})}
 const camTimer={t:0,restart(){clearInterval(this.t);this.t=setInterval(()=>{if(ytCam.since&&Date.now()-ytCam.since<25000)return; // give a live stream time to start playing
-  if(!selWait&&state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||+(window.SG_CUSTOMER||{}).camEvery||8):30)*1000)}};camTimer.restart();
+  if(state.view==='cam'&&CAMS[state.sel]){state.camI++;camRender()}},(START_MODE==='wallpaper'?(+qs.get('camsec')||+(window.SG_CUSTOMER||{}).camEvery||8):30)*1000)}};camTimer.restart();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.data&&Date.now()-state.data.at>20*60*1000)load()});
 // TV coming back on (or the page shown again): always the main screen, no map or big webcam left over; the next map comes a full mapEvery later
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;trailMap.hide();clearTimeout(trailMap.t);if(START_MODE==='wallpaper'&&window.SG_CUSTOMER)trailMap.start();if($('#bigcam').classList.contains('on'))bigcam.close()});

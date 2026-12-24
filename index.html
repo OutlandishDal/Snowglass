@@ -812,7 +812,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
 {
 const START_MODE = 'wallpaper';
 const SG_BUILD='dev'; // the publish job (.github/workflows/site.yml) writes the date and time of the last change here
-const HILLS = [
+const ALL_HILLS = [
  ['whistler','Whistler Blackcomb','BC','Coast Mountains',50.068,-122.948,1850],
  ['cypress','Cypress Mountain','BC','North Shore',49.396,-123.204,1200],
  ['grouse','Grouse Mountain','BC','North Shore',49.380,-123.082,1150],
@@ -838,6 +838,9 @@ const HILLS = [
  ['nakiska','Nakiska','AB','Kananaskis',50.942,-115.151,1900],
  ['castle','Castle Mountain','AB','Southwest Alberta',49.317,-114.412,1750]
 ].map(([id,name,reg,area,lat,lon,elev])=>({id,name,reg,area,lat,lon,elev}));
+// Stopgap (Dec 23, 2026): on a real TV box these hills are slow (SilverStar) or crash the page (Mt Seymour), cause not known yet.
+// They have no painted background. The TV app leaves them out until that is fixed.
+const TV_SKIP=['silverstar','seymour','revelstoke'],HILLS=window.SnowglassApp?ALL_HILLS.filter(h=>!TV_SKIP.includes(h.id)):ALL_HILLS;
 const WMO={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
 const $=s=>document.querySelector(s);
 // ?demo=1: the TV inside the demo page (snowglasstv.com/demo.php). It remembers nothing on the visitor's device.
@@ -880,7 +883,7 @@ async function load(force){
   try{const res=await fetch(url());if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now());ok=true}catch(e){}
   // the 24-hill request counts as 24 calls and can be rate-limited on shared mobile networks: retry with just the hills being shown
   if(!ok){try{const ids=new Set(START_MODE==='wallpaper'?[...TOUR,state.sel]:[state.sel]),L=HILLS.filter(h=>ids.has(h.id));const res=await fetch(url(L));if(!res.ok)throw new Error('HTTP '+res.status);useWeather(await res.json(),Date.now(),L);ok=true}catch(e){}}
-  if(!ok){const W=await localWeather();if(W&&(!state.data||new Date(W.fetched).getTime()>state.data.at)){try{useWeather(W.data,new Date(W.fetched).getTime());ok=Date.now()-state.data.at<3*3600e3}catch(e){}}}
+  if(!ok){const W=await localWeather();if(W&&(!state.data||new Date(W.fetched).getTime()>state.data.at)){try{useWeather(W.data,new Date(W.fetched).getTime(),ALL_HILLS);ok=Date.now()-state.data.at<3*3600e3}catch(e){}}}
   if(ok)note('');
   else note(state.data?'Weather service unreachable: showing data from '+new Date(state.data.at).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}):(resort[state.sel]?'':(location.protocol==='file:'?'Could not reach the weather service. Install-updater.cmd saves it locally every 15 minutes.':'Could not reach the weather service. Retrying in 30 minutes.')),true);
   render();

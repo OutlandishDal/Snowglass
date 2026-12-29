@@ -548,6 +548,12 @@ body.wall.portrait.lay-live .lvc1 .ring .src{white-space:nowrap!important;width:
 /* phones held sideways (shorter than any TV): fit the screen instead of the 560px minimum */
 @media(max-height:539px){body.wall:not(.portrait) main,body.wall:not(.portrait) .stage{min-height:0;height:100vh;height:100dvh}}
 /* phones/web: events always the last card (user, Dec 18) */
+/* where the numbers come from, in tiny print: right end of the heading row on a TV, last line of the panel on a phone */
+.wsrc{font-size:10px;line-height:1.1;letter-spacing:.03em;opacity:.7;text-align:right;grid-column:1/-1}.legend .wsrc{margin-left:auto}
+body.wall:not(.portrait) .wsrc{font-size:clamp(8px,1.2vh,13px);white-space:nowrap;pointer-events:none}
+body.wall:not(.portrait) .stats>.wsrc,body.wall:not(.portrait) .fcm>.wsrc{position:absolute;right:.2vw;bottom:100%;margin-bottom:.7vh;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+body.wall.lay-live:not(.portrait) .stats>.wsrc,body.wall.lay-live:not(.portrait) .fcm>.wsrc{bottom:auto;margin:0;top:.7vh;right:0}body.wall.lay-live:not(.portrait) .fcm>.wsrc{top:1.9vh}
+body.wall:not(.lay-live):not(.portrait) .stats>.wsrc{bottom:auto;top:100%;margin:.6vh 0 0}body.wall.portrait.lay-live .lvc2>.fcm{grid-auto-rows:auto}
 body.wall.portrait.lay-live #lvC2{display:contents!important}body.wall.portrait.lay-live #lvC2>*{margin-bottom:0!important}body.wall.portrait.lay-live #lvC2>.evcard{order:9}
 body.wall.portrait.lay-live.lay-tv .lvcam{border:12px solid #6a3d1f;border-radius:22px;box-shadow:inset 0 0 0 4px #9c9f9f,inset 0 0 18px rgba(0,0,0,.7),0 0 0 3px #4c2a13,0 10px 26px rgba(0,0,0,.6)}
 body.wall.portrait.lay-live.lay-tv .lvcam .crt{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:12px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -798,7 +804,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
           <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
         <div class="stats" id="stats"></div>
       </div>
-      <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+      <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span><small class="wsrc" id="chSrc">Source: Open-Meteo</small></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
@@ -1370,6 +1376,8 @@ function camRender(){const c=CAMS[state.sel],on=!!c&&state.view==='cam';$('#stag
     camPic.load(src,shown(src),()=>{if(standIn&&img.dataset.src===src)camPic.load(standIn,shown(standIn),failed);else failed()})}
   const n=new24Of(state.sel),R=resort[state.sel],rp=fresh(R)?R.report:null,x=state.data?.hills?.[state.sel],fog=rp&&/obscur|fog/i.test(rp.skies||'')||x&&[45,48].includes(x.code);
   const gn=$('#gNew');gn.dataset.base=['Live cam',n==null?'':cm(n)+' cm new'].filter(Boolean).join(' · ');plaqueLine();globe.start()}
+// tiny source line on the forecast, conditions and snowfall panels
+const wsrc=t=>`<small class="wsrc">Source: ${esc(t)}</small>`;
 function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=RESORT_SRC[h.id];
   if(!src){el.hidden=true;$('#fcLine').textContent='';$('#fcMini').innerHTML='';return}
   el.hidden=false;
@@ -1382,7 +1390,7 @@ function fcRender(h){const el=$('#fc'),R=resort[h.id],f=fresh(R)?R.fc:null,src=R
   if(P.length<6&&x&&x.days){const have=new Set(P.map(p=>p.name)),tz=h.reg==='AB'?'America/Edmonton':'America/Vancouver',tday=new Intl.DateTimeFormat('en-CA',{timeZone:tz}).format(new Date());
     for(const d of x.days){if(P.length>=6)break;if(d.t<=tday)continue;const nm=WD[new Date(d.t+'T12:00').getDay()],lbl=have.has('Tomorrow')&&d.t===x.days.find(q=>q.t>tday)?.t?'Tomorrow':nm;if(have.has(nm)||have.has(lbl))continue;have.add(nm);
       P.push({name:lbl,snow:d.cm>=.5?Math.round(d.cm)+' cm':null,sky:WMO[d.code]||'',hi:d.hi!=null?Math.round(d.hi):null,lo:d.lo!=null?Math.round(d.lo):null,model:1})}}
-  $('#fcMini').innerHTML=P.map(p=>`<div><b>${esc(p.name)}</b><i>${esc(p.snow?p.snow.replace(/Trace to /i,'0-'):'0 cm')}</i><span class="sk">${esc(p.sky)}</span><div class="h">${[p.hi!=null?'H '+p.hi+'°':'',p.lo!=null?'L '+p.lo+'°':''].filter(Boolean).join(' · ')}${p.wind&&/\d/.test(p.wind)?'<span class="rw"><br>Ridge '+esc(p.wind.replace(/ gusting to /,', gusts ').replace(/,? ?(in the morning|then).*$/,''))+'</span>':''}</div></div>`).join('');
+  $('#fcMini').innerHTML=P.map(p=>`<div><b>${esc(p.name)}</b><i>${esc(p.snow?p.snow.replace(/Trace to /i,'0-'):'0 cm')}</i><span class="sk">${esc(p.sky)}</span><div class="h">${[p.hi!=null?'H '+p.hi+'°':'',p.lo!=null?'L '+p.lo+'°':''].filter(Boolean).join(' · ')}${p.wind&&/\d/.test(p.wind)?'<span class="rw"><br>Ridge '+esc(p.wind.replace(/ gusting to /,', gusts ').replace(/,? ?(in the morning|then).*$/,''))+'</span>':''}</div></div>`).join('')+wsrc(P.some(p=>p.model)?src.by+' + Open-Meteo':src.by===h.name+' Resort'?src.by:src.by+' for '+h.name);
   const p0=f.periods[0];$('#fcLine').textContent=`${p0.name}: ${p0.sky}${p0.snow?' · '+p0.snow:''}`}
 
 // ---------- snow globe (webcam inside, live conditions animated) ----------
@@ -1473,7 +1481,7 @@ function render(){
   // colour code: wind over 20 / 30 / 50 km/h = yellow / orange / red; cold at or below -12 / -18 / -25 °C, and soft snow from +3 °C = yellow / orange / red; 25 cm+ of snow = green
   const lvl=(k,v)=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));if(isNaN(n))return'';if(k==='wind')return n>50?' st-r':n>30?' st-o':n>20?' st-y':'';
     if(k==='temp')return n<-10?' st-r':n<-6?' st-o':n<=-1?' st-g':n>3?' st-w':'';if(k==='flake'||k==='cal')return n>=25?' st-g':'';return''};
-  $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat${lvl(k,v)}">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('');
+  $('#stats').innerHTML=stats.map(([k,v,l,l2])=>`<div class="stat${lvl(k,v)}">${icon(k)}<b>${esc(v)}</b><span>${esc(l)}${l2?'<br>'+esc(l2):''}</span></div>`).join('')+wsrc([rp?h.name+' snow report':'',x.noModel?'':'Open-Meteo'].filter(Boolean).join(' + '));
   const days=x.days,max=Math.max(3,...days.map(q=>q.cm));
   $('#bars').innerHTML=days.map(q=>`<div class="bar ${q.today?'t':q.past?'':'f'}" title="${q.t}: ${q.cm.toFixed(1)} cm"><em>${q.cm>=0.5?Math.round(q.cm):''}</em><i style="height:${(q.cm/max*78).toFixed(1)}%"></i></div>`).join('');
   $('#days').innerHTML=days.map(q=>`<span>${q.today?'Today':new Date(q.t+'T12:00').toLocaleDateString([], {weekday:'short'}).slice(0,2)}</span>`).join('');

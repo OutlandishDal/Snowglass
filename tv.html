@@ -548,12 +548,13 @@ body.wall.portrait.lay-live .lvc1 .ring .src{white-space:nowrap!important;width:
 /* phones held sideways (shorter than any TV): fit the screen instead of the 560px minimum */
 @media(max-height:539px){body.wall:not(.portrait) main,body.wall:not(.portrait) .stage{min-height:0;height:100vh;height:100dvh}}
 /* phones/web: events always the last card (user, Dec 18) */
-/* where the numbers come from, in tiny print: right end of the heading row on a TV, last line of the panel on a phone */
-.wsrc{font-size:10px;line-height:1.1;letter-spacing:.03em;opacity:.7;text-align:right;grid-column:1/-1}.legend .wsrc{margin-left:auto}
-body.wall:not(.portrait) .wsrc{font-size:clamp(8px,1.2vh,13px);white-space:nowrap;pointer-events:none}
-body.wall:not(.portrait) .stats>.wsrc,body.wall:not(.portrait) .fcm>.wsrc{position:absolute;right:.2vw;bottom:100%;margin-bottom:.7vh;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-body.wall.lay-live:not(.portrait) .stats>.wsrc,body.wall.lay-live:not(.portrait) .fcm>.wsrc{bottom:auto;margin:0;top:.7vh;right:0}body.wall.lay-live:not(.portrait) .fcm>.wsrc{top:1.9vh}
-body.wall:not(.lay-live):not(.portrait) .stats>.wsrc{bottom:auto;top:100%;margin:.6vh 0 0}body.wall.portrait.lay-live .lvc2>.fcm{grid-auto-rows:auto}
+/* where the numbers come from, in tiny print: always the last line of its panel (user, Dec 30) */
+.wsrc{font-size:10px;line-height:1.1;letter-spacing:.03em;opacity:.7;text-align:right;grid-column:1/-1}.chart>.wsrc{display:block;margin-top:6px}.chart>.wsrc[hidden]{display:none}
+body.wall:not(.portrait) .wsrc{font-size:clamp(8px,1.2vh,13px);white-space:nowrap;pointer-events:none}body.wall:not(.portrait) .chart>.wsrc{margin-top:.6vh}
+body.wall:not(.portrait) .stats>.wsrc,body.wall:not(.portrait) .fcm>.wsrc{text-shadow:0 1px 3px rgba(0,0,0,.7)}body.wall:not(.portrait) .stats>.wsrc{position:absolute;right:.2vw;top:100%;margin-top:.5vh}
+body.wall.lay-live:not(.portrait) .stats>.wsrc,body.wall.lay-live:not(.portrait) .fcm>.wsrc{position:absolute;top:auto;margin:0;right:0;bottom:0}body.wall.lay-live:not(.portrait) .fcm>.wsrc{bottom:.9vh}
+body.wall.lay-live:not(.portrait) .lvc1 .stats{padding-bottom:2vh}body.wall.lay-live:not(.portrait) .lvc2>.fcm{padding-bottom:3vh!important}
+body.wall.portrait.lay-live .lvc2>.fcm{grid-auto-rows:auto}
 body.wall.portrait.lay-live #lvC2{display:contents!important}body.wall.portrait.lay-live #lvC2>*{margin-bottom:0!important}body.wall.portrait.lay-live #lvC2>.evcard{order:9}
 body.wall.portrait.lay-live.lay-tv .lvcam{border:12px solid #6a3d1f;border-radius:22px;box-shadow:inset 0 0 0 4px #9c9f9f,inset 0 0 18px rgba(0,0,0,.7),0 0 0 3px #4c2a13,0 10px 26px rgba(0,0,0,.6)}
 body.wall.portrait.lay-live.lay-tv .lvcam .crt{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:12px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -804,7 +805,7 @@ setInterval(function(){try{localStorage.setItem('sgAlive',Date.now())}catch(e){}
           <div class="in"><div class="big num" id="hNew">–<small>CM / 24 H</small></div><div class="src" id="ringSrc"></div></div></div>
         <div class="stats" id="stats"></div>
       </div>
-      <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span><small class="wsrc" id="chSrc">Source: Open-Meteo</small></div><div class="bars" id="bars"></div><div class="days" id="days"></div></div>
+      <div class="chart"><div class="legend"><span><i></i>Last 7 days</span><span><i class="f"></i>Forecast</span><span id="hNext"></span></div><div class="bars" id="bars"></div><div class="days" id="days"></div><small class="wsrc" id="chSrc">Source: Open-Meteo</small></div>
       <div class="liftboard" id="lifts" hidden></div>
       <div class="evcard" id="evcard" aria-live="polite"></div><div class="adcard" id="adcard"></div><div class="ptrack" id="ptrack" aria-hidden="true"><div class="ride"><div class="rider" id="rider"></div></div></div>
       <div class="fcm" id="fcMini" title="Alpine forecast by RWDI, from the resort"></div>
@@ -1485,7 +1486,7 @@ function render(){
   const days=x.days,max=Math.max(3,...days.map(q=>q.cm));
   $('#bars').innerHTML=days.map(q=>`<div class="bar ${q.today?'t':q.past?'':'f'}" title="${q.t}: ${q.cm.toFixed(1)} cm"><em>${q.cm>=0.5?Math.round(q.cm):''}</em><i style="height:${(q.cm/max*78).toFixed(1)}%"></i></div>`).join('');
   $('#days').innerHTML=days.map(q=>`<span>${q.today?'Today':new Date(q.t+'T12:00').toLocaleDateString([], {weekday:'short'}).slice(0,2)}</span>`).join('');
-  document.querySelector('.chart').hidden=!!x.noModel;$('#hNext').textContent=x.noModel?'Daily snowfall chart returns when the weather model is reachable':'';
+  document.querySelector('.chart').hidden=$('#chSrc').hidden=!!x.noModel;$('#hNext').textContent=x.noModel?'Daily snowfall chart returns when the weather model is reachable':'';
   {const sx=rp&&(/obscur|fog|cloud/i.test(rp.skies||'')&&/limited|poor|low/i.test(rp.vis||''))?{...x,fog:true}:x;scene.set(sx,h);if(CAMS[h.id])globe.set(sx);}
   if(START_MODE==='wallpaper')layout.fill();
 }

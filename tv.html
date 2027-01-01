@@ -753,13 +753,22 @@ html.boot body>.setup{opacity:1!important}html.bootin body>.setup{animation:none
 .suin ol{display:inline-block;text-align:left;margin:0 0 18px;padding-left:1.4em;font-size:clamp(16px,2.6vh,19px);line-height:1.6}
 </style>
 <style>html.boot body>*{opacity:0!important}html.bootin body>*{animation:bootin .9s ease-out}@keyframes bootin{from{opacity:0}}
-html.pre,html.pre body{background:#000!important}</style>
-<script>/* wall screens start on plain black (same as the TV app) and the whole screen fades in once when ready */
+html.pre,html.pre body{background:#000!important}
+/* loading screen: logo and a moving bar on the start-up black; only transform/opacity move, so it keeps going while the page is busy */
+.loadscr{display:none}html.boot body>.loadscr,html.bootin body>.loadscr{position:fixed;top:0;right:0;bottom:0;left:0;z-index:79;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;pointer-events:none}
+html.boot body>.loadscr{opacity:1!important}html.bootin body>.loadscr{opacity:0;animation:loadout .6s ease-out}@keyframes loadout{from{opacity:1}}
+.loadscr img{display:block;width:72vw;max-width:min(560px,90vh);height:auto}
+.loadbar{width:44vw;max-width:300px;height:6px;margin-top:28px;border-radius:3px;background:rgba(92,196,255,.2);overflow:hidden}
+.loadbar i{display:block;width:40%;height:100%;border-radius:3px;background:#5cc4ff;will-change:transform;animation:loadbar 1.5s ease-in-out infinite}
+@keyframes loadbar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){.loadbar i{width:100%;animation:loadpulse 2s ease-in-out infinite alternate}}@keyframes loadpulse{from{opacity:.35}}</style>
+<script>/* wall screens start on black (same as the TV app) with the loading screen, and the whole screen fades in once when ready */
 (function(){const START_MODE = 'wallpaper';if(START_MODE!=='wallpaper')return;var q=new URLSearchParams(location.search),h=q.get('hill');
 try{if(!h){var v=localStorage.getItem('sg.wallsel');h=v?JSON.parse(v):null}}catch(e){}
 if(!/^(bigwhite|whistler|sunpeaks)$/.test(h||''))h='bigwhite';var r=document.documentElement;r.style.setProperty('--pre',"url('bg/"+h+"-night.jpg')");r.classList.add('pre');r.classList.add('boot')})();</script>
 </head>
 <body>
+<div class="loadscr" role="status" aria-label="Loading Snowglass"><img src="img/snowglasstv-logo.png" width="843" height="243" alt="" fetchpriority="high"><div class="loadbar"><i></i></div></div>
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="suTitle" hidden><div class="suin"><img id="suLogo" src="img/snowglasstv-logo.png" alt="Snowglass">
   <div id="suHome"><h1 id="suTitle">Choose your home mountain</h1><p>Snowglass opens here every time. You can change it later under Options.</p>
     <div class="sucap">With live webcams</div><div class="sulist" id="suCams"></div>
